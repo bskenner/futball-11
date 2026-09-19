@@ -11,5 +11,8 @@
   "devDependencies": {
     "vite": "^8.3.0"
   },
-  "description": "Futball 11 \u2014 browser soccer game inspired by early-2000s classics"
+  "description": "Futball 11 — browser soccer game inspired by early-2000s classics",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
 }

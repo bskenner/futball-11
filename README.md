@@ -1,6 +1,6 @@
 # Futball 11
 
-Jogo de futebol no navegador, inspirado no clima dos games de início dos anos 2000 (WE/PES). Arte e clubes **100% originais** — sem IP da Konami, sem escudos reais e sem nomes licenciados.
+Jogo de futebol no navegador, inspirado no clima dos games de início dos anos 2000 (WE/PES). Partida em **WebGL (Three.js)** com HUD em Canvas 2D. Arte e clubes **100% originais** — sem IP da Konami, sem escudos reais e sem nomes licenciados.
 
 ## Como rodar (Mac + Chrome)
 

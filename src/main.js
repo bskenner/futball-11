@@ -2,10 +2,36 @@ import './style.css';
 import { TEAMS } from './game/teams.js';
 import { initInput, isDown } from './game/input.js';
 import { createMatch, updateMatch } from './game/match.js';
-import { renderMatch, clear } from './game/render.js';
+import { clear } from './game/render.js';
+import { drawMatchHud, clearHud } from './game/hud.js';
 
+const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
+const canvas3d = document.getElementById('game3d');
 const ctx = canvas.getContext('2d');
+
+/** @type {null | Awaited<ReturnType<typeof import('./game/render3d.js').createMatchRenderer>>} */
+let match3d = null;
+let match3dLoading = null;
+
+function ensureMatch3d() {
+  if (match3d) return Promise.resolve(match3d);
+  if (!match3dLoading) {
+    match3dLoading = import('./game/render3d.js').then((mod) => {
+      match3d = mod.createMatchRenderer(canvas3d);
+      return match3d;
+    });
+  }
+  return match3dLoading;
+}
+
+function setMode(mode) {
+  stage.classList.remove('menu-mode', 'match-mode');
+  stage.classList.add(mode === 'match' ? 'match-mode' : 'menu-mode');
+  if (match3d) match3d.setVisible(mode === 'match');
+  canvas.style.background = mode === 'match' ? 'transparent' : '#0a1520';
+}
+setMode('menu');
 
 /** @type {'title' | 'select' | 'match'} */
 let screen = 'title';
@@ -193,6 +219,7 @@ function drawTitle(dt) {
   if (consumeEnter()) {
     screen = 'select';
     selectedIndex = 0;
+    setMode('menu');
   }
 }
 
@@ -262,6 +289,8 @@ function drawSelect() {
     const away = pickAwayTeam(home);
     match = createMatch(home, away);
     screen = 'match';
+    setMode('match');
+    ensureMatch3d();
   }
 }
 
@@ -272,15 +301,33 @@ function frame(now) {
   last = now;
 
   if (screen === 'title') {
+    setMode('menu');
     drawTitle(dt);
   } else if (screen === 'select') {
+    setMode('menu');
     drawSelect();
   } else if (screen === 'match' && match) {
+    setMode('match');
     updateMatch(match, dt);
-    renderMatch(ctx, canvas, match);
+    if (!match3d) {
+      ensureMatch3d();
+      clear(ctx, canvas);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 22px Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Carregando campo 3D…', canvas.width / 2, canvas.height / 2);
+    } else {
+      match3d.setVisible(true);
+      match3d.render(match);
+      drawMatchHud(ctx, canvas, match, match.ball.x);
+    }
     if (match.phase === 'fulltime' && consumeEnter()) {
       screen = 'title';
       match = null;
+      clearHud(ctx, canvas);
+      setMode('menu');
     }
   }
 
