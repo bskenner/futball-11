@@ -86,6 +86,10 @@ function createPlayers(team, side, isHuman) {
       cool: 0,
       sliding: 0,
       down: 0,
+      facing: side === 'home' ? 0 : Math.PI,
+      animPhase: (i * 1.7 + nameOffset) % 6.28,
+      number: i + 1,
+      kickTimer: 0,
     });
   }
   return players;
@@ -253,6 +257,7 @@ function releaseBall(match, player, speed, aimX, aimY) {
   ball.vy = n.y * speed;
   ball.lastTouch = player;
   player.cool = 0.25;
+  player.kickTimer = 0.32;
 }
 
 function tryPass(match, player, through = false, powerMul = 0.55) {
@@ -669,6 +674,7 @@ function updateOffHumanAI(match, p, dt) {
 function integratePlayers(match, dt) {
   for (const p of match.players) {
     if (p.cool > 0) p.cool -= dt;
+    if (p.kickTimer > 0) p.kickTimer -= dt;
     if (p.down > 0) {
       p.down -= dt;
       p.vx = 0;
@@ -681,6 +687,16 @@ function integratePlayers(match, dt) {
     } else {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+    }
+    // Facing + run cycle for humanoid render
+    const spd = Math.hypot(p.vx, p.vy);
+    if (spd > 18) {
+      p.facing = Math.atan2(p.vy, p.vx);
+      p.animPhase = (p.animPhase || 0) + spd * dt * 0.085;
+    } else if (p.kickTimer > 0 && match.ball) {
+      // Face toward kick direction vaguely via last velocity or goal
+      const aimX = p.teamSide === 'home' ? 1 : -1;
+      if (Math.abs(Math.cos(p.facing)) < 0.2) p.facing = aimX > 0 ? 0 : Math.PI;
     }
     // Bounds — keep on pitch (GK can go slightly into goal mouth)
     const minX = p.isGK ? -5 : 12;

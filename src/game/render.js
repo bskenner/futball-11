@@ -26,14 +26,9 @@ function periodLabel(match) {
   return match.half === 1 ? '1H' : '2H';
 }
 
-/**
- * Broadcast / tele side-on camera: elevated from near sideline,
- * slight 3/4 depth (near larger, far smaller). Tracks ball on X.
- */
 function updateCamera(match, canvas) {
   const target = match.ball.x;
   cam.x += (target - cam.x) * 0.08;
-  // Visible world half-width at mid-depth — wide enough for several players
   const halfView = 310;
   cam.x = clamp(cam.x, halfView * 0.85, PITCH.w - halfView * 0.85);
   cam.halfView = halfView;
@@ -41,25 +36,19 @@ function updateCamera(match, canvas) {
 }
 
 /**
- * World (x along pitch length, y across width) → screen.
- * y=0 far sideline (top, smaller), y=PITCH.h near sideline (bottom, larger).
+ * World → screen. y=0 far (top, smaller), y=PITCH.h near (bottom, larger).
  */
 function worldToScreen(wx, wy) {
   const canvas = cam.canvas;
   const depthT = clamp(wy / PITCH.h, -0.05, 1.05);
-  // Perspective scale: far ~0.72, near ~1.18
   const persp = 0.72 + 0.46 * depthT;
   const baseZoom = canvas.width / (cam.halfView * 2);
   const zoom = baseZoom * persp;
-
   const sx = canvas.width / 2 + (wx - cam.x) * zoom;
-
-  const topMargin = 52;
+  const topMargin = 58;
   const bottomMargin = 108;
   const usableH = canvas.height - topMargin - bottomMargin;
-  // Mild foreshortening so far band sits higher / tighter
   const sy = topMargin + Math.pow(clamp(depthT, 0, 1), 0.88) * usableH;
-
   return { x: sx, y: sy, scale: zoom, depthT, persp };
 }
 
@@ -68,22 +57,82 @@ export function clear(ctx, canvas) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
+function shade(hex, amount) {
+  // amount > 0 lighten, < 0 darken; hex #rrggbb
+  const n = hex.replace('#', '');
+  if (n.length !== 6) return hex;
+  const r = clamp(parseInt(n.slice(0, 2), 16) + amount, 0, 255);
+  const g = clamp(parseInt(n.slice(2, 4), 16) + amount, 0, 255);
+  const b = clamp(parseInt(n.slice(4, 6), 16) + amount, 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+function luminance(hex) {
+  const n = hex.replace('#', '');
+  if (n.length !== 6) return 0.5;
+  const r = parseInt(n.slice(0, 2), 16) / 255;
+  const g = parseInt(n.slice(2, 4), 16) / 255;
+  const b = parseInt(n.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function kitColors(team, isGK) {
+  if (isGK) {
+    return {
+      shirt: '#e67e22',
+      shorts: '#1c2833',
+      socks: '#e67e22',
+      skin: '#e0b089',
+    };
+  }
+  const shirt = team.primary;
+  // White-ish shorts when shirt is saturated (classic WE look); else secondary
+  const shorts =
+    luminance(team.secondary) > 0.55
+      ? team.secondary
+      : luminance(shirt) > 0.55
+        ? '#1a1a2e'
+        : '#f2f4f6';
+  return {
+    shirt,
+    shorts,
+    socks: shirt,
+    skin: '#e0b089',
+  };
+}
+
 function drawStadiumBg(ctx, canvas) {
-  // Dark stands / sky above far sideline
   const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  g.addColorStop(0, '#1a2433');
-  g.addColorStop(0.35, '#152018');
+  g.addColorStop(0, '#2a3344');
+  g.addColorStop(0.12, '#3a4050');
+  g.addColorStop(0.22, '#4a4550');
+  g.addColorStop(0.32, '#1a2818');
   g.addColorStop(1, '#0c1810');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Simple crowd band near top
-  ctx.fillStyle = 'rgba(40, 50, 70, 0.55)';
-  ctx.fillRect(0, 0, canvas.width, 48);
-  ctx.fillStyle = 'rgba(60, 70, 90, 0.25)';
-  for (let i = 0; i < 40; i++) {
-    const x = (i / 40) * canvas.width + ((i * 17) % 13);
-    ctx.fillRect(x, 8 + (i % 5), 3, 6 + (i % 4));
+  // Crowd stand band (muted PS1 dither look)
+  const crowdH = 52;
+  ctx.fillStyle = '#3d3842';
+  ctx.fillRect(0, 0, canvas.width, crowdH);
+  // Row tiers
+  for (let row = 0; row < 5; row++) {
+    const y = 4 + row * 9;
+    for (let i = 0; i < canvas.width; i += 3) {
+      const n = ((i * 17 + row * 31) % 97) / 97;
+      if (n < 0.55) continue;
+      const shadeC =
+        n > 0.85 ? '#6a5a58' : n > 0.7 ? '#5a4a4e' : n > 0.6 ? '#4a5868' : '#3a3a48';
+      ctx.fillStyle = shadeC;
+      ctx.fillRect(i + ((row * 2) % 3), y + (i % 2), 2, 3 + (n > 0.8 ? 1 : 0));
+    }
+  }
+  // Advertising board strip under crowd
+  ctx.fillStyle = '#2a3540';
+  ctx.fillRect(0, crowdH, canvas.width, 8);
+  ctx.fillStyle = 'rgba(200, 180, 60, 0.35)';
+  for (let i = 0; i < 8; i++) {
+    ctx.fillRect(20 + i * 120, crowdH + 1, 70, 5);
   }
 }
 
@@ -114,26 +163,39 @@ function fillPoly(ctx, screenPts) {
 }
 
 function drawPitch(ctx) {
-  const stripes = 14;
+  const stripes = 16;
   const stripeW = PITCH.w / stripes;
 
-  // Grass stripes as perspective quads (bands along pitch length)
   for (let i = 0; i < stripes; i++) {
     const x0 = i * stripeW;
-    const x1 = (i + 1) * stripeW;
+    const x1 = (i + 1) * stripeW + 0.5;
     const pts = projectPoly([
       [x0, 0],
       [x1, 0],
       [x1, PITCH.h],
       [x0, PITCH.h],
     ]);
-    ctx.fillStyle = i % 2 === 0 ? '#2d9a4a' : '#268a40';
+    // WE-like alternating mow stripes
+    ctx.fillStyle = i % 2 === 0 ? '#3aad55' : '#2f9448';
     fillPoly(ctx, pts);
   }
 
-  // Outer touchline / goal lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-  ctx.lineWidth = 1.5;
+  // Soft pitch edge shadow near far sideline
+  const farL = worldToScreen(0, 0);
+  const farR = worldToScreen(PITCH.w, 0);
+  const nearish = worldToScreen(PITCH.w / 2, PITCH.h * 0.08);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.beginPath();
+  ctx.moveTo(farL.x, farL.y);
+  ctx.lineTo(farR.x, farR.y);
+  ctx.lineTo(farR.x, nearish.y + 6);
+  ctx.lineTo(farL.x, nearish.y + 6);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 1.25;
+  ctx.lineJoin = 'miter';
   strokePoly(
     ctx,
     projectPoly([
@@ -144,22 +206,22 @@ function drawPitch(ctx) {
     ]),
   );
 
-  // Halfway line
-  strokePoly(ctx, projectPoly([
-    [PITCH.w / 2, 0],
-    [PITCH.w / 2, PITCH.h],
-  ]), false);
+  strokePoly(
+    ctx,
+    projectPoly([
+      [PITCH.w / 2, 0],
+      [PITCH.w / 2, PITCH.h],
+    ]),
+    false,
+  );
 
-  // Center circle
   drawEllipseMark(ctx, PITCH.w / 2, PITCH.h / 2, 91.5, 91.5);
-  // Center spot
   const c = worldToScreen(PITCH.w / 2, PITCH.h / 2);
   ctx.beginPath();
-  ctx.arc(c.x, c.y, Math.max(2, 2.5 * c.scale * 0.15), 0, Math.PI * 2);
+  ctx.arc(c.x, c.y, Math.max(1.5, 2.2 * c.scale * 0.12), 0, Math.PI * 2);
   ctx.fillStyle = '#fff';
   ctx.fill();
 
-  // Penalty boxes
   const boxY0 = (PITCH.h - PITCH.boxH) / 2;
   const boxY1 = boxY0 + PITCH.boxH;
   strokePoly(
@@ -181,7 +243,6 @@ function drawPitch(ctx) {
     ]),
   );
 
-  // Six-yard boxes
   const sixY0 = (PITCH.h - PITCH.sixH) / 2;
   const sixY1 = sixY0 + PITCH.sixH;
   strokePoly(
@@ -203,22 +264,20 @@ function drawPitch(ctx) {
     ]),
   );
 
-  // Penalty spots
   for (const px of [110, PITCH.w - 110]) {
     const s = worldToScreen(px, PITCH.h / 2);
     ctx.beginPath();
-    ctx.arc(s.x, s.y, Math.max(1.5, 2 * s.scale * 0.12), 0, Math.PI * 2);
+    ctx.arc(s.x, s.y, Math.max(1.2, 1.8 * s.scale * 0.12), 0, Math.PI * 2);
     ctx.fillStyle = '#fff';
     ctx.fill();
   }
 
-  // Goals (nets behind goal line)
   drawGoal(ctx, 0, -1);
   drawGoal(ctx, PITCH.w, 1);
 }
 
 function drawEllipseMark(ctx, cx, cy, rx, ry) {
-  const steps = 48;
+  const steps = 40;
   ctx.beginPath();
   for (let i = 0; i <= steps; i++) {
     const a = (i / steps) * Math.PI * 2;
@@ -226,8 +285,8 @@ function drawEllipseMark(ctx, cx, cy, rx, ry) {
     if (i === 0) ctx.moveTo(p.x, p.y);
     else ctx.lineTo(p.x, p.y);
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 }
 
@@ -236,107 +295,356 @@ function drawGoal(ctx, goalX, dir) {
   const gy1 = PITCH.h / 2 + PITCH.goalW / 2;
   const depth = PITCH.goalD;
   const backX = goalX + dir * depth;
-
   const posts = projectPoly([
     [goalX, gy0],
     [backX, gy0],
     [backX, gy1],
     [goalX, gy1],
   ]);
-  ctx.fillStyle = 'rgba(200, 210, 220, 0.22)';
+  ctx.fillStyle = 'rgba(210, 220, 230, 0.2)';
   fillPoly(ctx, posts);
-  ctx.strokeStyle = '#dfe6ee';
+  // Net mesh hint
+  ctx.strokeStyle = 'rgba(220,230,240,0.25)';
+  ctx.lineWidth = 0.8;
+  for (let i = 1; i < 4; i++) {
+    const t = i / 4;
+    const a = worldToScreen(goalX + dir * depth * t, gy0);
+    const b = worldToScreen(goalX + dir * depth * t, gy1);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#e8eef4';
   ctx.lineWidth = 2;
   strokePoly(ctx, posts);
 }
 
-function drawPlayer(ctx, p, controlled) {
+/** Thick limb segment (capsule-ish) from (x0,y0) to (x1,y1). */
+function drawLimb(ctx, x0, y0, x1, y1, width, color) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const hw = width * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(x0 + nx * hw, y0 + ny * hw);
+  ctx.lineTo(x1 + nx * hw, y1 + ny * hw);
+  ctx.lineTo(x1 - nx * hw, y1 - ny * hw);
+  ctx.lineTo(x0 - nx * hw, y0 - ny * hw);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x0, y0, hw, 0, Math.PI * 2);
+  ctx.arc(x1, y1, hw, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawHumanoid(ctx, p, controlled, match) {
   const sp = worldToScreen(p.x, p.y);
-  const r = Math.max(5, p.radius * sp.scale * 0.55);
-  const flat = (p.sliding > 0 || p.down > 0);
+  // Base body scale — readable “person” size at mid depth
+  const s = Math.max(0.55, sp.scale * 0.95);
+  const kits = kitColors(p.team, p.isGK);
+  const facing = p.facing ?? (p.teamSide === 'home' ? 0 : Math.PI);
+  const flip = Math.cos(facing) >= 0 ? 1 : -1;
+  // Slight lean into depth for 3/4 feel
+  const depthLean = (sp.depthT - 0.5) * 0.08;
 
-  // Soft ground shadow (ellipse, foreshortened)
+  const flat = p.sliding > 0 || p.down > 0;
+  const kicking = (p.kickTimer || 0) > 0;
+  const charging =
+    controlled &&
+    match &&
+    match.ball?.owner === p &&
+    (match.chargePower || 0) > 0.05;
+
+  const spd = Math.hypot(p.vx || 0, p.vy || 0);
+  const runAmt = clamp(spd / 160, 0, 1);
+  const phase = p.animPhase || 0;
+  const swing = Math.sin(phase) * runAmt;
+  const swingOpp = Math.sin(phase + Math.PI) * runAmt;
+
+  // Feet anchor
+  const feetX = sp.x;
+  const feetY = sp.y;
+
+  // Shadow
   ctx.beginPath();
-  ctx.ellipse(sp.x, sp.y + r * 0.85, r * (flat ? 1.45 : 1.1), r * 0.32, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.ellipse(
+    feetX,
+    feetY + 1,
+    (flat ? 14 : 9) * s,
+    (flat ? 4.5 : 3.2) * s,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.fill();
 
-  // Low-poly PS1-ish body: stacked ellipses / capsule
-  const bodyH = r * (flat ? 0.7 : 1.55);
-  const bodyY = sp.y - r * (flat ? 0.05 : 0.15);
+  if (flat) {
+    drawPronePlayer(ctx, feetX, feetY, s, flip, kits, p.sliding > 0);
+    if (controlled) drawControlTriangle(ctx, feetX, feetY - 10 * s, s, p.number || 1);
+    return;
+  }
 
-  // Legs hint
-  ctx.fillStyle = '#1a1a1a';
-  ctx.fillRect(sp.x - r * 0.45, sp.y + r * 0.15, r * 0.35, r * 0.55);
-  ctx.fillRect(sp.x + r * 0.1, sp.y + r * 0.15, r * 0.35, r * 0.55);
+  // Proportions (chunky PS1): total height ~28*s
+  const hipY = feetY - 11 * s;
+  const shoulderY = hipY - 9 * s;
+  const headR = 3.4 * s;
+  const headY = shoulderY - headR * 1.15;
+  const torsoW = 7.2 * s;
+  const torsoH = 9.2 * s;
 
-  // Torso
+  // --- Legs (far then near for simple occlusion by flip) ---
+  const thighLen = 6.2 * s;
+  const shinLen = 5.8 * s;
+  const legW = 2.6 * s;
+
+  function leg(side, swingT, kickExtend) {
+    // side: -1 left of body (screen), +1 right — but flip for facing
+    const hipX = feetX + side * 2.1 * s * flip + depthLean * 4;
+    let kneeAngle = swingT * 0.55;
+    let ankleExtra = swingT * 0.35;
+    if (kickExtend && side * flip > 0) {
+      // Kicking leg: extend forward
+      kneeAngle = -0.85 * flip;
+      ankleExtra = -0.5 * flip;
+    } else if ((kicking || charging) && side * flip < 0) {
+      // Plant leg
+      kneeAngle = 0.15;
+      ankleExtra = 0.1;
+    }
+    const kneeX = hipX + Math.sin(kneeAngle) * thighLen * 0.15 * flip;
+    const kneeY = hipY + thighLen * (0.85 + Math.abs(swingT) * 0.08);
+    const footX =
+      kneeX +
+      flip * (2.2 * s * swingT + (kickExtend && side * flip > 0 ? 5 * s : 0));
+    const footY = feetY - Math.max(0, -swingT) * 1.5 * s + Math.abs(ankleExtra) * 0.5;
+
+    // Shorts thigh (upper)
+    drawLimb(ctx, hipX, hipY, kneeX, kneeY * 0.55 + hipY * 0.45, legW * 1.15, kits.shorts);
+    // Sock / shin
+    drawLimb(ctx, kneeX, kneeY * 0.55 + hipY * 0.45, footX, footY - 1.5 * s, legW * 0.95, kits.socks);
+    // Boot
+    ctx.beginPath();
+    ctx.ellipse(footX + flip * 1.2 * s, footY, 2.4 * s, 1.15 * s, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fill();
+  }
+
+  const kickExt = kicking || charging;
+  // Draw back leg first
+  if (flip > 0) {
+    leg(-1, swingOpp, false);
+    leg(1, swing, kickExt);
+  } else {
+    leg(1, swingOpp, false);
+    leg(-1, swing, kickExt);
+  }
+
+  // Shorts block
+  ctx.fillStyle = kits.shorts;
+  ctx.fillRect(feetX - torsoW * 0.42, hipY - 1.5 * s, torsoW * 0.84, 5.5 * s);
+
+  // --- Arms ---
+  const armW = 2.1 * s;
+  const armLen = 7.5 * s;
+  function arm(side, swingT, kickRaise) {
+    const sx0 = feetX + side * (torsoW * 0.48) * flip;
+    const sy0 = shoulderY + 1.2 * s;
+    let ex = sx0 + flip * (swingT * 3.5 * s + side * 0.5 * s);
+    let ey = sy0 + armLen * 0.85;
+    if (kickRaise && side * flip > 0) {
+      ex = sx0 + flip * 4 * s;
+      ey = sy0 + armLen * 0.35;
+    }
+    if (charging && side * flip < 0) {
+      // Balance arm back
+      ex = sx0 - flip * 3 * s;
+      ey = sy0 + armLen * 0.5;
+    }
+    drawLimb(ctx, sx0, sy0, ex, ey, armW, kits.shirt);
+    // Hand
+    ctx.beginPath();
+    ctx.arc(ex, ey, 1.35 * s, 0, Math.PI * 2);
+    ctx.fillStyle = kits.skin;
+    ctx.fill();
+  }
+  if (flip > 0) {
+    arm(-1, swing, false);
+  } else {
+    arm(1, swing, false);
+  }
+
+  // --- Torso (shirt) ---
+  const tx = feetX + depthLean * 3;
+  const ty = shoulderY;
+  // Torso as rounded trapezoid
   ctx.beginPath();
-  ctx.ellipse(sp.x, bodyY, r * 0.85, bodyH * 0.42, 0, 0, Math.PI * 2);
-  ctx.fillStyle = p.team.primary;
+  ctx.moveTo(tx - torsoW * 0.48, ty);
+  ctx.lineTo(tx + torsoW * 0.48, ty);
+  ctx.lineTo(tx + torsoW * 0.4, ty + torsoH);
+  ctx.lineTo(tx - torsoW * 0.4, ty + torsoH);
+  ctx.closePath();
+  ctx.fillStyle = kits.shirt;
   ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = p.team.secondary;
-  ctx.stroke();
-
-  // Kit stripe accent
-  ctx.fillStyle = p.team.accent;
-  ctx.globalAlpha = 0.4;
-  ctx.fillRect(sp.x - r * 0.2, bodyY - bodyH * 0.25, r * 0.4, bodyH * 0.5);
+  // Subtle shirt shade
+  ctx.fillStyle = shade(kits.shirt.startsWith('#') ? kits.shirt : '#888888', -25);
+  ctx.globalAlpha = 0.25;
+  ctx.fillRect(tx - torsoW * 0.1, ty + 1, torsoW * 0.45, torsoH - 2);
   ctx.globalAlpha = 1;
+  // Collar
+  ctx.fillStyle = shade(kits.shirt.startsWith('#') ? kits.shirt : '#888888', 30);
+  ctx.fillRect(tx - 2.2 * s, ty, 4.4 * s, 1.4 * s);
 
+  // Front arm (over torso)
+  if (flip > 0) {
+    arm(1, swingOpp, kickExt);
+  } else {
+    arm(-1, swingOpp, kickExt);
+  }
+
+  // --- Head ---
+  ctx.beginPath();
+  ctx.arc(tx + flip * 0.4 * s, headY, headR, 0, Math.PI * 2);
+  ctx.fillStyle = kits.skin;
+  ctx.fill();
+  // Simple hair cap
+  ctx.beginPath();
+  ctx.arc(tx + flip * 0.4 * s, headY - headR * 0.15, headR * 0.95, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.fillStyle = '#3b2a1e';
+  ctx.fill();
+  // Ear hint
+  ctx.beginPath();
+  ctx.arc(tx - flip * headR * 0.75, headY + 0.3 * s, headR * 0.28, 0, Math.PI * 2);
+  ctx.fillStyle = shade('#e0b089', -15);
+  ctx.fill();
+
+  // Control triangle + shirt number
+  if (controlled) {
+    drawControlTriangle(ctx, tx, headY - headR - 2 * s, s, p.number || 1);
+  }
+}
+
+function drawPronePlayer(ctx, feetX, feetY, s, flip, kits, sliding) {
+  // Body stretched along facing (horizontal)
+  const len = 22 * s;
+  const cx = feetX + flip * (sliding ? 4 * s : 0);
+  const cy = feetY - 3 * s;
+
+  // Legs
+  drawLimb(
+    ctx,
+    cx - flip * len * 0.15,
+    cy + 1.5 * s,
+    cx - flip * len * 0.55,
+    cy + 2.5 * s,
+    2.4 * s,
+    kits.socks,
+  );
+  drawLimb(
+    ctx,
+    cx - flip * len * 0.15,
+    cy - 0.5 * s,
+    cx - flip * len * 0.5,
+    cy - 2 * s,
+    2.4 * s,
+    kits.socks,
+  );
+  // Shorts / torso
+  ctx.fillStyle = kits.shorts;
+  ctx.fillRect(cx - 5 * s, cy - 3 * s, 8 * s, 6 * s);
+  ctx.fillStyle = kits.shirt;
+  ctx.fillRect(cx + flip * 1 * s, cy - 3.2 * s, 10 * s, 6.4 * s);
   // Head
   ctx.beginPath();
-  ctx.arc(sp.x, bodyY - bodyH * 0.55, r * 0.48, 0, Math.PI * 2);
-  ctx.fillStyle = '#e8c4a0';
+  ctx.arc(cx + flip * 12 * s, cy, 3.2 * s, 0, Math.PI * 2);
+  ctx.fillStyle = kits.skin;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  // Arm outstretched
+  drawLimb(
+    ctx,
+    cx + flip * 4 * s,
+    cy - 2 * s,
+    cx + flip * 14 * s,
+    cy - 5 * s,
+    2 * s,
+    kits.shirt,
+  );
+}
+
+function drawControlTriangle(ctx, x, y, s, number) {
+  const bob = Math.sin(performance.now() / 160) * 1.5;
+  const ay = y - 6 * s + bob;
+  const w = 7 * s;
+  const h = 8 * s;
+  ctx.beginPath();
+  ctx.moveTo(x, ay + h);
+  ctx.lineTo(x - w, ay);
+  ctx.lineTo(x + w, ay);
+  ctx.closePath();
+  ctx.fillStyle = '#2ee0ff';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
   ctx.lineWidth = 1;
   ctx.stroke();
-
-  if (p.isGK) {
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.fillRect(sp.x - r * 0.55, bodyY - r * 0.15, r * 1.1, r * 0.28);
-  }
-
-  // Classic WE cyan downward triangle over controlled player
-  if (controlled) {
-    const ax = sp.x;
-    const ay = bodyY - bodyH * 0.55 - r * 1.35;
-    const bob = Math.sin(performance.now() / 180) * 2;
-    ctx.beginPath();
-    ctx.moveTo(ax, ay + 10 + bob);
-    ctx.lineTo(ax - 7, ay - 2 + bob);
-    ctx.lineTo(ax + 7, ay - 2 + bob);
-    ctx.closePath();
-    ctx.fillStyle = '#3de8ff';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
+  // Number inside triangle
+  ctx.fillStyle = '#0a3050';
+  ctx.font = `bold ${Math.max(8, Math.floor(8 * s))}px Segoe UI, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(number), x, ay + h * 0.38);
 }
 
 function drawBall(ctx, ball) {
   const sp = worldToScreen(ball.x, ball.y);
-  const r = Math.max(3, ball.r * sp.scale * 0.55);
+  const r = Math.max(3.2, ball.r * sp.scale * 0.62);
 
+  // Shadow
   ctx.beginPath();
-  ctx.ellipse(sp.x, sp.y + r * 0.9, r * 1.15, r * 0.35, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.ellipse(sp.x, sp.y + r * 0.95, r * 1.2, r * 0.38, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.fill();
 
+  // Sphere body with shading
+  const grd = ctx.createRadialGradient(
+    sp.x - r * 0.35,
+    sp.y - r * 0.4,
+    r * 0.1,
+    sp.x,
+    sp.y,
+    r,
+  );
+  grd.addColorStop(0, '#ffffff');
+  grd.addColorStop(0.45, '#f0f2f4');
+  grd.addColorStop(1, '#9aa0a6');
   ctx.beginPath();
   ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4f6f7';
+  ctx.fillStyle = grd;
   ctx.fill();
-  ctx.strokeStyle = '#222';
-  ctx.lineWidth = 1;
+
+  // Simple panel patches (PS1-ish)
+  ctx.fillStyle = 'rgba(25,25,28,0.85)';
+  ctx.beginPath();
+  ctx.arc(sp.x - r * 0.15, sp.y - r * 0.1, r * 0.32, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(sp.x + r * 0.35, sp.y + r * 0.25, r * 0.22, r * 0.18, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Specular
   ctx.beginPath();
-  ctx.arc(sp.x - r * 0.25, sp.y - r * 0.2, r * 0.35, 0, Math.PI * 2);
-  ctx.fillStyle = '#1a1a1a';
+  ctx.arc(sp.x - r * 0.4, sp.y - r * 0.45, r * 0.18, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.fill();
 }
 
@@ -386,7 +694,6 @@ function drawClock(ctx, canvas, match) {
   ctx.font = 'bold 15px Segoe UI, Consolas, monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  // Soft shadow for readability
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.fillText(label, canvas.width - 13, 25);
   ctx.fillStyle = '#f0f4f8';
@@ -405,7 +712,6 @@ function drawRadar(ctx, canvas, match) {
   ctx.lineWidth = 1;
   ctx.strokeRect(rx, ry, rw, rh);
 
-  // Pitch outline inside radar
   const pad = 6;
   const ix = rx + pad;
   const iy = ry + pad;
@@ -417,6 +723,13 @@ function drawRadar(ctx, canvas, match) {
   ctx.moveTo(ix + iw / 2, iy);
   ctx.lineTo(ix + iw / 2, iy + ih);
   ctx.stroke();
+
+  // Camera FOV box on radar
+  const half = cam.halfView || 310;
+  const fovX0 = clamp((cam.x - half) / PITCH.w, 0, 1);
+  const fovX1 = clamp((cam.x + half) / PITCH.w, 0, 1);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.strokeRect(ix + fovX0 * iw, iy, (fovX1 - fovX0) * iw, ih);
 
   const toRadar = (wx, wy) => ({
     x: ix + (wx / PITCH.w) * iw,
@@ -458,7 +771,6 @@ function drawPlayerBar(ctx, canvas, name, power, side) {
   const tx = side === 'left' ? x + 8 : x + barW - 8;
   ctx.fillText(name || '—', tx, y + 13);
 
-  // Thin power meter
   const meterX = x + 8;
   const meterY = y + 24;
   const meterW = barW - 16;
@@ -544,11 +856,17 @@ export function renderMatch(ctx, canvas, match) {
   drawStadiumBg(ctx, canvas);
   drawPitch(ctx);
 
-  // Draw far → near so nearer players occlude
-  const sorted = [...match.players].sort((a, b) => a.y - b.y);
-  for (const p of sorted) {
-    drawPlayer(ctx, p, p.id === match.controlledId);
-  }
-  drawBall(ctx, match.ball);
+  // Depth sort: players + ball (far → near)
+  const sprites = match.players.map((p) => ({
+    y: p.y,
+    draw: () => drawHumanoid(ctx, p, p.id === match.controlledId, match),
+  }));
+  sprites.push({
+    y: match.ball.y + 0.01,
+    draw: () => drawBall(ctx, match.ball),
+  });
+  sprites.sort((a, b) => a.y - b.y);
+  for (const s of sprites) s.draw();
+
   drawHud(ctx, canvas, match);
 }
