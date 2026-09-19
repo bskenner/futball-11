@@ -356,6 +356,9 @@ function createPlayerMesh(player) {
     playerId: player.id,
   };
 
+  // Slightly larger than pitch-unit “ant” scale; camera does most of the WE2002 sizing
+  root.scale.setScalar(1.28);
+
   return root;
 }
 
@@ -367,7 +370,7 @@ function createBallMesh() {
     emissive: 0x222222,
     emissiveIntensity: 0.05,
   });
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), mat);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(2.9, 16, 12), mat);
   ball.castShadow = true;
   // Dark patches
   const patch = new THREE.Mesh(
@@ -403,9 +406,9 @@ export function createMatchRenderer(canvas) {
   // Very light fog only — was crushing the image
   scene.fog = new THREE.Fog(0x2a3848, 900, 2800);
 
-  // Wider FOV + pullback = tactical remaster framing (many players visible)
-  const camera = new THREE.PerspectiveCamera(50, 960 / 640, 2, 4000);
-  camera.position.set(PITCH.w / 2, 195, PITCH.h + 340);
+  // WE2002-scale players: closer tele camera (still elevated sideline)
+  const camera = new THREE.PerspectiveCamera(36, 960 / 640, 2, 4000);
+  camera.position.set(PITCH.w / 2, 112, PITCH.h + 155);
 
   // Lights — bright stadium floodlit (readable, not murky)
   const hemi = new THREE.HemisphereLight(0xe8f0ff, 0x3a6a40, 1.15);
@@ -589,7 +592,7 @@ export function createMatchRenderer(canvas) {
       ensurePlayers(match);
 
       // Ball
-      ballMesh.position.set(match.ball.x, 2.4, match.ball.y);
+      ballMesh.position.set(match.ball.x, 2.9, match.ball.y);
       const bspd = Math.hypot(match.ball.vx || 0, match.ball.vy || 0);
       if (bspd > 5) {
         ballMesh.rotation.x += (match.ball.vy || 0) * 0.002;
@@ -603,14 +606,14 @@ export function createMatchRenderer(canvas) {
         syncPlayer(mesh, p, p.id === match.controlledId, match);
       }
 
-      // Tele broadcast: wide framing so formation spacing reads on screen
-      const halfView = 400;
-      const targetX = clamp(match.ball.x, halfView * 0.7, PITCH.w - halfView * 0.7);
-      camX += (targetX - camX) * 0.07;
-      const lookZ = PITCH.h * 0.48;
-      camera.position.set(camX, 205, PITCH.h + 360);
-      camera.lookAt(camX, 2, lookZ);
-      centerGlow.position.set(camX, 130, lookZ);
+      // Zoomed tele: players ~1/10–1/12 of view height; still show nearby teammates
+      const halfView = 250;
+      const targetX = clamp(match.ball.x, halfView, PITCH.w - halfView);
+      camX += (targetX - camX) * 0.09;
+      const lookZ = PITCH.h * 0.52;
+      camera.position.set(camX, 108, PITCH.h + 148);
+      camera.lookAt(camX, 12, lookZ);
+      centerGlow.position.set(camX, 110, lookZ);
       sun.target.position.set(camX, 0, lookZ);
       sun.target.updateMatrixWorld();
       sheen.position.x = camX;
