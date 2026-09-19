@@ -45,20 +45,20 @@ function makeGrassTexture() {
   const g = c.getContext('2d');
   const stripes = 16;
   for (let i = 0; i < stripes; i++) {
-    g.fillStyle = i % 2 === 0 ? '#3aad55' : '#2d8f44';
+    g.fillStyle = i % 2 === 0 ? '#55d070' : '#3db355';
     g.fillRect((i / stripes) * size, 0, size / stripes + 1, size);
   }
   const img = g.getImageData(0, 0, size, size);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const n = ((Math.random() * 40) | 0) - 20;
-    d[i] = clamp(d[i] + n * 0.35, 20, 90);
-    d[i + 1] = clamp(d[i + 1] + n, 50, 190);
-    d[i + 2] = clamp(d[i + 2] + n * 0.3, 20, 80);
+    d[i] = clamp(d[i] + n * 0.3, 40, 120);
+    d[i + 1] = clamp(d[i + 1] + n, 90, 220);
+    d[i + 2] = clamp(d[i + 2] + n * 0.25, 40, 110);
   }
   g.putImageData(img, 0, 0);
   // Wet specular streaks hint baked in
-  g.globalAlpha = 0.08;
+  g.globalAlpha = 0.12;
   g.fillStyle = '#e8f0ff';
   for (let i = 0; i < 8; i++) {
     g.fillRect(40 + i * 55, 0, 10, size);
@@ -83,8 +83,8 @@ function makePitchLinesTexture() {
   g.clearRect(0, 0, w, h);
   const sx = w / PITCH.w;
   const sy = h / PITCH.h;
-  g.strokeStyle = 'rgba(255,255,255,0.92)';
-  g.lineWidth = 2.2;
+  g.strokeStyle = 'rgba(255,255,255,0.98)';
+  g.lineWidth = 3.0;
   g.strokeRect(1, 1, w - 2, h - 2);
   g.beginPath();
   g.moveTo(w / 2, 0);
@@ -118,11 +118,11 @@ function makePitchLinesTexture() {
 
 function createStadium(scene) {
   const standMat = new THREE.MeshStandardMaterial({
-    color: 0x2a2e38,
+    color: 0x3a4250,
     roughness: 0.92,
     metalness: 0.05,
   });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x12151c, roughness: 0.95 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e2830, roughness: 0.92 });
 
   // Floor beyond pitch
   const apron = new THREE.Mesh(
@@ -165,7 +165,7 @@ function createStadium(scene) {
     scene.add(pole);
     const lamp = new THREE.Mesh(
       new THREE.BoxGeometry(14, 3, 6),
-      new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xaa9944, emissiveIntensity: 0.6 }),
+      new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xaa9944, emissiveIntensity: 1.4 }),
     );
     lamp.position.set(lx, 70, lz);
     scene.add(lamp);
@@ -232,8 +232,10 @@ function createPlayerMesh(player) {
   const kits = kitFor(player.team, player.isGK);
   const shirtMat = new THREE.MeshStandardMaterial({
     color: hexToInt(kits.shirt),
-    roughness: 0.55,
-    metalness: 0.08,
+    roughness: 0.48,
+    metalness: 0.1,
+    emissive: hexToInt(kits.shirt),
+    emissiveIntensity: 0.08,
   });
   const shortsMat = new THREE.MeshStandardMaterial({
     color: hexToInt(kits.shorts),
@@ -311,17 +313,17 @@ function createPlayerMesh(player) {
 
   // Control indicator
   const tri = new THREE.Mesh(
-    new THREE.ConeGeometry(2.2, 3.2, 3),
+    new THREE.ConeGeometry(2.8, 4.0, 3),
     new THREE.MeshStandardMaterial({
-      color: 0x2ee0ff,
-      emissive: 0x1188aa,
-      emissiveIntensity: 0.45,
+      color: 0x40e8ff,
+      emissive: 0x22aacc,
+      emissiveIntensity: 0.85,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
     }),
   );
   tri.rotation.z = Math.PI;
-  tri.position.y = 21.5;
+  tri.position.y = 22.5;
   tri.visible = false;
   root.add(tri);
 
@@ -338,8 +340,8 @@ function createPlayerMesh(player) {
   const numTex = new THREE.CanvasTexture(numCanvas);
   const numMat = new THREE.SpriteMaterial({ map: numTex, transparent: true, depthTest: false });
   const numSprite = new THREE.Sprite(numMat);
-  numSprite.scale.set(3.5, 3.5, 1);
-  numSprite.position.y = 21.2;
+  numSprite.scale.set(4.2, 4.2, 1);
+  numSprite.position.y = 22.1;
   numSprite.visible = false;
   root.add(numSprite);
 
@@ -359,9 +361,11 @@ function createPlayerMesh(player) {
 
 function createBallMesh() {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0xf2f4f6,
-    roughness: 0.35,
-    metalness: 0.15,
+    color: 0xffffff,
+    roughness: 0.28,
+    metalness: 0.18,
+    emissive: 0x222222,
+    emissiveIntensity: 0.05,
   });
   const ball = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), mat);
   ball.castShadow = true;
@@ -391,48 +395,57 @@ export function createMatchRenderer(canvas) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  // Remaster floodlit: push mid-tones hard so pitch/players pop
+  renderer.toneMappingExposure = 1.72;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b1020);
-  scene.fog = new THREE.FogExp2(0x1a2230, 0.00135);
+  scene.background = new THREE.Color(0x1a2438);
+  // Very light fog only — was crushing the image
+  scene.fog = new THREE.Fog(0x2a3848, 900, 2800);
 
-  const camera = new THREE.PerspectiveCamera(38, 960 / 640, 2, 3500);
-  camera.position.set(PITCH.w / 2, 175, PITCH.h + 240);
+  // Wider FOV + pullback = tactical remaster framing (many players visible)
+  const camera = new THREE.PerspectiveCamera(50, 960 / 640, 2, 4000);
+  camera.position.set(PITCH.w / 2, 195, PITCH.h + 340);
 
-  // Lights — night stadium
-  const hemi = new THREE.HemisphereLight(0xb0c4de, 0x1a3020, 0.45);
+  // Lights — bright stadium floodlit (readable, not murky)
+  const hemi = new THREE.HemisphereLight(0xe8f0ff, 0x3a6a40, 1.15);
   scene.add(hemi);
 
-  const ambient = new THREE.AmbientLight(0x334455, 0.25);
+  const ambient = new THREE.AmbientLight(0xc8d4e0, 0.72);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xfff2d6, 1.35);
-  sun.position.set(PITCH.w * 0.35, 320, PITCH.h * 0.15);
+  const sun = new THREE.DirectionalLight(0xfff6e0, 2.15);
+  sun.position.set(PITCH.w * 0.4, 380, PITCH.h * 0.2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 20;
-  sun.shadow.camera.far = 1200;
-  sun.shadow.camera.left = -420;
-  sun.shadow.camera.right = 420;
-  sun.shadow.camera.top = 320;
-  sun.shadow.camera.bottom = -320;
-  sun.shadow.bias = -0.00025;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.camera.far = 1400;
+  sun.shadow.camera.left = -480;
+  sun.shadow.camera.right = 480;
+  sun.shadow.camera.top = 360;
+  sun.shadow.camera.bottom = -360;
+  sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.radius = 3;
   scene.add(sun);
   scene.add(sun.target);
   sun.target.position.set(PITCH.w / 2, 0, PITCH.h / 2);
 
+  // Center flood “glow” like remaster
+  const centerGlow = new THREE.PointLight(0xfff5dd, 120, 900, 1.6);
+  centerGlow.position.set(PITCH.w / 2, 140, PITCH.h / 2);
+  scene.add(centerGlow);
+
   // Fill spots (no shadows — cheaper)
   for (const [lx, lz] of [
-    [200, 100],
-    [850, 100],
-    [200, 580],
-    [850, 580],
+    [160, 80],
+    [890, 80],
+    [160, 600],
+    [890, 600],
   ]) {
-    const spot = new THREE.SpotLight(0xddeeff, 18, 700, Math.PI / 5, 0.45, 1.1);
-    spot.position.set(lx, 160, lz < 340 ? -30 : PITCH.h + 30);
-    spot.target.position.set(lx, 0, PITCH.h / 2);
+    const spot = new THREE.SpotLight(0xf0f6ff, 90, 900, Math.PI / 4.2, 0.5, 1.0);
+    spot.position.set(lx, 200, lz < 340 ? -40 : PITCH.h + 40);
+    spot.target.position.set(PITCH.w / 2, 0, PITCH.h / 2);
     scene.add(spot);
     scene.add(spot.target);
   }
@@ -442,9 +455,10 @@ export function createMatchRenderer(canvas) {
   grassTex.repeat.set(1, 1);
   const pitchMat = new THREE.MeshStandardMaterial({
     map: grassTex,
-    roughness: 0.42,
-    metalness: 0.18,
-    envMapIntensity: 0.6,
+    color: 0xc8f0c8, // lift albedo mid-tones
+    roughness: 0.38,
+    metalness: 0.22,
+    envMapIntensity: 0.85,
   });
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.w, PITCH.h, 1, 1),
@@ -472,12 +486,12 @@ export function createMatchRenderer(canvas) {
 
   // Wet sheen plane (additive-ish via transparent white)
   const sheenMat = new THREE.MeshBasicMaterial({
-    color: 0xc8d8f0,
+    color: 0xe8f2ff,
     transparent: true,
-    opacity: 0.06,
+    opacity: 0.11,
     depthWrite: false,
   });
-  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.w * 0.7, PITCH.h * 0.5), sheenMat);
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.w * 0.85, PITCH.h * 0.55), sheenMat);
   sheen.rotation.x = -Math.PI / 2;
   sheen.position.set(PITCH.w / 2, 0.12, PITCH.h * 0.45);
   scene.add(sheen);
@@ -546,8 +560,8 @@ export function createMatchRenderer(canvas) {
     ud.numSprite.visible = show;
     if (show) {
       const bob = Math.sin(performance.now() / 160) * 0.35;
-      ud.tri.position.y = 21.5 + bob;
-      ud.numSprite.position.y = 21.15 + bob;
+      ud.tri.position.y = 22.5 + bob;
+      ud.numSprite.position.y = 22.0 + bob;
     }
   }
 
@@ -589,13 +603,14 @@ export function createMatchRenderer(canvas) {
         syncPlayer(mesh, p, p.id === match.controlledId, match);
       }
 
-      // Camera tracks ball on X
-      const halfView = 280;
-      const targetX = clamp(match.ball.x, halfView, PITCH.w - halfView);
-      camX += (targetX - camX) * 0.08;
-      const lookZ = PITCH.h * 0.42;
-      camera.position.set(camX, 168, PITCH.h + 255);
-      camera.lookAt(camX, 4, lookZ);
+      // Tele broadcast: wide framing so formation spacing reads on screen
+      const halfView = 400;
+      const targetX = clamp(match.ball.x, halfView * 0.7, PITCH.w - halfView * 0.7);
+      camX += (targetX - camX) * 0.07;
+      const lookZ = PITCH.h * 0.48;
+      camera.position.set(camX, 205, PITCH.h + 360);
+      camera.lookAt(camX, 2, lookZ);
+      centerGlow.position.set(camX, 130, lookZ);
       sun.target.position.set(camX, 0, lookZ);
       sun.target.updateMatrixWorld();
       sheen.position.x = camX;

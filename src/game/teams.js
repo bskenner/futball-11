@@ -66,19 +66,22 @@ export const TEAMS = [
   },
 ];
 
-/** 4-4-2 formation slots as fractions of pitch (x from own goal, y 0..1). */
+/**
+ * 4-4-2 with clear line spacing + wide horizontal lanes
+ * (x from own goal, y 0..1 across pitch) — remaster-style disposition.
+ */
 export const FORMATION_442 = [
-  { role: 'GK', x: 0.06, y: 0.50 },
-  { role: 'RB', x: 0.22, y: 0.18 },
-  { role: 'CB', x: 0.20, y: 0.38 },
-  { role: 'CB', x: 0.20, y: 0.62 },
-  { role: 'LB', x: 0.22, y: 0.82 },
-  { role: 'RM', x: 0.42, y: 0.18 },
-  { role: 'CM', x: 0.40, y: 0.38 },
-  { role: 'CM', x: 0.40, y: 0.62 },
-  { role: 'LM', x: 0.42, y: 0.82 },
-  { role: 'ST', x: 0.62, y: 0.38 },
-  { role: 'ST', x: 0.62, y: 0.62 },
+  { role: 'GK', x: 0.05, y: 0.50 },
+  { role: 'RB', x: 0.18, y: 0.12 },
+  { role: 'CB', x: 0.16, y: 0.34 },
+  { role: 'CB', x: 0.16, y: 0.66 },
+  { role: 'LB', x: 0.18, y: 0.88 },
+  { role: 'RM', x: 0.40, y: 0.14 },
+  { role: 'CM', x: 0.36, y: 0.36 },
+  { role: 'CM', x: 0.36, y: 0.64 },
+  { role: 'LM', x: 0.40, y: 0.86 },
+  { role: 'ST', x: 0.58, y: 0.32 },
+  { role: 'ST', x: 0.58, y: 0.68 },
 ];
 
 export function teamById(id) {

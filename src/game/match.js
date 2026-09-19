@@ -640,22 +640,54 @@ function updateAIPlayer(match, p, dt) {
     return;
   }
 
+  // Tactical shape: keep lanes; only press with the nearest player(s)
+  const shape = shapeTarget(match, p, teamHasBall);
   if (!teamHasBall) {
-    // Defend / chase
-    if (distBall < 90 || (distBall < 180 && isClosestToBall(match, p))) {
+    const closest = isClosestToBall(match, p);
+    const second = isSecondClosestToBall(match, p);
+    if (closest && distBall < 200) {
       seek(p, ball.x, ball.y, p.speed * 1.05);
+    } else if (second && distBall < 140) {
+      // Cover angle — not stacked on the ball
+      const coverX = lerp(shape.x, ball.x, 0.45);
+      const coverY = lerp(shape.y, ball.y, 0.25);
+      seek(p, coverX, coverY, p.speed * 0.9);
     } else {
-      // Mark zone toward ball
-      const tx = lerp(p.homeX, ball.x, 0.35);
-      const ty = lerp(p.homeY, ball.y, 0.45);
-      seek(p, tx, ty, p.speed * 0.75);
+      seek(p, shape.x, shape.y, p.speed * 0.72);
     }
   } else {
-    // Support attack
-    const supportX = clamp(p.homeX + attackDir * 80, 40, PITCH.w - 40);
-    const supportY = lerp(p.homeY, ball.y, 0.3);
-    seek(p, supportX, supportY, p.speed * 0.7);
+    // Support attack while holding width / line spacing
+    seek(p, shape.x, shape.y, p.speed * 0.72);
   }
+}
+
+/** Remaster-style team block: shift with ball, lock horizontal lanes. */
+function shapeTarget(match, p, teamHasBall) {
+  const ball = match.ball;
+  const attackDir = p.teamSide === 'home' ? 1 : -1;
+  let shiftX = 0;
+  if (teamHasBall) {
+    shiftX = attackDir * (55 + (p.role === 'ST' ? 35 : p.role.endsWith('M') ? 20 : 8));
+  } else {
+    // Modest compress toward ball without collapsing lanes
+    shiftX = (ball.x - PITCH.w / 2) * 0.18;
+    if (p.teamSide === 'away') shiftX *= 0.9;
+  }
+  // Keep most of home lane (y); tiny track of ball
+  const lanePull = p.role === 'GK' ? 0.35 : p.role === 'ST' ? 0.14 : 0.1;
+  const ty = lerp(p.homeY, ball.y, lanePull);
+  const tx = clamp(p.homeX + shiftX, 28, PITCH.w - 28);
+  return { x: tx, y: clamp(ty, 40, PITCH.h - 40) };
+}
+
+function isSecondClosestToBall(match, p) {
+  const mine = dist(p, match.ball);
+  let closer = 0;
+  for (const o of match.players) {
+    if (o.teamSide !== p.teamSide || o.id === p.id || o.isGK) continue;
+    if (dist(o, match.ball) + 6 < mine) closer += 1;
+  }
+  return closer === 1;
 }
 
 function isClosestToBall(match, p) {
@@ -729,9 +761,9 @@ function integratePlayers(match, dt) {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const d = Math.hypot(dx, dy);
-      const minD = a.radius + b.radius - 2;
+      const minD = a.radius + b.radius + 10;
       if (d > 0 && d < minD) {
-        const push = (minD - d) * 0.5;
+        const push = (minD - d) * 0.55;
         const nx = dx / d;
         const ny = dy / d;
         a.x -= nx * push;
