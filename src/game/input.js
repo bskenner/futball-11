@@ -5,7 +5,9 @@ export function initInput() {
     keys.add(e.code);
     // Prevent page scroll on game keys
     if (
-      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) ||
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Semicolon'].includes(
+        e.code,
+      ) ||
       e.code.startsWith('Key')
     ) {
       e.preventDefault();
@@ -36,22 +38,41 @@ export function moveVector() {
   return { x, y };
 }
 
+/** Attack: L = pass */
 export function wantsPass() {
-  return isDown('Space') || isDown('KeyJ');
-}
-
-export function wantsShoot() {
-  return isDown('ShiftLeft') || isDown('ShiftRight') || isDown('KeyK');
-}
-
-export function wantsSprint() {
   return isDown('KeyL');
+}
+
+/** Attack: K = shoot (when with ball); Defense: K = standing tackle */
+export function wantsShoot() {
+  return isDown('KeyK');
+}
+
+export function wantsTackle() {
+  return isDown('KeyK');
+}
+
+/** Attack: O = cross into the box */
+export function wantsCross() {
+  return isDown('KeyO');
+}
+
+/** Attack: P = sprint (hold) */
+export function wantsSprint() {
+  return isDown('KeyP');
+}
+
+/** Defense: ; = slide tackle (carrinho) */
+export function wantsSlide() {
+  return isDown('Semicolon');
 }
 
 /** Edge-trigger helpers for discrete actions */
 let passLatch = false;
 let shootLatch = false;
-let throughLatch = false;
+let crossLatch = false;
+let tackleLatch = false;
+let slideLatch = false;
 
 export function consumePass() {
   const down = wantsPass();
@@ -73,21 +94,40 @@ export function consumeShoot() {
   return false;
 }
 
-export function consumeThrough() {
-  // Through-ball: L while not holding sprint alone — use L on press when also not moving sprint-only
-  // Spec: L = sprint OR through-ball. Sprint while held; through on press if combined with pass intent is awkward.
-  // Simpler: L held = sprint; L press alone with ball = through-ball toward goal.
-  const down = isDown('KeyL');
-  if (down && !throughLatch) {
-    throughLatch = true;
+export function consumeCross() {
+  const down = wantsCross();
+  if (down && !crossLatch) {
+    crossLatch = true;
     return true;
   }
-  if (!down) throughLatch = false;
+  if (!down) crossLatch = false;
+  return false;
+}
+
+export function consumeTackle() {
+  const down = wantsTackle();
+  if (down && !tackleLatch) {
+    tackleLatch = true;
+    return true;
+  }
+  if (!down) tackleLatch = false;
+  return false;
+}
+
+export function consumeSlide() {
+  const down = wantsSlide();
+  if (down && !slideLatch) {
+    slideLatch = true;
+    return true;
+  }
+  if (!down) slideLatch = false;
   return false;
 }
 
 export function resetLatches() {
   passLatch = false;
   shootLatch = false;
-  throughLatch = false;
+  crossLatch = false;
+  tackleLatch = false;
+  slideLatch = false;
 }

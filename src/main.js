@@ -102,19 +102,19 @@ function drawTitle(dt) {
   const bob = Math.sin(titlePulse * 2) * 4;
   ctx.fillStyle = '#ffe066';
   ctx.font = 'bold 64px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('FUTBALL 11', canvas.width / 2, 150 + bob);
+  ctx.fillText('FUTBALL 11', canvas.width / 2, 130 + bob);
 
   ctx.fillStyle = '#9ab89a';
   ctx.font = '18px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Futebol arcade · clima início dos anos 2000', canvas.width / 2, 210);
+  ctx.fillText('Futebol arcade · clima início dos anos 2000', canvas.width / 2, 185);
 
   // Controls panel
   const panelX = canvas.width / 2 - 260;
-  const panelY = 260;
+  const panelY = 220;
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillRect(panelX, panelY, 520, 200);
+  ctx.fillRect(panelX, panelY, 520, 268);
   ctx.strokeStyle = 'rgba(255,224,102,0.35)';
-  ctx.strokeRect(panelX, panelY, 520, 200);
+  ctx.strokeRect(panelX, panelY, 520, 268);
 
   ctx.fillStyle = '#ffe066';
   ctx.font = 'bold 16px Segoe UI, system-ui, sans-serif';
@@ -125,12 +125,14 @@ function drawTitle(dt) {
   ctx.textAlign = 'left';
   const lines = [
     'WASD ou Setas     — mover o jogador',
-    'Espaço ou J       — passe',
-    'Shift ou K        — chute a gol',
-    'L                 — sprint (segurar); L+passe = lançamento',
+    'L                 — passe',
+    'K                 — chute (com bola) / desarme (sem bola)',
+    'O                 — cruzamento (na área)',
+    'P                 — sprint (segurar)',
+    ';                 — carrinho (desarme em slide)',
   ];
   lines.forEach((line, i) => {
-    ctx.fillText(line, panelX + 40, panelY + 70 + i * 28);
+    ctx.fillText(line, panelX + 40, panelY + 62 + i * 28);
   });
 
   ctx.textAlign = 'center';
@@ -138,12 +140,12 @@ function drawTitle(dt) {
   ctx.globalAlpha = blink;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Pressione ENTER para escolher o time', canvas.width / 2, 520);
+  ctx.fillText('Pressione ENTER para escolher o time', canvas.width / 2, 555);
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = '#6a8a6a';
   ctx.font = '13px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('v1 · arte original · clubes fictícios', canvas.width / 2, 580);
+  ctx.fillText('v1 · arte original · clubes fictícios', canvas.width / 2, 600);
 
   if (consumeEnter()) {
     screen = 'select';

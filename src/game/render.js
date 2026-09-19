@@ -253,16 +253,17 @@ function drawGoal(ctx, goalX, dir) {
 function drawPlayer(ctx, p, controlled) {
   const sp = worldToScreen(p.x, p.y);
   const r = Math.max(5, p.radius * sp.scale * 0.55);
+  const flat = (p.sliding > 0 || p.down > 0);
 
   // Soft ground shadow (ellipse, foreshortened)
   ctx.beginPath();
-  ctx.ellipse(sp.x, sp.y + r * 0.85, r * 1.1, r * 0.32, 0, 0, Math.PI * 2);
+  ctx.ellipse(sp.x, sp.y + r * 0.85, r * (flat ? 1.45 : 1.1), r * 0.32, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.fill();
 
   // Low-poly PS1-ish body: stacked ellipses / capsule
-  const bodyH = r * 1.55;
-  const bodyY = sp.y - r * 0.15;
+  const bodyH = r * (flat ? 0.7 : 1.55);
+  const bodyY = sp.y - r * (flat ? 0.05 : 0.15);
 
   // Legs hint
   ctx.fillStyle = '#1a1a1a';

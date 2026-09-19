@@ -3,10 +3,13 @@ import {
   moveVector,
   consumePass,
   consumeShoot,
-  consumeThrough,
+  consumeCross,
+  consumeTackle,
+  consumeSlide,
   wantsSprint,
   wantsPass,
   wantsShoot,
+  wantsCross,
   resetLatches,
 } from './input.js';
 
@@ -81,6 +84,8 @@ function createPlayers(team, side, isHuman) {
       radius: slot.role === 'GK' ? 12 : 11,
       stamina: 1,
       cool: 0,
+      sliding: 0,
+      down: 0,
     });
   }
   return players;
@@ -113,7 +118,7 @@ export function createMatch(homeTeam, awayTeam) {
     message: 'COMEÇA O JOGO!',
     lastPassTime: 0,
     chargePower: 0,
-    chargeAction: null, // 'pass' | 'shoot' | null
+    chargeAction: null, // 'pass' | 'shoot' | 'cross' | null
   };
   resetLatches();
   placeKickoff(match, 'home');
@@ -272,13 +277,191 @@ function tryShoot(match, player, powerMul = 0.65) {
   releaseBall(match, player, power, goalX, goalY);
 }
 
+/** Lofted cross toward opponent penalty / goalmouth area. */
+function tryCross(match, player, powerMul = 0.7) {
+  const attackDir = player.teamSide === 'home' ? 1 : -1;
+  const boxX =
+    player.teamSide === 'home'
+      ? PITCH.w - PITCH.boxW * 0.45
+      : PITCH.boxW * 0.45;
+  const boxYMin = PITCH.h / 2 - PITCH.boxH * 0.35;
+  const boxYMax = PITCH.h / 2 + PITCH.boxH * 0.35;
+
+  // Prefer a teammate already in/near the box
+  let target = null;
+  let bestScore = -Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
+    const inBoxX =
+      player.teamSide === 'home'
+        ? p.x > PITCH.w - PITCH.boxW - 40
+        : p.x < PITCH.boxW + 40;
+    const nearBoxY = p.y > boxYMin - 40 && p.y < boxYMax + 40;
+    const forward = (p.x - player.x) * attackDir;
+    if (forward < 30) continue;
+    const score =
+      (inBoxX ? 120 : 0) +
+      (nearBoxY ? 60 : 0) +
+      forward * 0.4 -
+      dist(p, player) * 0.1 +
+      openness(match, p) * 40;
+    if (score > bestScore) {
+      bestScore = score;
+      target = p;
+    }
+  }
+
+  let aimX;
+  let aimY;
+  if (target) {
+    aimX = target.x + attackDir * 25;
+    aimY = clamp(target.y, boxYMin, boxYMax);
+  } else {
+    aimX = boxX;
+    aimY = clamp(
+      PITCH.h / 2 + (player.y - PITCH.h / 2) * 0.35,
+      boxYMin,
+      boxYMax,
+    );
+  }
+
+  const d = Math.hypot(aimX - player.x, aimY - player.y);
+  const mul = clamp(0.55 + powerMul * 0.85, 0.55, 1.35);
+  // Lofted: slightly slower than a driven pass of same distance, still carries into the box
+  const speed = (300 + d * 0.55) * mul;
+  releaseBall(match, player, speed, aimX, aimY);
+}
+
+function humanNearBall(match, player) {
+  const ball = match.ball;
+  if (ball.owner === player) return true;
+  if (!ball.owner && dist(player, ball) < player.radius + ball.r + 18) return true;
+  return false;
+}
+
+function tryStandingTackle(match, player) {
+  if (player.cool > 0 || player.sliding > 0 || player.down > 0) return;
+  const ball = match.ball;
+  const owner = ball.owner;
+
+  // Steal from nearby opponent in possession
+  if (owner && owner.teamSide !== player.teamSide) {
+    const d = dist(player, owner);
+    const reach = player.radius + owner.radius + 14;
+    if (d > reach) return;
+    player.cool = 0.35;
+    // Closer = better chance
+    const chance = clamp(0.72 - d / reach * 0.25, 0.4, 0.75);
+    if (Math.random() < chance) {
+      ball.owner = player;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.lastTouch = player;
+      owner.cool = 0.45;
+      owner.down = 0.25;
+      if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
+    } else {
+      // Failed tackle — brief stumble
+      player.down = 0.2;
+    }
+    return;
+  }
+
+  // Loose ball nearby: extend reach for a poke
+  if (!owner) {
+    const d = dist(player, ball);
+    if (d < player.radius + ball.r + 16) {
+      player.cool = 0.2;
+      ball.owner = player;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.lastTouch = player;
+      if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
+    }
+  }
+}
+
+function trySlideTackle(match, player) {
+  if (player.cool > 0 || player.sliding > 0 || player.down > 0) return;
+  const ball = match.ball;
+  const aim = ball.owner || ball;
+  const n = normalize(aim.x - player.x, aim.y - player.y);
+  // Longer lunge than standing tackle — more range, more commitment
+  const burst = player.speed * 2.55;
+  player.vx = n.x * burst;
+  player.vy = n.y * burst;
+  player.sliding = 0.42;
+  player.cool = 0.85;
+  player._slideHit = false;
+}
+
+function updateSlide(match, player, dt) {
+  if (!(player.sliding > 0)) return;
+  player.sliding -= dt;
+  // Keep forward momentum during the slide burst
+  const spd = Math.hypot(player.vx, player.vy);
+  if (spd < player.speed * 1.4) {
+    const ball = match.ball;
+    const aim = ball.owner || ball;
+    const n = normalize(aim.x - player.x, aim.y - player.y);
+    player.vx = n.x * player.speed * 1.9;
+    player.vy = n.y * player.speed * 1.9;
+  }
+
+  if (!player._slideHit) {
+    const ball = match.ball;
+    const owner = ball.owner;
+    if (owner && owner.teamSide !== player.teamSide) {
+      const d = dist(player, owner);
+      if (d < player.radius + owner.radius + 28) {
+        player._slideHit = true;
+        // Tackle chance + knockdown on opponent
+        if (Math.random() < 0.62) {
+          ball.owner = player;
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.lastTouch = player;
+          owner.down = 0.55;
+          owner.cool = 0.5;
+          if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
+        } else {
+          // Miss / foul-ish: opponent keeps ball, slider risks going down
+          owner.cool = 0.15;
+        }
+      }
+    } else if (!owner) {
+      const d = dist(player, ball);
+      if (d < player.radius + ball.r + 22) {
+        player._slideHit = true;
+        ball.owner = player;
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.lastTouch = player;
+        if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
+      }
+    }
+  }
+
+  if (player.sliding <= 0) {
+    player.sliding = 0;
+    // Temporary knockdown risk after the carrinho
+    // Recovery risk: miss or even a hit can leave you on the ground longer than a standing tackle
+    if (Math.random() < 0.45 || !player._slideHit) {
+      player.down = Math.max(player.down, player._slideHit ? 0.55 : 0.75);
+    } else {
+      player.cool = Math.max(player.cool, 0.4);
+    }
+    player._slideHit = false;
+  }
+}
 
 function updateChargeAction(match, player, sprint, dt) {
   const passDown = wantsPass();
   const shootDown = wantsShoot();
+  const crossDown = wantsCross();
 
-  if (shootDown || passDown) {
-    const action = shootDown ? 'shoot' : 'pass';
+  if (shootDown || passDown || crossDown) {
+    const action = shootDown ? 'shoot' : crossDown ? 'cross' : 'pass';
     if (match.chargeAction !== action) {
       match.chargeAction = action;
       match.chargePower = 0.15;
@@ -288,7 +471,7 @@ function updateChargeAction(match, player, sprint, dt) {
     // Clear edge latches while holding so release path owns the fire
     consumePass();
     consumeShoot();
-    consumeThrough();
+    consumeCross();
     return;
   }
 
@@ -299,18 +482,44 @@ function updateChargeAction(match, player, sprint, dt) {
     match.chargePower = 0;
     match.chargeAction = null;
     if (action === 'shoot') tryShoot(match, player, pow);
-    else tryPass(match, player, sprint, pow);
+    else if (action === 'cross') tryCross(match, player, pow);
+    else tryPass(match, player, false, pow);
     return;
   }
 
   match.chargePower = 0;
   match.chargeAction = null;
-  consumeThrough();
 }
 
 function updateHuman(match, dt) {
   const player = getControlled(match);
   if (!player || !player.isHumanSide) return;
+
+  // Knocked down — cannot act
+  if (player.down > 0) {
+    player.vx = 0;
+    player.vy = 0;
+    match.chargePower = 0;
+    match.chargeAction = null;
+    consumePass();
+    consumeShoot();
+    consumeCross();
+    consumeTackle();
+    consumeSlide();
+    return;
+  }
+
+  // Mid-slide: momentum + contact handled in updateSlide
+  if (player.sliding > 0) {
+    match.chargePower = 0;
+    match.chargeAction = null;
+    consumePass();
+    consumeShoot();
+    consumeCross();
+    consumeTackle();
+    consumeSlide();
+    return;
+  }
 
   const mv = moveVector();
   const sprint = wantsSprint() && !player.isGK;
@@ -318,14 +527,39 @@ function updateHuman(match, dt) {
   player.vx = mv.x * spd;
   player.vy = mv.y * spd;
 
+  const withBall =
+    match.ball.owner === player ||
+    (humanNearBall(match, player) &&
+      (!match.ball.owner || match.ball.owner.teamSide === player.teamSide));
+
   if (match.ball.owner === player) {
     updateChargeAction(match, player, sprint, dt);
+  } else if (withBall && !match.ball.owner) {
+    // Near loose ball: K can still charge a quick poke-shot if they win it mid-hold;
+    // otherwise treat K as tackle to claim the ball.
+    if (wantsShoot() || wantsPass() || wantsCross()) {
+      // Prefer claiming then acting next frame
+      tryStandingTackle(match, player);
+      consumePass();
+      consumeShoot();
+      consumeCross();
+    } else {
+      match.chargePower = 0;
+      match.chargeAction = null;
+      if (consumeTackle()) tryStandingTackle(match, player);
+      if (consumeSlide()) trySlideTackle(match, player);
+      consumePass();
+      consumeCross();
+    }
   } else {
+    // Defense (without ball)
     match.chargePower = 0;
     match.chargeAction = null;
+    if (consumeTackle()) tryStandingTackle(match, player);
+    if (consumeSlide()) trySlideTackle(match, player);
     consumePass();
     consumeShoot();
-    consumeThrough();
+    consumeCross();
   }
 
   // Manual switch: when not possessing, auto-switch to nearest if far
@@ -434,15 +668,32 @@ function updateOffHumanAI(match, p, dt) {
 
 function integratePlayers(match, dt) {
   for (const p of match.players) {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
+    if (p.cool > 0) p.cool -= dt;
+    if (p.down > 0) {
+      p.down -= dt;
+      p.vx = 0;
+      p.vy = 0;
+    }
+    if (p.sliding > 0) updateSlide(match, p, dt);
+
+    if (p.down > 0) {
+      // stay put while knocked down
+    } else {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
     // Bounds — keep on pitch (GK can go slightly into goal mouth)
     const minX = p.isGK ? -5 : 12;
     const maxX = p.isGK ? PITCH.w + 5 : PITCH.w - 12;
     p.x = clamp(p.x, minX, maxX);
     p.y = clamp(p.y, 16, PITCH.h - 16);
-    p.vx *= 0.85;
-    p.vy *= 0.85;
+    if (p.sliding > 0) {
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+    } else {
+      p.vx *= 0.85;
+      p.vy *= 0.85;
+    }
   }
 
   // Soft separation

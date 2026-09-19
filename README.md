@@ -27,19 +27,20 @@ npm run preview
 | Tecla | Ação |
 |--------|------|
 | **WASD** ou **setas** | Mover o jogador controlado |
-| **Espaço** ou **J** | Passe |
-| **Shift** ou **K** | Chute a gol |
-| **L** | Sprint (segurar) |
-| **L + passe** | Lançamento / through-ball |
+| **L** | Passe |
+| **K** | Chute (com bola) / desarme em pé (sem bola) |
+| **O** | Cruzamento na área |
+| **P** | Sprint (segurar) |
+| **;** | Carrinho (slide tackle) |
 | **Enter** | Confirmar no menu / voltar ao título após o apito final |
 
-O jogador controlado fica destacado em amarelo. Sem a bola, o controle troca automaticamente para o mais próximo.
+O jogador controlado fica marcado com o triângulo ciano. Sem a bola, o controle troca automaticamente para o mais próximo.
 
 ## Fluxo do jogo
 
 1. **Tela-título** — nome **Futball 11** e resumo dos controles  
 2. **Seleção de time** — 8 clubes fictícios  
-3. **Partida** — 11×11 vista de cima, humano × IA simples  
+3. **Partida** — 11×11 câmera lateral (estilo broadcast), humano × IA simples  
 4. Dois tempos curtos (relógio de 45 min acelerado) → placar → resultado
 
 ## O que já tem na v1
