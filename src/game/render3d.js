@@ -217,19 +217,58 @@ function createGoal(scene, goalX, dir) {
 }
 
 /**
- * Low-poly humanoid hierarchy (shared geometries).
+ * Shared low-poly human geometries — face / torso / feet elaborated,
+ * still cheap (one set of BufferGeometries for all 22 players).
  */
 const geo = {
-  torso: new THREE.BoxGeometry(4.2, 6.2, 2.4),
-  shorts: new THREE.BoxGeometry(4.4, 2.8, 2.5),
-  head: new THREE.SphereGeometry(1.85, 10, 8),
-  limb: new THREE.CapsuleGeometry(0.85, 3.2, 4, 6),
-  arm: new THREE.CapsuleGeometry(0.7, 3.6, 4, 6),
-  boot: new THREE.BoxGeometry(1.6, 0.7, 2.8),
+  // Torso volume
+  chest: new THREE.CylinderGeometry(2.35, 1.95, 4.4, 10),
+  waist: new THREE.CylinderGeometry(1.95, 2.05, 1.8, 10),
+  shoulderPad: new THREE.SphereGeometry(1.15, 8, 6),
+  collar: new THREE.TorusGeometry(1.05, 0.28, 6, 12),
+  sleeve: new THREE.CylinderGeometry(0.95, 0.85, 2.2, 8),
+  shorts: new THREE.CylinderGeometry(2.15, 2.35, 3.4, 10),
+  // Head / face
+  cranium: new THREE.SphereGeometry(1.75, 12, 10),
+  jaw: new THREE.SphereGeometry(1.35, 10, 8),
+  ear: new THREE.SphereGeometry(0.42, 6, 5),
+  eyeWhite: new THREE.SphereGeometry(0.28, 6, 5),
+  pupil: new THREE.SphereGeometry(0.14, 5, 4),
+  nose: new THREE.ConeGeometry(0.28, 0.55, 5),
+  mouth: new THREE.BoxGeometry(0.7, 0.12, 0.18),
+  brow: new THREE.BoxGeometry(0.55, 0.1, 0.18),
+  hairCap: new THREE.SphereGeometry(1.82, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58),
+  hairSide: new THREE.SphereGeometry(0.7, 6, 5),
+  // Limbs
+  thigh: new THREE.CapsuleGeometry(1.05, 2.6, 4, 8),
+  shin: new THREE.CapsuleGeometry(0.85, 2.8, 4, 8),
+  armUpper: new THREE.CapsuleGeometry(0.72, 2.4, 4, 6),
+  armLower: new THREE.CapsuleGeometry(0.62, 2.2, 4, 6),
+  hand: new THREE.SphereGeometry(0.72, 7, 6),
+  // Boots
+  bootSole: new THREE.BoxGeometry(1.7, 0.45, 3.4),
+  bootUpper: new THREE.BoxGeometry(1.55, 1.1, 2.6),
+  bootToe: new THREE.SphereGeometry(0.75, 7, 5),
+  bootAnkle: new THREE.CylinderGeometry(0.85, 0.95, 1.1, 8),
+  sockCuff: new THREE.CylinderGeometry(0.95, 0.9, 0.55, 8),
 };
+
+const SKIN_TONES = [0xd4a574, 0xc68642, 0xe0b089, 0x8d5524, 0xf1c27d, 0xb57845];
+const HAIR_TONES = [0x1a120c, 0x2a1e16, 0x3b2a1a, 0x4a3020, 0x1c1c1c, 0x5c4030];
+
+function hashId(id) {
+  let h = 0;
+  const s = String(id || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
 
 function createPlayerMesh(player) {
   const kits = kitFor(player.team, player.isGK);
+  const hid = hashId(player.id);
+  const skinHex = SKIN_TONES[hid % SKIN_TONES.length];
+  const hairHex = HAIR_TONES[(hid >> 3) % HAIR_TONES.length];
+
   const shirtMat = new THREE.MeshStandardMaterial({
     color: hexToInt(kits.shirt),
     roughness: 0.48,
@@ -239,70 +278,197 @@ function createPlayerMesh(player) {
   });
   const shortsMat = new THREE.MeshStandardMaterial({
     color: hexToInt(kits.shorts),
-    roughness: 0.6,
+    roughness: 0.58,
   });
   const sockMat = new THREE.MeshStandardMaterial({
     color: hexToInt(kits.socks),
     roughness: 0.55,
   });
   const skinMat = new THREE.MeshStandardMaterial({
-    color: hexToInt(kits.skin),
-    roughness: 0.7,
+    color: skinHex,
+    roughness: 0.72,
   });
-  const bootMat = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.55 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x2a1e16, roughness: 0.9 });
+  const bootMat = new THREE.MeshStandardMaterial({
+    color: player.isGK ? 0x1a3a6a : 0x0e0e12,
+    roughness: 0.42,
+    metalness: 0.25,
+  });
+  const bootSoleMat = new THREE.MeshStandardMaterial({
+    color: 0x222226,
+    roughness: 0.85,
+  });
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.92 });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f0, roughness: 0.4 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.35 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xa06060, roughness: 0.55 });
 
   const root = new THREE.Group();
   root.name = player.id;
 
-  const torso = new THREE.Mesh(geo.torso, shirtMat);
-  torso.position.y = 11.2;
-  torso.castShadow = true;
-  root.add(torso);
+  // ——— Torso (chest + waist + shoulders + collar) ———
+  const torsoGroup = new THREE.Group();
+  torsoGroup.position.y = 10.6;
 
+  const chest = new THREE.Mesh(geo.chest, shirtMat);
+  chest.position.y = 1.4;
+  chest.castShadow = true;
+  torsoGroup.add(chest);
+
+  const waist = new THREE.Mesh(geo.waist, shirtMat);
+  waist.position.y = -1.5;
+  waist.castShadow = true;
+  torsoGroup.add(waist);
+
+  for (const side of [-1, 1]) {
+    const sh = new THREE.Mesh(geo.shoulderPad, shirtMat);
+    sh.position.set(side * 2.15, 2.9, 0);
+    sh.castShadow = true;
+    torsoGroup.add(sh);
+  }
+
+  const collar = new THREE.Mesh(geo.collar, shirtMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 3.55;
+  torsoGroup.add(collar);
+
+  root.add(torsoGroup);
+
+  // Shorts
   const shorts = new THREE.Mesh(geo.shorts, shortsMat);
-  shorts.position.y = 7.2;
+  shorts.position.y = 6.85;
   shorts.castShadow = true;
   root.add(shorts);
 
-  const head = new THREE.Mesh(geo.head, skinMat);
-  head.position.y = 16.2;
-  head.castShadow = true;
-  root.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(1.9, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-  hair.position.y = 16.55;
-  root.add(hair);
+  // ——— Head + face ———
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 16.35;
 
+  const cranium = new THREE.Mesh(geo.cranium, skinMat);
+  cranium.castShadow = true;
+  headGroup.add(cranium);
+
+  const jaw = new THREE.Mesh(geo.jaw, skinMat);
+  jaw.position.set(0, -0.85, 0.25);
+  jaw.scale.set(0.95, 0.75, 0.9);
+  jaw.castShadow = true;
+  headGroup.add(jaw);
+
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(geo.ear, skinMat);
+    ear.position.set(side * 1.65, 0.05, 0);
+    ear.scale.set(0.7, 1.1, 0.55);
+    headGroup.add(ear);
+  }
+
+  // Eyes (forward = +Z in local model; root faces via rotation.y)
+  for (const side of [-1, 1]) {
+    const white = new THREE.Mesh(geo.eyeWhite, eyeWhiteMat);
+    white.position.set(side * 0.55, 0.25, 1.45);
+    headGroup.add(white);
+    const pupil = new THREE.Mesh(geo.pupil, pupilMat);
+    pupil.position.set(side * 0.55, 0.25, 1.68);
+    headGroup.add(pupil);
+    const brow = new THREE.Mesh(geo.brow, hairMat);
+    brow.position.set(side * 0.55, 0.55, 1.5);
+    brow.rotation.z = side * -0.15;
+    headGroup.add(brow);
+  }
+
+  const nose = new THREE.Mesh(geo.nose, skinMat);
+  nose.rotation.x = Math.PI;
+  nose.position.set(0, 0.05, 1.7);
+  headGroup.add(nose);
+
+  const mouth = new THREE.Mesh(geo.mouth, lipMat);
+  mouth.position.set(0, -0.55, 1.55);
+  headGroup.add(mouth);
+
+  // Hair silhouette
+  const hair = new THREE.Mesh(geo.hairCap, hairMat);
+  hair.position.y = 0.35;
+  headGroup.add(hair);
+  for (const side of [-1, 1]) {
+    const sideHair = new THREE.Mesh(geo.hairSide, hairMat);
+    sideHair.position.set(side * 1.35, -0.15, -0.1);
+    sideHair.scale.set(0.85, 1.1, 0.9);
+    headGroup.add(sideHair);
+  }
+
+  root.add(headGroup);
+
+  // ——— Legs + boots ———
   function makeLeg(side) {
     const g = new THREE.Group();
-    const thigh = new THREE.Mesh(geo.limb, shortsMat);
-    thigh.position.y = -2.2;
-    g.add(thigh);
-    const shin = new THREE.Mesh(geo.limb, sockMat);
-    shin.position.y = -5.6;
-    shin.scale.set(0.95, 0.9, 0.95);
-    g.add(shin);
-    const boot = new THREE.Mesh(geo.boot, bootMat);
-    boot.position.set(0, -7.6, 0.5);
-    g.add(boot);
-    g.position.set(side * 1.35, 7.4, 0);
-    g.castShadow = true;
+    g.position.set(side * 1.25, 7.5, 0);
+
+    const thigh = new THREE.Mesh(geo.thigh, shortsMat);
+    thigh.position.y = -1.9;
     thigh.castShadow = true;
+    g.add(thigh);
+
+    const shin = new THREE.Mesh(geo.shin, sockMat);
+    shin.position.y = -5.35;
     shin.castShadow = true;
-    return { group: g, thigh, shin };
+    g.add(shin);
+
+    const cuff = new THREE.Mesh(geo.sockCuff, sockMat);
+    cuff.position.y = -7.05;
+    g.add(cuff);
+
+    // Boot assembly
+    const boot = new THREE.Group();
+    boot.position.set(0, -7.85, 0.35);
+
+    const ankle = new THREE.Mesh(geo.bootAnkle, bootMat);
+    ankle.position.y = 0.55;
+    ankle.castShadow = true;
+    boot.add(ankle);
+
+    const upper = new THREE.Mesh(geo.bootUpper, bootMat);
+    upper.position.set(0, 0.15, 0.35);
+    upper.castShadow = true;
+    boot.add(upper);
+
+    const toe = new THREE.Mesh(geo.bootToe, bootMat);
+    toe.position.set(0, 0.05, 1.45);
+    toe.scale.set(1.05, 0.75, 1.15);
+    toe.castShadow = true;
+    boot.add(toe);
+
+    const sole = new THREE.Mesh(geo.bootSole, bootSoleMat);
+    sole.position.set(0, -0.35, 0.45);
+    sole.castShadow = true;
+    boot.add(sole);
+
+    g.add(boot);
+    return { group: g, thigh, shin, boot };
   }
 
   function makeArm(side) {
     const g = new THREE.Group();
-    const arm = new THREE.Mesh(geo.arm, shirtMat);
-    arm.position.y = -2.4;
-    arm.castShadow = true;
-    g.add(arm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.75, 6, 6), skinMat);
-    hand.position.y = -4.6;
+    g.position.set(side * 2.85, 13.4, 0);
+
+    const sleeve = new THREE.Mesh(geo.sleeve, shirtMat);
+    sleeve.position.y = -0.9;
+    sleeve.castShadow = true;
+    g.add(sleeve);
+
+    const upper = new THREE.Mesh(geo.armUpper, shirtMat);
+    upper.position.y = -1.5;
+    upper.castShadow = true;
+    g.add(upper);
+
+    const lower = new THREE.Mesh(geo.armLower, skinMat);
+    lower.position.y = -4.0;
+    lower.castShadow = true;
+    g.add(lower);
+
+    const hand = new THREE.Mesh(geo.hand, skinMat);
+    hand.position.y = -5.5;
+    hand.castShadow = true;
     g.add(hand);
-    g.position.set(side * 2.6, 13.2, 0);
-    return { group: g, arm };
+
+    return { group: g, arm: upper };
   }
 
   const leftLeg = makeLeg(-1);
@@ -327,7 +493,6 @@ function createPlayerMesh(player) {
   tri.visible = false;
   root.add(tri);
 
-  // Number sprite
   const numCanvas = document.createElement('canvas');
   numCanvas.width = 64;
   numCanvas.height = 64;
@@ -356,9 +521,7 @@ function createPlayerMesh(player) {
     playerId: player.id,
   };
 
-  // Slightly larger than pitch-unit “ant” scale; camera does most of the WE2002 sizing
   root.scale.setScalar(1.28);
-
   return root;
 }
 
