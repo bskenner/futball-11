@@ -1,0 +1,15 @@
+{
+  "name": "futball-11",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.3.0"
+  },
+  "description": "Futball 11 \u2014 browser soccer game inspired by early-2000s classics"
+}

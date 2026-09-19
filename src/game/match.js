@@ -1,0 +1,621 @@
+import { FORMATION_442 } from './teams.js';
+import {
+  moveVector,
+  consumePass,
+  consumeShoot,
+  consumeThrough,
+  wantsSprint,
+  resetLatches,
+} from './input.js';
+
+/** Pitch in world units (approx 105x68 ratio). */
+export const PITCH = {
+  w: 1050,
+  h: 680,
+  goalW: 80,
+  goalD: 24,
+  boxW: 165,
+  boxH: 403,
+  sixW: 55,
+  sixH: 183,
+};
+
+const HALF_REAL_SEC = 60; // real seconds per half
+const HALF_GAME_MIN = 45;
+
+function clamp(v, a, b) {
+  return Math.max(a, Math.min(b, v));
+}
+
+function dist(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function normalize(x, y) {
+  const len = Math.hypot(x, y) || 1;
+  return { x: x / len, y: y / len };
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function createPlayers(team, side, isHuman) {
+  const players = [];
+  for (let i = 0; i < FORMATION_442.length; i++) {
+    const slot = FORMATION_442[i];
+    let x;
+    if (side === 'home') {
+      x = slot.x * PITCH.w;
+    } else {
+      x = (1 - slot.x) * PITCH.w;
+    }
+    const y = slot.y * PITCH.h;
+    players.push({
+      id: `${side}-${i}`,
+      teamSide: side,
+      team,
+      role: slot.role,
+      isGK: slot.role === 'GK',
+      isHumanSide: isHuman,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      homeX: x,
+      homeY: y,
+      speed: slot.role === 'GK' ? 145 : 175 + (i % 3) * 8,
+      radius: slot.role === 'GK' ? 12 : 11,
+      stamina: 1,
+      cool: 0,
+    });
+  }
+  return players;
+}
+
+export function createMatch(homeTeam, awayTeam) {
+  const home = createPlayers(homeTeam, 'home', true);
+  const away = createPlayers(awayTeam, 'away', false);
+  const match = {
+    homeTeam,
+    awayTeam,
+    players: [...home, ...away],
+    ball: {
+      x: PITCH.w / 2,
+      y: PITCH.h / 2,
+      vx: 0,
+      vy: 0,
+      r: 7,
+      owner: null,
+      lastTouch: null,
+    },
+    controlledId: home.find((p) => p.role === 'ST').id,
+    score: { home: 0, away: 0 },
+    half: 1,
+    clockSec: 0, // game clock in "minutes" fraction → display mm:ss of 45
+    realElapsed: 0,
+    phase: 'kickoff', // kickoff | play | goal | halftime | fulltime
+    phaseTimer: 1.5,
+    kickoffSide: 'home',
+    message: 'COMEÇA O JOGO!',
+    lastPassTime: 0,
+  };
+  resetLatches();
+  placeKickoff(match, 'home');
+  return match;
+}
+
+function placeKickoff(match, side) {
+  match.phase = 'kickoff';
+  match.phaseTimer = 1.6;
+  match.kickoffSide = side;
+  match.message = side === 'home' ? 'SAÍDA DE BOLA' : 'SAÍDA DE BOLA (ADVERSÁRIO)';
+  match.ball.x = PITCH.w / 2;
+  match.ball.y = PITCH.h / 2;
+  match.ball.vx = 0;
+  match.ball.vy = 0;
+  match.ball.owner = null;
+
+  for (const p of match.players) {
+    const slot = FORMATION_442[parseInt(p.id.split('-')[1], 10)];
+    if (p.teamSide === 'home') {
+      p.x = slot.x * PITCH.w;
+      p.y = slot.y * PITCH.h;
+    } else {
+      p.x = (1 - slot.x) * PITCH.w;
+      p.y = slot.y * PITCH.h;
+    }
+    // Pull non-kickoff team slightly back from center circle
+    if (p.teamSide !== side && !p.isGK) {
+      const mid = PITCH.w / 2;
+      if (p.teamSide === 'home' && p.x > mid - 60) p.x = mid - 70;
+      if (p.teamSide === 'away' && p.x < mid + 60) p.x = mid + 70;
+    }
+    p.vx = 0;
+    p.vy = 0;
+    p.homeX = p.x;
+    p.homeY = p.y;
+  }
+
+  // Place kickoff taker near ball
+  const takers = match.players.filter(
+    (p) => p.teamSide === side && p.role === 'ST',
+  );
+  const taker = takers[0];
+  if (taker) {
+    taker.x = PITCH.w / 2 + (side === 'home' ? -18 : 18);
+    taker.y = PITCH.h / 2;
+    match.ball.owner = taker;
+    if (side === 'home') match.controlledId = taker.id;
+  }
+}
+
+function gameClockDisplay(match) {
+  const progress = match.realElapsed / HALF_REAL_SEC;
+  const mins = Math.floor(progress * HALF_GAME_MIN);
+  const secs = Math.floor((progress * HALF_GAME_MIN - mins) * 60);
+  const base = match.half === 1 ? 0 : 45;
+  const m = base + Math.min(mins, HALF_GAME_MIN);
+  const s = mins >= HALF_GAME_MIN ? 0 : secs;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function getControlled(match) {
+  return match.players.find((p) => p.id === match.controlledId);
+}
+
+function nearestTeammate(match, player, excludeId) {
+  let best = null;
+  let bestD = Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.id === excludeId) continue;
+    const d = dist(p, player);
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
+function bestPassTarget(match, player) {
+  const attackDir = player.teamSide === 'home' ? 1 : -1;
+  let best = null;
+  let bestScore = -Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
+    const d = dist(p, player);
+    if (d < 40 || d > 320) continue;
+    const forward = (p.x - player.x) * attackDir;
+    const open = openness(match, p);
+    const score = forward * 1.2 + open * 80 - d * 0.15;
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  return best || nearestTeammate(match, player);
+}
+
+function openness(match, player) {
+  let minOpp = 400;
+  for (const o of match.players) {
+    if (o.teamSide === player.teamSide) continue;
+    minOpp = Math.min(minOpp, dist(o, player));
+  }
+  return clamp(minOpp / 120, 0, 1);
+}
+
+function autoSwitchControl(match) {
+  const ball = match.ball;
+  let best = null;
+  let bestD = Infinity;
+  for (const p of match.players) {
+    if (!p.isHumanSide || p.isGK) continue;
+    const d = dist(p, ball);
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  if (best) match.controlledId = best.id;
+}
+
+function releaseBall(match, player, speed, aimX, aimY) {
+  const ball = match.ball;
+  const n = normalize(aimX - player.x, aimY - player.y);
+  ball.owner = null;
+  ball.x = player.x + n.x * (player.radius + ball.r + 2);
+  ball.y = player.y + n.y * (player.radius + ball.r + 2);
+  ball.vx = n.x * speed;
+  ball.vy = n.y * speed;
+  ball.lastTouch = player;
+  player.cool = 0.25;
+}
+
+function tryPass(match, player, through = false) {
+  const target = bestPassTarget(match, player);
+  if (!target) return;
+  const lead = through ? 55 : 10;
+  const attackDir = player.teamSide === 'home' ? 1 : -1;
+  const aimX = target.x + (through ? attackDir * lead : target.vx * 0.15);
+  const aimY = target.y + target.vy * 0.1;
+  const d = dist(player, target);
+  const speed = through ? 420 + d * 0.35 : 320 + d * 0.4;
+  releaseBall(match, player, speed, aimX, aimY);
+}
+
+function tryShoot(match, player) {
+  const goalX = player.teamSide === 'home' ? PITCH.w : 0;
+  const goalY = PITCH.h / 2 + (Math.random() - 0.5) * 40;
+  const d = Math.abs(goalX - player.x);
+  const power = clamp(520 + (1 - d / PITCH.w) * 180, 480, 720);
+  releaseBall(match, player, power, goalX, goalY);
+}
+
+function updateHuman(match, dt) {
+  const player = getControlled(match);
+  if (!player || !player.isHumanSide) return;
+
+  const mv = moveVector();
+  const sprint = wantsSprint() && !player.isGK;
+  const spd = player.speed * (sprint ? 1.35 : 1) * player.stamina;
+  player.vx = mv.x * spd;
+  player.vy = mv.y * spd;
+
+  if (match.ball.owner === player) {
+    if (consumeShoot()) tryShoot(match, player);
+    else if (consumePass()) tryPass(match, player, sprint); // L+passe = lançamento
+    else consumeThrough(); // clear latch if any
+  } else {
+    consumePass();
+    consumeShoot();
+    consumeThrough();
+  }
+
+  // Manual switch: when not possessing, auto-switch to nearest if far
+  if (match.ball.owner !== player && match.ball.owner?.teamSide !== 'home') {
+    const near = match.players
+      .filter((p) => p.isHumanSide && !p.isGK)
+      .sort((a, b) => dist(a, match.ball) - dist(b, match.ball))[0];
+    if (near && near.id !== match.controlledId && dist(player, match.ball) > dist(near, match.ball) + 40) {
+      match.controlledId = near.id;
+    }
+  }
+}
+
+function updateAIPlayer(match, p, dt) {
+  const ball = match.ball;
+  const attackDir = p.teamSide === 'home' ? 1 : -1;
+  const ownGoalX = p.teamSide === 'home' ? 0 : PITCH.w;
+  const oppGoalX = p.teamSide === 'home' ? PITCH.w : 0;
+
+  if (p.isGK) {
+    // Stay on line, track ball Y, rush if close
+    const targetY = clamp(ball.y, PITCH.h / 2 - 70, PITCH.h / 2 + 70);
+    let targetX = p.teamSide === 'home' ? 35 : PITCH.w - 35;
+    const inBox =
+      Math.abs(ball.x - ownGoalX) < 160 &&
+      Math.abs(ball.y - PITCH.h / 2) < 160;
+    if (inBox && !ball.owner) {
+      targetX = lerp(targetX, ball.x, 0.35);
+    }
+    seek(p, targetX, targetY, p.speed * 0.95);
+    if (ball.owner === p) {
+      // Clear / throw
+      p.cool -= dt;
+      if (p.cool <= 0) {
+        const mate = bestPassTarget(match, p);
+        if (mate) tryPass(match, p, false);
+        else releaseBall(match, p, 380, oppGoalX, PITCH.h / 2);
+        p.cool = 0.4;
+      }
+    }
+    return;
+  }
+
+  const hasBall = ball.owner === p;
+  const teamHasBall = ball.owner && ball.owner.teamSide === p.teamSide;
+  const distBall = dist(p, ball);
+
+  if (hasBall) {
+    // Drive forward / shoot / pass
+    const goalDist = Math.abs(oppGoalX - p.x);
+    const inShootRange = goalDist < 220 && Math.abs(p.y - PITCH.h / 2) < 160;
+    p.cool -= dt;
+    if (p.cool <= 0) {
+      if (inShootRange && Math.random() < 0.55) {
+        tryShoot(match, p);
+      } else if (Math.random() < 0.35) {
+        tryPass(match, p, Math.random() < 0.3);
+      } else {
+        seek(p, oppGoalX, PITCH.h / 2 + (Math.random() - 0.5) * 120, p.speed * 0.9);
+      }
+      p.cool = 0.15 + Math.random() * 0.25;
+    } else {
+      seek(p, oppGoalX, lerp(p.y, PITCH.h / 2, 0.2), p.speed * 0.85);
+    }
+    return;
+  }
+
+  if (!teamHasBall) {
+    // Defend / chase
+    if (distBall < 90 || (distBall < 180 && isClosestToBall(match, p))) {
+      seek(p, ball.x, ball.y, p.speed * 1.05);
+    } else {
+      // Mark zone toward ball
+      const tx = lerp(p.homeX, ball.x, 0.35);
+      const ty = lerp(p.homeY, ball.y, 0.45);
+      seek(p, tx, ty, p.speed * 0.75);
+    }
+  } else {
+    // Support attack
+    const supportX = clamp(p.homeX + attackDir * 80, 40, PITCH.w - 40);
+    const supportY = lerp(p.homeY, ball.y, 0.3);
+    seek(p, supportX, supportY, p.speed * 0.7);
+  }
+}
+
+function isClosestToBall(match, p) {
+  const d = dist(p, match.ball);
+  for (const o of match.players) {
+    if (o.teamSide !== p.teamSide || o.id === p.id) continue;
+    if (dist(o, match.ball) + 8 < d) return false;
+  }
+  return true;
+}
+
+function seek(p, tx, ty, speed) {
+  const n = normalize(tx - p.x, ty - p.y);
+  p.vx = n.x * speed;
+  p.vy = n.y * speed;
+}
+
+function updateOffHumanAI(match, p, dt) {
+  // Human teammates (not controlled) use light AI
+  if (p.id === match.controlledId) return;
+  updateAIPlayer(match, p, dt);
+}
+
+function integratePlayers(match, dt) {
+  for (const p of match.players) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    // Bounds — keep on pitch (GK can go slightly into goal mouth)
+    const minX = p.isGK ? -5 : 12;
+    const maxX = p.isGK ? PITCH.w + 5 : PITCH.w - 12;
+    p.x = clamp(p.x, minX, maxX);
+    p.y = clamp(p.y, 16, PITCH.h - 16);
+    p.vx *= 0.85;
+    p.vy *= 0.85;
+  }
+
+  // Soft separation
+  const list = match.players;
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i];
+      const b = list[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      const minD = a.radius + b.radius - 2;
+      if (d > 0 && d < minD) {
+        const push = (minD - d) * 0.5;
+        const nx = dx / d;
+        const ny = dy / d;
+        a.x -= nx * push;
+        a.y -= ny * push;
+        b.x += nx * push;
+        b.y += ny * push;
+      }
+    }
+  }
+}
+
+function updateBall(match, dt) {
+  const ball = match.ball;
+
+  if (ball.owner) {
+    const o = ball.owner;
+    const face = normalize(o.vx || (o.teamSide === 'home' ? 1 : -1), o.vy);
+    ball.x = o.x + face.x * (o.radius + 2);
+    ball.y = o.y + face.y * (o.radius + 2);
+    ball.vx = o.vx;
+    ball.vy = o.vy;
+  } else {
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    ball.vx *= 0.985;
+    ball.vy *= 0.985;
+    if (Math.hypot(ball.vx, ball.vy) < 8) {
+      ball.vx = 0;
+      ball.vy = 0;
+    }
+
+    // Side / end lines (except goals)
+    if (ball.y < ball.r) {
+      ball.y = ball.r;
+      ball.vy *= -0.6;
+    }
+    if (ball.y > PITCH.h - ball.r) {
+      ball.y = PITCH.h - ball.r;
+      ball.vy *= -0.6;
+    }
+
+    // Goals
+    const gy1 = PITCH.h / 2 - PITCH.goalW / 2;
+    const gy2 = PITCH.h / 2 + PITCH.goalW / 2;
+    if (ball.x < -ball.r) {
+      if (ball.y > gy1 && ball.y < gy2) {
+        scoreGoal(match, 'away');
+        return;
+      }
+      ball.x = ball.r;
+      ball.vx *= -0.5;
+    }
+    if (ball.x > PITCH.w + ball.r) {
+      if (ball.y > gy1 && ball.y < gy2) {
+        scoreGoal(match, 'home');
+        return;
+      }
+      ball.x = PITCH.w - ball.r;
+      ball.vx *= -0.5;
+    }
+
+    // Possession pickup / tackle
+    tryPossession(match);
+  }
+}
+
+function tryPossession(match) {
+  const ball = match.ball;
+  if (ball.owner) return;
+
+  let closest = null;
+  let closestD = Infinity;
+  for (const p of match.players) {
+    if (p.cool > 0) continue;
+    const d = dist(p, ball);
+    const reach = p.radius + ball.r + (p.isGK ? 10 : 4);
+    if (d < reach && d < closestD) {
+      closestD = d;
+      closest = p;
+    }
+  }
+  if (!closest) return;
+
+  // Tackle: if previous owner opponent nearby, chance to miss
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed > 280 && !closest.isGK) {
+    // Fast ball — harder to control
+    if (Math.random() < 0.35) return;
+  }
+
+  // Keeper save: if GK and ball coming toward goal
+  if (closest.isGK) {
+    ball.vx *= 0.2;
+    ball.vy *= 0.2;
+  }
+
+  ball.owner = closest;
+  ball.vx = 0;
+  ball.vy = 0;
+  ball.lastTouch = closest;
+  if (closest.isHumanSide && !closest.isGK) {
+    match.controlledId = closest.id;
+  }
+  if (closest.isGK) closest.cool = 0.35;
+}
+
+function scoreGoal(match, side) {
+  if (match.phase !== 'play' && match.phase !== 'kickoff') return;
+  match.score[side] += 1;
+  match.phase = 'goal';
+  match.phaseTimer = 2.4;
+  match.message = side === 'home' ? 'GOOOOL!' : 'GOL DO ADVERSÁRIO';
+  match.ball.owner = null;
+  match.ball.vx = 0;
+  match.ball.vy = 0;
+  // Kickoff for conceding team
+  match.kickoffSide = side === 'home' ? 'away' : 'home';
+}
+
+function updateAIKickoff(match) {
+  if (match.kickoffSide !== 'away') return;
+  const owner = match.ball.owner;
+  if (owner && owner.teamSide === 'away') {
+    tryPass(match, owner, false);
+  }
+}
+
+export function updateMatch(match, dt) {
+  if (match.phase === 'fulltime') return;
+
+  if (match.phase === 'kickoff') {
+    match.phaseTimer -= dt;
+    // Allow human to start by passing/shooting
+    const ctrl = getControlled(match);
+    if (match.kickoffSide === 'home' && match.ball.owner === ctrl) {
+      if (consumePass()) {
+        tryPass(match, ctrl, wantsSprint());
+        match.phase = 'play';
+        match.message = '';
+      } else if (consumeShoot()) {
+        tryShoot(match, ctrl);
+        match.phase = 'play';
+        match.message = '';
+      }
+    }
+    if (match.phaseTimer <= 0) {
+      match.phase = 'play';
+      match.message = '';
+      if (match.kickoffSide === 'away') updateAIKickoff(match);
+    }
+    // Still allow movement during countdown briefly
+    updateHuman(match, dt);
+    for (const p of match.players) {
+      if (!p.isHumanSide) updateAIPlayer(match, p, dt);
+      else updateOffHumanAI(match, p, dt);
+    }
+    integratePlayers(match, dt);
+    updateBall(match, dt);
+    return;
+  }
+
+  if (match.phase === 'goal' || match.phase === 'halftime') {
+    match.phaseTimer -= dt;
+    if (match.phaseTimer <= 0) {
+      if (match.phase === 'halftime') {
+        match.half = 2;
+        match.realElapsed = 0;
+        placeKickoff(match, 'away');
+      } else {
+        placeKickoff(match, match.kickoffSide);
+      }
+    }
+    return;
+  }
+
+  // play
+  match.realElapsed += dt;
+  if (match.realElapsed >= HALF_REAL_SEC) {
+    if (match.half === 1) {
+      match.phase = 'halftime';
+      match.phaseTimer = 2.5;
+      match.message = 'INTERVALO';
+      match.realElapsed = HALF_REAL_SEC;
+      return;
+    }
+    match.phase = 'fulltime';
+    match.message = 'FIM DE JOGO';
+    match.realElapsed = HALF_REAL_SEC;
+    return;
+  }
+
+  updateHuman(match, dt);
+  for (const p of match.players) {
+    if (p.isHumanSide) updateOffHumanAI(match, p, dt);
+    else updateAIPlayer(match, p, dt);
+  }
+  integratePlayers(match, dt);
+  updateBall(match, dt);
+
+  // Occasional auto-switch when ball loose
+  if (!match.ball.owner || match.ball.owner.teamSide !== 'home') {
+    autoSwitchControl(match);
+  }
+}
+
+export function matchHud(match) {
+  return {
+    home: match.homeTeam,
+    away: match.awayTeam,
+    score: match.score,
+    clock: gameClockDisplay(match),
+    half: match.half,
+    phase: match.phase,
+    message: match.message,
+    controlledId: match.controlledId,
+  };
+}
