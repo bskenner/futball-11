@@ -5,6 +5,8 @@ import {
   consumeShoot,
   consumeThrough,
   wantsSprint,
+  wantsPass,
+  wantsShoot,
   resetLatches,
 } from './input.js';
 
@@ -19,6 +21,15 @@ export const PITCH = {
   sixW: 55,
   sixH: 183,
 };
+
+/** Fictional short display names (original — not licensed). */
+const PLAYER_NAMES = [
+  'R. Silva', 'M. Costa', 'A. Lima', 'J. Santos', 'P. Rocha',
+  'L. Alves', 'F. Dias', 'C. Nunes', 'D. Melo', 'T. Freitas',
+  'N. Barros', 'G. Pinto', 'E. Castro', 'V. Ramos', 'H. Teixeira',
+  'S. Duarte', 'B. Correia', 'I. Fonseca', 'O. Mendes', 'U. Peixoto',
+  'K. Andrade', 'W. Braga',
+];
 
 const HALF_REAL_SEC = 60; // real seconds per half
 const HALF_GAME_MIN = 45;
@@ -42,6 +53,7 @@ function lerp(a, b, t) {
 
 function createPlayers(team, side, isHuman) {
   const players = [];
+  const nameOffset = side === 'home' ? 0 : 11;
   for (let i = 0; i < FORMATION_442.length; i++) {
     const slot = FORMATION_442[i];
     let x;
@@ -58,6 +70,7 @@ function createPlayers(team, side, isHuman) {
       role: slot.role,
       isGK: slot.role === 'GK',
       isHumanSide: isHuman,
+      name: PLAYER_NAMES[(nameOffset + i) % PLAYER_NAMES.length],
       x,
       y,
       vx: 0,
@@ -99,6 +112,8 @@ export function createMatch(homeTeam, awayTeam) {
     kickoffSide: 'home',
     message: 'COMEÇA O JOGO!',
     lastPassTime: 0,
+    chargePower: 0,
+    chargeAction: null, // 'pass' | 'shoot' | null
   };
   resetLatches();
   placeKickoff(match, 'home');
@@ -115,6 +130,8 @@ function placeKickoff(match, side) {
   match.ball.vx = 0;
   match.ball.vy = 0;
   match.ball.owner = null;
+  match.chargePower = 0;
+  match.chargeAction = null;
 
   for (const p of match.players) {
     const slot = FORMATION_442[parseInt(p.id.split('-')[1], 10)];
@@ -233,7 +250,7 @@ function releaseBall(match, player, speed, aimX, aimY) {
   player.cool = 0.25;
 }
 
-function tryPass(match, player, through = false) {
+function tryPass(match, player, through = false, powerMul = 0.55) {
   const target = bestPassTarget(match, player);
   if (!target) return;
   const lead = through ? 55 : 10;
@@ -241,16 +258,54 @@ function tryPass(match, player, through = false) {
   const aimX = target.x + (through ? attackDir * lead : target.vx * 0.15);
   const aimY = target.y + target.vy * 0.1;
   const d = dist(player, target);
-  const speed = through ? 420 + d * 0.35 : 320 + d * 0.4;
+  const mul = clamp(0.45 + powerMul * 0.85, 0.45, 1.3);
+  const speed = (through ? 420 + d * 0.35 : 320 + d * 0.4) * mul;
   releaseBall(match, player, speed, aimX, aimY);
 }
 
-function tryShoot(match, player) {
+function tryShoot(match, player, powerMul = 0.65) {
   const goalX = player.teamSide === 'home' ? PITCH.w : 0;
   const goalY = PITCH.h / 2 + (Math.random() - 0.5) * 40;
   const d = Math.abs(goalX - player.x);
-  const power = clamp(520 + (1 - d / PITCH.w) * 180, 480, 720);
+  const mul = clamp(0.5 + powerMul * 0.9, 0.5, 1.35);
+  const power = clamp(520 + (1 - d / PITCH.w) * 180, 480, 720) * mul;
   releaseBall(match, player, power, goalX, goalY);
+}
+
+
+function updateChargeAction(match, player, sprint, dt) {
+  const passDown = wantsPass();
+  const shootDown = wantsShoot();
+
+  if (shootDown || passDown) {
+    const action = shootDown ? 'shoot' : 'pass';
+    if (match.chargeAction !== action) {
+      match.chargeAction = action;
+      match.chargePower = 0.15;
+    } else {
+      match.chargePower = clamp(match.chargePower + dt * 1.35, 0, 1);
+    }
+    // Clear edge latches while holding so release path owns the fire
+    consumePass();
+    consumeShoot();
+    consumeThrough();
+    return;
+  }
+
+  // Released after charging
+  if (match.chargeAction && match.chargePower > 0) {
+    const pow = match.chargePower;
+    const action = match.chargeAction;
+    match.chargePower = 0;
+    match.chargeAction = null;
+    if (action === 'shoot') tryShoot(match, player, pow);
+    else tryPass(match, player, sprint, pow);
+    return;
+  }
+
+  match.chargePower = 0;
+  match.chargeAction = null;
+  consumeThrough();
 }
 
 function updateHuman(match, dt) {
@@ -264,10 +319,10 @@ function updateHuman(match, dt) {
   player.vy = mv.y * spd;
 
   if (match.ball.owner === player) {
-    if (consumeShoot()) tryShoot(match, player);
-    else if (consumePass()) tryPass(match, player, sprint); // L+passe = lançamento
-    else consumeThrough(); // clear latch if any
+    updateChargeAction(match, player, sprint, dt);
   } else {
+    match.chargePower = 0;
+    match.chargeAction = null;
     consumePass();
     consumeShoot();
     consumeThrough();
@@ -536,24 +591,17 @@ export function updateMatch(match, dt) {
     match.phaseTimer -= dt;
     // Allow human to start by passing/shooting
     const ctrl = getControlled(match);
-    if (match.kickoffSide === 'home' && match.ball.owner === ctrl) {
-      if (consumePass()) {
-        tryPass(match, ctrl, wantsSprint());
-        match.phase = 'play';
-        match.message = '';
-      } else if (consumeShoot()) {
-        tryShoot(match, ctrl);
-        match.phase = 'play';
-        match.message = '';
-      }
+    // Still allow movement / charge during countdown
+    updateHuman(match, dt);
+    if (match.kickoffSide === 'home' && ctrl && !match.ball.owner && match.phase === 'kickoff') {
+      match.phase = 'play';
+      match.message = '';
     }
-    if (match.phaseTimer <= 0) {
+    if (match.phaseTimer <= 0 && match.phase === 'kickoff') {
       match.phase = 'play';
       match.message = '';
       if (match.kickoffSide === 'away') updateAIKickoff(match);
     }
-    // Still allow movement during countdown briefly
-    updateHuman(match, dt);
     for (const p of match.players) {
       if (!p.isHumanSide) updateAIPlayer(match, p, dt);
       else updateOffHumanAI(match, p, dt);
