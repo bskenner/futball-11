@@ -754,38 +754,206 @@ function drawRadar(ctx, canvas, match) {
   ctx.stroke();
 }
 
-function drawPlayerBar(ctx, canvas, name, power, side) {
-  const barW = 168;
-  const barH = 36;
+function drawPlayerBar(ctx, canvas, name, power, side, opts = {}) {
+  const {
+    contextLabel = null,
+    chargeAction = null,
+    emphasizeShoot = false,
+  } = opts;
+
+  const shootMode = emphasizeShoot && chargeAction === 'shoot';
+  const barW = shootMode ? 200 : 168;
+  const barH = shootMode ? 52 : contextLabel ? 44 : 36;
   const margin = 14;
   const x = side === 'left' ? margin : canvas.width - margin - barW;
   const y = canvas.height - barH - 14;
 
-  ctx.fillStyle = 'rgba(12, 14, 18, 0.78)';
+  if (shootMode) {
+    ctx.fillStyle = 'rgba(40, 20, 10, 0.92)';
+    ctx.strokeStyle = '#ffe066';
+    ctx.lineWidth = 2;
+  } else {
+    ctx.fillStyle = 'rgba(12, 14, 18, 0.78)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+  }
   ctx.fillRect(x, y, barW, barH);
+  ctx.strokeRect(x, y, barW, barH);
 
-  ctx.fillStyle = '#e8eef4';
-  ctx.font = 'bold 12px Segoe UI, system-ui, sans-serif';
   ctx.textAlign = side === 'left' ? 'left' : 'right';
   ctx.textBaseline = 'middle';
   const tx = side === 'left' ? x + 8 : x + barW - 8;
-  ctx.fillText(name || '—', tx, y + 13);
+
+  if (contextLabel) {
+    ctx.fillStyle = contextLabel === 'ATAQUE' ? '#6dff9a' : '#ff9a8a';
+    ctx.font = 'bold 9px Segoe UI, system-ui, sans-serif';
+    ctx.fillText(contextLabel, tx, y + 9);
+  }
+
+  ctx.fillStyle = '#e8eef4';
+  ctx.font = 'bold 12px Segoe UI, system-ui, sans-serif';
+  const nameY = contextLabel ? y + 22 : y + 13;
+  ctx.fillText(name || '—', tx, nameY);
 
   const meterX = x + 8;
-  const meterY = y + 24;
+  const meterY = shootMode ? y + barH - 16 : y + barH - 10;
   const meterW = barW - 16;
-  const meterH = 4;
+  const meterH = shootMode ? 8 : 4;
+
+  if (shootMode) {
+    ctx.fillStyle = '#ffe066';
+    ctx.font = 'bold 10px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('CHUTE  ·  segura K', meterX, meterY - 6);
+  } else if (chargeAction === 'pass' && power > 0) {
+    ctx.fillStyle = '#8ec8ff';
+    ctx.font = 'bold 9px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = side === 'left' ? 'left' : 'right';
+    ctx.fillText('PASSE', tx, meterY - 5);
+  } else if (chargeAction === 'cross' && power > 0) {
+    ctx.fillStyle = '#c9a0ff';
+    ctx.font = 'bold 9px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = side === 'left' ? 'left' : 'right';
+    ctx.fillText('CRUZ.', tx, meterY - 5);
+  }
+
   ctx.fillStyle = 'rgba(255,255,255,0.15)';
   ctx.fillRect(meterX, meterY, meterW, meterH);
   const fill = clamp(power, 0, 1);
   if (fill > 0) {
     const grad = ctx.createLinearGradient(meterX, 0, meterX + meterW, 0);
-    grad.addColorStop(0, '#3dcf5a');
-    grad.addColorStop(0.7, '#e8d44a');
-    grad.addColorStop(1, '#e74c3c');
+    if (shootMode || chargeAction === 'shoot') {
+      grad.addColorStop(0, '#f5e64a');
+      grad.addColorStop(0.55, '#f0a020');
+      grad.addColorStop(1, '#e74c3c');
+    } else if (chargeAction === 'cross') {
+      grad.addColorStop(0, '#a078ff');
+      grad.addColorStop(1, '#6a40d0');
+    } else {
+      grad.addColorStop(0, '#3dcf5a');
+      grad.addColorStop(0.7, '#e8d44a');
+      grad.addColorStop(1, '#e74c3c');
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(meterX, meterY, meterW * fill, meterH);
+    if (shootMode) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(meterX, meterY, meterW, meterH);
+    }
   }
+}
+
+/** Classic WE-style power gauge floating near controlled player (shoot). */
+function drawShootPowerNearPlayer(ctx, match, player) {
+  if (!player || match.chargeAction !== 'shoot') return;
+  const power = match.chargePower || 0;
+  if (power <= 0) return;
+
+  const sp = worldToScreen(player.x, player.y);
+  const s = Math.max(0.55, sp.scale * 0.95);
+  const barW = 56 * s;
+  const barH = 7 * s;
+  const bx = sp.x - barW / 2;
+  const by = sp.y - 36 * s;
+
+  // Label
+  ctx.font = `bold ${Math.max(9, Math.floor(10 * s))}px Segoe UI, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillText('CHUTE', sp.x + 1, by - 2);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillText('CHUTE', sp.x, by - 3);
+
+  // Frame
+  ctx.fillStyle = 'rgba(10,10,14,0.85)';
+  ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+  ctx.strokeStyle = '#ffe066';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(bx, by, barW, barH);
+
+  const fill = clamp(power, 0, 1);
+  const grad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
+  grad.addColorStop(0, '#f5e64a');
+  grad.addColorStop(0.55, '#f0a020');
+  grad.addColorStop(1, '#e74c3c');
+  ctx.fillStyle = grad;
+  ctx.fillRect(bx, by, barW * fill, barH);
+
+  // Tick marks
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const tx = bx + (barW * i) / 4;
+    ctx.beginPath();
+    ctx.moveTo(tx, by);
+    ctx.lineTo(tx, by + barH);
+    ctx.stroke();
+  }
+}
+
+function controlStripAlpha(match) {
+  if (match.helpPinned) return 1;
+  const play = match.playAccum || 0;
+  const boostUntil = match.hintBoostUntil || 0;
+  if (play < boostUntil) return 1;
+  // Fade after intro / boost
+  if (play < 8) return 1;
+  if (play < 12) return clamp(1 - (play - 8) / 4, 0.22, 1);
+  return 0.22;
+}
+
+function drawControlStrip(ctx, canvas, match) {
+  const alpha = controlStripAlpha(match);
+  if (alpha < 0.05 && !match.helpPinned) return;
+
+  const ctxMode = match.controlContext || 'attack';
+  const pad = 8;
+  const h = match.helpPinned ? 52 : 28;
+  const y = 46;
+  const x = canvas.width / 2 - 290;
+  const w = 580;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  ctx.fillStyle = 'rgba(8, 12, 16, 0.72)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle =
+    ctxMode === 'attack' ? 'rgba(109,255,154,0.45)' : 'rgba(255,154,138,0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  const tag = ctxMode === 'attack' ? 'ATAQUE' : 'DEFESA';
+  ctx.fillStyle = ctxMode === 'attack' ? '#6dff9a' : '#ff9a8a';
+  ctx.font = 'bold 11px Segoe UI, system-ui, sans-serif';
+  ctx.fillText(tag, x + pad, y + (match.helpPinned ? 14 : h / 2));
+
+  ctx.fillStyle = '#e8eef7';
+  ctx.font = '11px Segoe UI, system-ui, sans-serif';
+
+  if (match.helpPinned) {
+    ctx.fillText('L passe · K chute (segura) · O cruzamento · P sprint', x + 78, y + 14);
+    ctx.fillText('Defesa: K desarme · ; carrinho · P sprint   |   H oculta', x + 78, y + 34);
+  } else if (ctxMode === 'attack') {
+    ctx.fillText('L passe · K chute (segura K) · O cruzamento · P sprint', x + 78, y + h / 2);
+  } else {
+    ctx.fillText('K desarme · ; carrinho · P sprint', x + 78, y + h / 2);
+  }
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(200,210,220,0.7)';
+  ctx.font = '10px Segoe UI, system-ui, sans-serif';
+  ctx.fillText(match.helpPinned ? '' : 'H dicas', x + w - pad, y + h / 2);
+
+  ctx.restore();
 }
 
 function nearestOpponent(match, player) {
@@ -806,14 +974,25 @@ function nearestOpponent(match, player) {
 function drawHud(ctx, canvas, match) {
   drawScoreboard(ctx, canvas, match);
   drawClock(ctx, canvas, match);
+  drawControlStrip(ctx, canvas, match);
   drawRadar(ctx, canvas, match);
 
   const controlled = match.players.find((p) => p.id === match.controlledId);
   const opp = nearestOpponent(match, controlled);
 
   const power = match.chargePower || 0;
-  drawPlayerBar(ctx, canvas, controlled?.name || 'Jogador', power, 'left');
-  drawPlayerBar(ctx, canvas, opp?.name || '—', 0, 'right');
+  const action = match.chargeAction;
+  const ctxLabel = match.controlContext === 'defense' ? 'DEFESA' : 'ATAQUE';
+
+  drawPlayerBar(ctx, canvas, controlled?.name || 'Jogador', power, 'left', {
+    contextLabel: ctxLabel,
+    chargeAction: action,
+    emphasizeShoot: action === 'shoot',
+  });
+  drawPlayerBar(ctx, canvas, opp?.name || '—', 0, 'right', {});
+
+  // Floating shoot power over controlled player
+  drawShootPowerNearPlayer(ctx, match, controlled);
 
   if (match.message && match.phase !== 'fulltime') {
     ctx.textAlign = 'center';

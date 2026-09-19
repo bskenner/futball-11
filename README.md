@@ -24,14 +24,27 @@ npm run preview
 
 ## Controles (teclado Mac)
 
+### Ataque (com a bola)
+
 | Tecla | Ação |
 |--------|------|
-| **WASD** ou **setas** | Mover o jogador controlado |
+| **WASD** / **setas** | Mover |
 | **L** | Passe |
-| **K** | Chute (com bola) / desarme em pé (sem bola) |
-| **O** | Cruzamento na área |
-| **P** | Sprint (segurar) |
+| **K** | Chute — **segure K** para carregar a barra de potência, solte para chutar |
+| **O** | Cruzamento |
+| **P** | Sprint |
+
+### Defesa (sem a bola)
+
+| Tecla | Ação |
+|--------|------|
+| **K** | Desarme em pé |
 | **;** | Carrinho (slide tackle) |
+| **P** | Sprint |
+
+| Tecla | Ação |
+|--------|------|
+| **H** | Mostrar / ocultar dicas de controle na partida |
 | **Enter** | Confirmar no menu / voltar ao título após o apito final |
 
 O jogador controlado fica marcado com o triângulo ciano. Sem a bola, o controle troca automaticamente para o mais próximo.

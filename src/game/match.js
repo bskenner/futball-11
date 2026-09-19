@@ -10,6 +10,7 @@ import {
   wantsPass,
   wantsShoot,
   wantsCross,
+  isDown,
   resetLatches,
 } from './input.js';
 
@@ -123,6 +124,11 @@ export function createMatch(homeTeam, awayTeam) {
     lastPassTime: 0,
     chargePower: 0,
     chargeAction: null, // 'pass' | 'shoot' | 'cross' | null
+    controlContext: 'attack', // 'attack' | 'defense'
+    hintBoostUntil: 10, // seconds of match clock to keep strip bright
+    helpPinned: false,
+    _helpLatch: false,
+    playAccum: 0,
   };
   resetLatches();
   placeKickoff(match, 'home');
@@ -469,9 +475,11 @@ function updateChargeAction(match, player, sprint, dt) {
     const action = shootDown ? 'shoot' : crossDown ? 'cross' : 'pass';
     if (match.chargeAction !== action) {
       match.chargeAction = action;
-      match.chargePower = 0.15;
+      match.chargePower = 0.12;
     } else {
-      match.chargePower = clamp(match.chargePower + dt * 1.35, 0, 1);
+      // Shoot fills a bit slower so the power bar is easy to read
+      const rate = action === 'shoot' ? 0.95 : 1.35;
+      match.chargePower = clamp(match.chargePower + dt * rate, 0, 1);
     }
     // Clear edge latches while holding so release path owns the fire
     consumePass();
@@ -851,10 +859,37 @@ function updateAIKickoff(match) {
   }
 }
 
+
+function updateControlHints(match, dt) {
+  match.playAccum = (match.playAccum || 0) + dt;
+
+  // H toggles pinned help
+  const hDown = isDown('KeyH');
+  if (hDown && !match._helpLatch) {
+    match._helpLatch = true;
+    match.helpPinned = !match.helpPinned;
+  }
+  if (!hDown) match._helpLatch = false;
+
+  const owner = match.ball.owner;
+  let ctx = match.controlContext || 'attack';
+  if (owner) {
+    ctx = owner.teamSide === 'home' ? 'attack' : 'defense';
+  }
+  if (ctx !== match.controlContext) {
+    match.controlContext = ctx;
+    // Brief boost when context flips
+    match.hintBoostUntil = Math.max(match.hintBoostUntil || 0, match.playAccum + 3.5);
+  } else {
+    match.controlContext = ctx;
+  }
+}
+
 export function updateMatch(match, dt) {
   if (match.phase === 'fulltime') return;
 
   if (match.phase === 'kickoff') {
+    updateControlHints(match, dt);
     match.phaseTimer -= dt;
     // Allow human to start by passing/shooting
     const ctrl = getControlled(match);
@@ -893,6 +928,7 @@ export function updateMatch(match, dt) {
   }
 
   // play
+  updateControlHints(match, dt);
   match.realElapsed += dt;
   if (match.realElapsed >= HALF_REAL_SEC) {
     if (match.half === 1) {

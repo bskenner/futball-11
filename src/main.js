@@ -108,39 +108,82 @@ function drawTitle(dt) {
   ctx.font = '18px Segoe UI, system-ui, sans-serif';
   ctx.fillText('Futebol arcade · clima início dos anos 2000', canvas.width / 2, 185);
 
-  // Controls panel
-  const panelX = canvas.width / 2 - 260;
-  const panelY = 220;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillRect(panelX, panelY, 520, 268);
-  ctx.strokeStyle = 'rgba(255,224,102,0.35)';
-  ctx.strokeRect(panelX, panelY, 520, 268);
+  // Controls panel — Ataque / Defesa
+  const panelX = canvas.width / 2 - 300;
+  const panelY = 205;
+  const panelW = 600;
+  const panelH = 300;
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(panelX, panelY, panelW, panelH);
+  ctx.strokeStyle = 'rgba(255,224,102,0.4)';
+  ctx.strokeRect(panelX, panelY, panelW, panelH);
 
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe066';
   ctx.font = 'bold 16px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('CONTROLES (Mac / teclado)', canvas.width / 2, panelY + 28);
+  ctx.fillText('CONTROLES (Mac / teclado)', canvas.width / 2, panelY + 24);
 
-  ctx.fillStyle = '#e8eef7';
-  ctx.font = '15px Segoe UI, system-ui, sans-serif';
+  ctx.fillStyle = '#9ab89a';
+  ctx.font = '13px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('WASD ou setas — mover · H na partida — ver / ocultar dicas', canvas.width / 2, panelY + 46);
+
+  const colW = 260;
+  const leftCol = panelX + 30;
+  const rightCol = panelX + panelW / 2 + 20;
+  const colTop = panelY + 68;
+
+  // Ataque box
+  ctx.fillStyle = 'rgba(40, 90, 50, 0.35)';
+  ctx.fillRect(leftCol - 8, colTop - 8, colW + 16, 175);
+  ctx.strokeStyle = 'rgba(80, 200, 120, 0.45)';
+  ctx.strokeRect(leftCol - 8, colTop - 8, colW + 16, 175);
+  ctx.fillStyle = '#6dff9a';
+  ctx.font = 'bold 15px Segoe UI, system-ui, sans-serif';
   ctx.textAlign = 'left';
-  const lines = [
-    'WASD ou Setas     — mover o jogador',
-    'L                 — passe',
-    'K                 — chute (com bola) / desarme (sem bola)',
-    'O                 — cruzamento (na área)',
-    'P                 — sprint (segurar)',
-    ';                 — carrinho (desarme em slide)',
+  ctx.fillText('ATAQUE (com a bola)', leftCol, colTop + 12);
+  ctx.fillStyle = '#e8eef7';
+  ctx.font = '14px Segoe UI, system-ui, sans-serif';
+  const attackLines = [
+    'L  — passe',
+    'K  — chute  (segura K = potência)',
+    'O  — cruzamento',
+    'P  — corrida / sprint',
   ];
-  lines.forEach((line, i) => {
-    ctx.fillText(line, panelX + 40, panelY + 62 + i * 28);
+  attackLines.forEach((line, i) => {
+    ctx.fillText(line, leftCol, colTop + 42 + i * 26);
   });
+  ctx.fillStyle = '#ffe066';
+  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('Solte K para chutar na força atual', leftCol, colTop + 155);
+
+  // Defesa box
+  ctx.fillStyle = 'rgba(90, 40, 40, 0.35)';
+  ctx.fillRect(rightCol - 8, colTop - 8, colW + 16, 175);
+  ctx.strokeStyle = 'rgba(255, 120, 100, 0.45)';
+  ctx.strokeRect(rightCol - 8, colTop - 8, colW + 16, 175);
+  ctx.fillStyle = '#ff9a8a';
+  ctx.font = 'bold 15px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('DEFESA (sem a bola)', rightCol, colTop + 12);
+  ctx.fillStyle = '#e8eef7';
+  ctx.font = '14px Segoe UI, system-ui, sans-serif';
+  const defenseLines = [
+    'K  — desarme em pé',
+    ';  — carrinho (slide)',
+    'P  — sprint',
+  ];
+  defenseLines.forEach((line, i) => {
+    ctx.fillText(line, rightCol, colTop + 42 + i * 26);
+  });
+  ctx.fillStyle = '#c8d0d8';
+  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('K muda de função conforme o contexto', rightCol, colTop + 140);
 
   ctx.textAlign = 'center';
   const blink = Math.sin(titlePulse * 4) > 0 ? 1 : 0.35;
   ctx.globalAlpha = blink;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Pressione ENTER para escolher o time', canvas.width / 2, 555);
+  ctx.fillText('Pressione ENTER para escolher o time', canvas.width / 2, 560);
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = '#6a8a6a';
