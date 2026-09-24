@@ -43,32 +43,28 @@ function makeGrassTexture() {
   c.width = size;
   c.height = size;
   const g = c.getContext('2d');
-  const stripes = 16;
+  // Classic WE2002 mow bands — earthy, readable, not neon
+  const stripes = 14;
   for (let i = 0; i < stripes; i++) {
-    g.fillStyle = i % 2 === 0 ? '#55d070' : '#3db355';
+    g.fillStyle = i % 2 === 0 ? '#5aa862' : '#478c52';
     g.fillRect((i / stripes) * size, 0, size / stripes + 1, size);
   }
   const img = g.getImageData(0, 0, size, size);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = ((Math.random() * 40) | 0) - 20;
-    d[i] = clamp(d[i] + n * 0.3, 40, 120);
-    d[i + 1] = clamp(d[i + 1] + n, 90, 220);
-    d[i + 2] = clamp(d[i + 2] + n * 0.25, 40, 110);
+    const n = ((Math.random() * 28) | 0) - 14;
+    d[i] = clamp(d[i] + n * 0.35, 50, 110);
+    d[i + 1] = clamp(d[i + 1] + n, 100, 180);
+    d[i + 2] = clamp(d[i + 2] + n * 0.3, 45, 95);
   }
   g.putImageData(img, 0, 0);
-  // Wet specular streaks hint baked in
-  g.globalAlpha = 0.12;
-  g.fillStyle = '#e8f0ff';
-  for (let i = 0; i < 8; i++) {
-    g.fillRect(40 + i * 55, 0, 10, size);
-  }
-  g.globalAlpha = 1;
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
+  tex.magFilter = THREE.NearestFilter; // slight PS1 grit
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 2;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -117,12 +113,12 @@ function makePitchLinesTexture() {
 }
 
 function createStadium(scene) {
-  const standMat = new THREE.MeshStandardMaterial({
-    color: 0x3a4250,
+  const standMat = new THREE.MeshLambertMaterial({
+    color: 0x6a7380,
     roughness: 0.92,
     metalness: 0.05,
   });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e2830, roughness: 0.92 });
+  const darkMat = new THREE.MeshLambertMaterial({ color: 0x4a5560 });
 
   // Floor beyond pitch
   const apron = new THREE.Mesh(
@@ -153,7 +149,7 @@ function createStadium(scene) {
   }
 
   // Floodlight towers (simple)
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x8899aa, metalness: 0.6, roughness: 0.4 });
+  const poleMat = new THREE.MeshLambertMaterial({ color: 0x9aa8b4 });
   for (const [lx, lz] of [
     [80, -20],
     [PITCH.w - 80, -20],
@@ -165,7 +161,7 @@ function createStadium(scene) {
     scene.add(pole);
     const lamp = new THREE.Mesh(
       new THREE.BoxGeometry(14, 3, 6),
-      new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xaa9944, emissiveIntensity: 1.4 }),
+      new THREE.MeshLambertMaterial({ color: 0xdde4ee }),
     );
     lamp.position.set(lx, 70, lz);
     scene.add(lamp);
@@ -173,10 +169,8 @@ function createStadium(scene) {
 }
 
 function createGoal(scene, goalX, dir) {
-  const white = new THREE.MeshStandardMaterial({
+  const white = new THREE.MeshLambertMaterial({
     color: 0xe8eef4,
-    roughness: 0.35,
-    metalness: 0.2,
   });
   const postR = 0.7;
   const gy0 = PITCH.h / 2 - PITCH.goalW / 2;
@@ -201,10 +195,10 @@ function createGoal(scene, goalX, dir) {
   scene.add(cross);
 
   // Net back
-  const netMat = new THREE.MeshStandardMaterial({
+  const netMat = new THREE.MeshBasicMaterial({
     color: 0xc8d0d8,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.25,
     side: THREE.DoubleSide,
   });
   const net = new THREE.Mesh(
@@ -269,38 +263,19 @@ function createPlayerMesh(player) {
   const skinHex = SKIN_TONES[hid % SKIN_TONES.length];
   const hairHex = HAIR_TONES[(hid >> 3) % HAIR_TONES.length];
 
-  const shirtMat = new THREE.MeshStandardMaterial({
-    color: hexToInt(kits.shirt),
-    roughness: 0.48,
-    metalness: 0.1,
-    emissive: hexToInt(kits.shirt),
-    emissiveIntensity: 0.08,
+  // Flat PS1-style shading (Lambert) — solid kits, high readability
+  const shirtMat = new THREE.MeshLambertMaterial({ color: hexToInt(kits.shirt) });
+  const shortsMat = new THREE.MeshLambertMaterial({ color: hexToInt(kits.shorts) });
+  const sockMat = new THREE.MeshLambertMaterial({ color: hexToInt(kits.socks) });
+  const skinMat = new THREE.MeshLambertMaterial({ color: skinHex });
+  const bootMat = new THREE.MeshLambertMaterial({
+    color: player.isGK ? 0x1a3a6a : 0x111114,
   });
-  const shortsMat = new THREE.MeshStandardMaterial({
-    color: hexToInt(kits.shorts),
-    roughness: 0.58,
-  });
-  const sockMat = new THREE.MeshStandardMaterial({
-    color: hexToInt(kits.socks),
-    roughness: 0.55,
-  });
-  const skinMat = new THREE.MeshStandardMaterial({
-    color: skinHex,
-    roughness: 0.72,
-  });
-  const bootMat = new THREE.MeshStandardMaterial({
-    color: player.isGK ? 0x1a3a6a : 0x0e0e12,
-    roughness: 0.42,
-    metalness: 0.25,
-  });
-  const bootSoleMat = new THREE.MeshStandardMaterial({
-    color: 0x222226,
-    roughness: 0.85,
-  });
-  const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.92 });
-  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f0, roughness: 0.4 });
-  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.35 });
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0xa06060, roughness: 0.55 });
+  const bootSoleMat = new THREE.MeshLambertMaterial({ color: 0x2a2a2e });
+  const hairMat = new THREE.MeshLambertMaterial({ color: hairHex });
+  const eyeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf5f5f0 });
+  const pupilMat = new THREE.MeshLambertMaterial({ color: 0x1a1208 });
+  const lipMat = new THREE.MeshLambertMaterial({ color: 0xa06060 });
 
   const root = new THREE.Group();
   root.name = player.id;
@@ -480,12 +455,10 @@ function createPlayerMesh(player) {
   // Control indicator
   const tri = new THREE.Mesh(
     new THREE.ConeGeometry(2.8, 4.0, 3),
-    new THREE.MeshStandardMaterial({
-      color: 0x40e8ff,
-      emissive: 0x22aacc,
-      emissiveIntensity: 0.85,
+    new THREE.MeshBasicMaterial({
+      color: 0x48e0ff,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.92,
     }),
   );
   tri.rotation.z = Math.PI;
@@ -510,6 +483,20 @@ function createPlayerMesh(player) {
   numSprite.visible = false;
   root.add(numSprite);
 
+  // Classic WE circular blob shadow under feet (no long cinematic shadows)
+  const blob = new THREE.Mesh(
+    new THREE.CircleGeometry(3.6, 16),
+    new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false,
+    }),
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.05;
+  root.add(blob);
+
   root.userData = {
     leftLeg,
     rightLeg,
@@ -518,31 +505,40 @@ function createPlayerMesh(player) {
     tri,
     numSprite,
     shirtMat,
+    blob,
     playerId: player.id,
   };
 
-  root.scale.setScalar(1.28);
+  // Slightly chunkier PS1 silhouette + WE2002 on-screen scale
+  root.scale.setScalar(1.32);
+  root.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+    }
+  });
   return root;
 }
 
 function createBallMesh() {
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.28,
-    metalness: 0.18,
-    emissive: 0x222222,
-    emissiveIntensity: 0.05,
-  });
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(2.9, 16, 12), mat);
-  ball.castShadow = true;
-  // Dark patches
+  const mat = new THREE.MeshLambertMaterial({ color: 0xf4f4f4 });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(2.9, 12, 10), mat);
+  ball.castShadow = false;
   const patch = new THREE.Mesh(
     new THREE.SphereGeometry(2.42, 8, 6),
-    new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.5 }),
+    new THREE.MeshLambertMaterial({ color: 0x1a1a1e }),
   );
   patch.scale.set(0.35, 0.35, 0.35);
   patch.position.set(-0.8, 0.5, 0.9);
   ball.add(patch);
+  // Tiny blob under ball
+  const blob = new THREE.Mesh(
+    new THREE.CircleGeometry(2.2, 12),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }),
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = -2.85;
+  ball.add(blob);
   return ball;
 }
 
@@ -557,74 +553,42 @@ export function createMatchRenderer(canvas) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(canvas.clientWidth || 960, canvas.clientHeight || 640, false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // WE2002: no shadow maps — flat light + blob shadows only
+  renderer.shadowMap.enabled = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  // Remaster floodlit: push mid-tones hard so pitch/players pop
-  renderer.toneMappingExposure = 1.72;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1a2438);
-  // Very light fog only — was crushing the image
-  scene.fog = new THREE.Fog(0x2a3848, 900, 2800);
+  // Bright stadium / daylight skywash
+  scene.background = new THREE.Color(0x7a8a9a);
+  scene.fog = null;
 
-  // WE2002-scale players: closer tele camera (still elevated sideline)
-  const camera = new THREE.PerspectiveCamera(36, 960 / 640, 2, 4000);
-  camera.position.set(PITCH.w / 2, 112, PITCH.h + 155);
+  // Mid tele framing: players readable, formation still visible
+  const camera = new THREE.PerspectiveCamera(40, 960 / 640, 2, 4000);
+  camera.position.set(PITCH.w / 2, 145, PITCH.h + 210);
 
-  // Lights — bright stadium floodlit (readable, not murky)
-  const hemi = new THREE.HemisphereLight(0xe8f0ff, 0x3a6a40, 1.15);
+  // Flat, even lighting — classic WE readability
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6a9a60, 0.95);
   scene.add(hemi);
 
-  const ambient = new THREE.AmbientLight(0xc8d4e0, 0.72);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.88);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xfff6e0, 2.15);
-  sun.position.set(PITCH.w * 0.4, 380, PITCH.h * 0.2);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 20;
-  sun.shadow.camera.far = 1400;
-  sun.shadow.camera.left = -480;
-  sun.shadow.camera.right = 480;
-  sun.shadow.camera.top = 360;
-  sun.shadow.camera.bottom = -360;
-  sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.04;
-  sun.shadow.radius = 3;
+  // Soft key from above — no cast shadows
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55);
+  sun.position.set(PITCH.w * 0.5, 400, PITCH.h * 0.2);
+  sun.castShadow = false;
   scene.add(sun);
   scene.add(sun.target);
   sun.target.position.set(PITCH.w / 2, 0, PITCH.h / 2);
 
-  // Center flood “glow” like remaster
-  const centerGlow = new THREE.PointLight(0xfff5dd, 120, 900, 1.6);
-  centerGlow.position.set(PITCH.w / 2, 140, PITCH.h / 2);
-  scene.add(centerGlow);
-
-  // Fill spots (no shadows — cheaper)
-  for (const [lx, lz] of [
-    [160, 80],
-    [890, 80],
-    [160, 600],
-    [890, 600],
-  ]) {
-    const spot = new THREE.SpotLight(0xf0f6ff, 90, 900, Math.PI / 4.2, 0.5, 1.0);
-    spot.position.set(lx, 200, lz < 340 ? -40 : PITCH.h + 40);
-    spot.target.position.set(PITCH.w / 2, 0, PITCH.h / 2);
-    scene.add(spot);
-    scene.add(spot.target);
-  }
-
   // Pitch
   const grassTex = makeGrassTexture();
   grassTex.repeat.set(1, 1);
-  const pitchMat = new THREE.MeshStandardMaterial({
+  const pitchMat = new THREE.MeshLambertMaterial({
     map: grassTex,
-    color: 0xc8f0c8, // lift albedo mid-tones
-    roughness: 0.38,
-    metalness: 0.22,
-    envMapIntensity: 0.85,
+    color: 0xd8e8d0,
   });
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.w, PITCH.h, 1, 1),
@@ -632,35 +596,21 @@ export function createMatchRenderer(canvas) {
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.set(PITCH.w / 2, 0, PITCH.h / 2);
-  pitch.receiveShadow = true;
+  pitch.receiveShadow = false;
   scene.add(pitch);
 
   // Lines overlay (slightly above pitch)
   const linesTex = makePitchLinesTexture();
-  const linesMat = new THREE.MeshStandardMaterial({
+  const linesMat = new THREE.MeshBasicMaterial({
     map: linesTex,
     transparent: true,
-    roughness: 0.55,
-    metalness: 0.05,
     depthWrite: false,
   });
   const lines = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.w, PITCH.h), linesMat);
   lines.rotation.x = -Math.PI / 2;
   lines.position.set(PITCH.w / 2, 0.08, PITCH.h / 2);
-  lines.receiveShadow = true;
+  lines.receiveShadow = false;
   scene.add(lines);
-
-  // Wet sheen plane (additive-ish via transparent white)
-  const sheenMat = new THREE.MeshBasicMaterial({
-    color: 0xe8f2ff,
-    transparent: true,
-    opacity: 0.11,
-    depthWrite: false,
-  });
-  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.w * 0.85, PITCH.h * 0.55), sheenMat);
-  sheen.rotation.x = -Math.PI / 2;
-  sheen.position.set(PITCH.w / 2, 0.12, PITCH.h * 0.45);
-  scene.add(sheen);
 
   createStadium(scene);
   createGoal(scene, 0, -1);
@@ -769,17 +719,15 @@ export function createMatchRenderer(canvas) {
         syncPlayer(mesh, p, p.id === match.controlledId, match);
       }
 
-      // Zoomed tele: players ~1/10–1/12 of view height; still show nearby teammates
-      const halfView = 250;
-      const targetX = clamp(match.ball.x, halfView, PITCH.w - halfView);
-      camX += (targetX - camX) * 0.09;
-      const lookZ = PITCH.h * 0.52;
-      camera.position.set(camX, 108, PITCH.h + 148);
-      camera.lookAt(camX, 12, lookZ);
-      centerGlow.position.set(camX, 110, lookZ);
+      // WE2002 tele midfield: medium height/distance, players solid on screen
+      const halfView = 290;
+      const targetX = clamp(match.ball.x, halfView * 0.85, PITCH.w - halfView * 0.85);
+      camX += (targetX - camX) * 0.08;
+      const lookZ = PITCH.h * 0.50;
+      camera.position.set(camX, 148, PITCH.h + 215);
+      camera.lookAt(camX, 6, lookZ);
       sun.target.position.set(camX, 0, lookZ);
       sun.target.updateMatrixWorld();
-      sheen.position.x = camX;
 
       renderer.render(scene, camera);
     },
