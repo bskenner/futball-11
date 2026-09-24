@@ -197,6 +197,11 @@ function drawPlayerBar(ctx, canvas, player, power, side, opts = {}) {
     ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('CHUTE · segura K', meterX, meterY - 5);
+  } else if (opts.headerReady) {
+    ctx.fillStyle = '#7ec8ff';
+    ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = side === 'left' ? 'left' : 'right';
+    ctx.fillText('CABEÇA · K', nx, meterY - 5);
   }
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.fillRect(meterX, meterY, meterW, meterH);
@@ -308,6 +313,26 @@ function drawShootPowerBanner(ctx, canvas, match) {
   ctx.strokeRect(x, y, barW, barH);
 }
 
+/** Cue when airborne ball is headable with K. */
+function drawHeaderCue(ctx, canvas, match) {
+  if (!match.headerReady) return;
+  const label = 'CABEÇA · K';
+  ctx.font = 'bold 14px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width + 28;
+  const x = canvas.width / 2 - tw / 2;
+  const y = canvas.height / 2 + 88;
+  ctx.fillStyle = 'rgba(20, 40, 70, 0.82)';
+  roundRect(ctx, x, y - 14, tw, 28, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#7ec8ff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#b8e4ff';
+  ctx.fillText(label, canvas.width / 2, y);
+}
+
 export function clearHud(ctx, canvas) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
@@ -329,9 +354,11 @@ export function drawMatchHud(ctx, canvas, match, camX) {
     contextLabel: ctxLabel,
     chargeAction: action,
     emphasizeShoot: action === 'shoot',
+    headerReady: !!match.headerReady,
   });
   drawPlayerBar(ctx, canvas, opp, 0, 'right', {});
   drawShootPowerBanner(ctx, canvas, match);
+  drawHeaderCue(ctx, canvas, match);
 
   if (match.message && match.phase !== 'fulltime') {
     ctx.textAlign = 'center';

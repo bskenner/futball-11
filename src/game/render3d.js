@@ -755,7 +755,7 @@ export function createMatchRenderer(canvas) {
       ensurePlayers(match);
 
       // Ball
-      ballMesh.position.set(match.ball.x, 2.9, match.ball.y);
+      ballMesh.position.set(match.ball.x, match.ball.z ?? 2.9, match.ball.y);
       const bspd = Math.hypot(match.ball.vx || 0, match.ball.vy || 0);
       if (bspd > 5) {
         ballMesh.rotation.x += (match.ball.vy || 0) * 0.002;

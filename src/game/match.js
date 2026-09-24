@@ -37,6 +37,10 @@ const PLAYER_NAMES = [
 
 const HALF_REAL_SEC = 60; // real seconds per half
 const HALF_GAME_MIN = 45;
+const BALL_REST_Z = 2.9;
+const BALL_GRAVITY = 520;
+const HEAD_Z_MIN = 11;
+const HEAD_Z_MAX = 26;
 
 function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
@@ -106,12 +110,16 @@ export function createMatch(homeTeam, awayTeam) {
     ball: {
       x: PITCH.w / 2,
       y: PITCH.h / 2,
+      z: 2.9, // height above pitch (center); resting on ground
       vx: 0,
       vy: 0,
+      vz: 0,
       r: 7,
       owner: null,
       lastTouch: null,
+      aerial: false,
     },
+    headerReady: false,
     controlledId: home.find((p) => p.role === 'ST').id,
     score: { home: 0, away: 0 },
     half: 1,
@@ -142,11 +150,15 @@ function placeKickoff(match, side) {
   match.message = side === 'home' ? 'SAÍDA DE BOLA' : 'SAÍDA DE BOLA (ADVERSÁRIO)';
   match.ball.x = PITCH.w / 2;
   match.ball.y = PITCH.h / 2;
+  match.ball.z = 2.9;
   match.ball.vx = 0;
   match.ball.vy = 0;
+  match.ball.vz = 0;
+  match.ball.aerial = false;
   match.ball.owner = null;
   match.chargePower = 0;
   match.chargeAction = null;
+  match.headerReady = false;
 
   for (const p of match.players) {
     const slot = FORMATION_442[parseInt(p.id.split('-')[1], 10)];
@@ -229,6 +241,41 @@ function bestPassTarget(match, player) {
   return best || nearestTeammate(match, player);
 }
 
+/** Facing from move stick if moving, else player.facing angle. */
+function facingVector(player) {
+  const spd = Math.hypot(player.vx || 0, player.vy || 0);
+  if (spd > 18) return normalize(player.vx, player.vy);
+  const f = player.facing ?? (player.teamSide === 'home' ? 0 : Math.PI);
+  return { x: Math.cos(f), y: Math.sin(f) };
+}
+
+/**
+ * Nearest teammate inside a forward cone along facing.
+ * Falls back to global nearest / bestPassTarget if cone empty.
+ */
+function bestPassTargetFacing(match, player) {
+  const face = facingVector(player);
+  const cosHalf = Math.cos((58 * Math.PI) / 180); // ~116° cone
+  let best = null;
+  let bestD = Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
+    const dx = p.x - player.x;
+    const dy = p.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 32 || d > 400) continue;
+    const nd = normalize(dx, dy);
+    const dot = nd.x * face.x + nd.y * face.y;
+    if (dot < cosHalf) continue;
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  if (best) return best;
+  return bestPassTarget(match, player) || nearestTeammate(match, player);
+}
+
 function openness(match, player) {
   let minOpp = 400;
   for (const o of match.players) {
@@ -240,6 +287,24 @@ function openness(match, player) {
 
 function autoSwitchControl(match) {
   const ball = match.ball;
+  // Prefer a teammate who can header the aerial ball
+  if (ball.aerial || (ball.z ?? 0) > HEAD_Z_MIN) {
+    let header = null;
+    let headerD = Infinity;
+    for (const p of match.players) {
+      if (!p.isHumanSide || p.isGK) continue;
+      if (!canHeader(match, p)) continue;
+      const d = dist(p, ball);
+      if (d < headerD) {
+        headerD = d;
+        header = p;
+      }
+    }
+    if (header) {
+      match.controlledId = header.id;
+      return;
+    }
+  }
   let best = null;
   let bestD = Infinity;
   for (const p of match.players) {
@@ -253,30 +318,37 @@ function autoSwitchControl(match) {
   if (best) match.controlledId = best.id;
 }
 
-function releaseBall(match, player, speed, aimX, aimY) {
+function releaseBall(match, player, speed, aimX, aimY, opts = {}) {
   const ball = match.ball;
+  const loft = opts.loft || 0;
+  const startZ = opts.startZ != null ? opts.startZ : loft > 0 ? BALL_REST_Z + 5 : BALL_REST_Z;
   const n = normalize(aimX - player.x, aimY - player.y);
   ball.owner = null;
   ball.x = player.x + n.x * (player.radius + ball.r + 2);
   ball.y = player.y + n.y * (player.radius + ball.r + 2);
+  ball.z = startZ;
   ball.vx = n.x * speed;
   ball.vy = n.y * speed;
+  ball.vz = loft;
+  ball.aerial = loft > 40 || startZ > BALL_REST_Z + 6;
   ball.lastTouch = player;
   player.cool = 0.25;
   player.kickTimer = 0.32;
+  match.headerReady = false;
 }
 
 function tryPass(match, player, through = false, powerMul = 0.55) {
-  const target = bestPassTarget(match, player);
+  const target = bestPassTargetFacing(match, player);
   if (!target) return;
   const lead = through ? 55 : 10;
   const attackDir = player.teamSide === 'home' ? 1 : -1;
-  const aimX = target.x + (through ? attackDir * lead : target.vx * 0.15);
-  const aimY = target.y + target.vy * 0.1;
+  const aimX = target.x + (through ? attackDir * lead : target.vx * 0.12);
+  const aimY = target.y + target.vy * 0.08;
   const d = dist(player, target);
   const mul = clamp(0.45 + powerMul * 0.85, 0.45, 1.3);
   const speed = (through ? 420 + d * 0.35 : 320 + d * 0.4) * mul;
-  releaseBall(match, player, speed, aimX, aimY);
+  // Ground pass — no loft
+  releaseBall(match, player, speed, aimX, aimY, { loft: 0, startZ: BALL_REST_Z });
 }
 
 function tryShoot(match, player, powerMul = 0.65) {
@@ -285,37 +357,46 @@ function tryShoot(match, player, powerMul = 0.65) {
   const d = Math.abs(goalX - player.x);
   const mul = clamp(0.5 + powerMul * 0.9, 0.5, 1.35);
   const power = clamp(520 + (1 - d / PITCH.w) * 180, 480, 720) * mul;
-  releaseBall(match, player, power, goalX, goalY);
+  releaseBall(match, player, power, goalX, goalY, {
+    loft: 35 + powerMul * 55,
+    startZ: BALL_REST_Z + 3,
+  });
 }
 
-/** Lofted cross toward opponent penalty / goalmouth area. */
+/** High bola alta cross into the box / toward far-post teammate. */
 function tryCross(match, player, powerMul = 0.7) {
   const attackDir = player.teamSide === 'home' ? 1 : -1;
   const boxX =
     player.teamSide === 'home'
-      ? PITCH.w - PITCH.boxW * 0.45
-      : PITCH.boxW * 0.45;
-  const boxYMin = PITCH.h / 2 - PITCH.boxH * 0.35;
-  const boxYMax = PITCH.h / 2 + PITCH.boxH * 0.35;
+      ? PITCH.w - PITCH.boxW * 0.4
+      : PITCH.boxW * 0.4;
+  const boxYMin = PITCH.h / 2 - PITCH.boxH * 0.38;
+  const boxYMax = PITCH.h / 2 + PITCH.boxH * 0.38;
+  // Far-post preference based on which wing the crosser is on
+  const farPostY =
+    player.y < PITCH.h / 2
+      ? PITCH.h / 2 + PITCH.goalW * 0.35
+      : PITCH.h / 2 - PITCH.goalW * 0.35;
 
-  // Prefer a teammate already in/near the box
   let target = null;
   let bestScore = -Infinity;
   for (const p of match.players) {
     if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
     const inBoxX =
       player.teamSide === 'home'
-        ? p.x > PITCH.w - PITCH.boxW - 40
-        : p.x < PITCH.boxW + 40;
-    const nearBoxY = p.y > boxYMin - 40 && p.y < boxYMax + 40;
+        ? p.x > PITCH.w - PITCH.boxW - 50
+        : p.x < PITCH.boxW + 50;
+    const nearBoxY = p.y > boxYMin - 50 && p.y < boxYMax + 50;
     const forward = (p.x - player.x) * attackDir;
-    if (forward < 30) continue;
+    if (forward < 40) continue;
+    const farPostBonus = 40 - Math.abs(p.y - farPostY) * 0.15;
     const score =
-      (inBoxX ? 120 : 0) +
-      (nearBoxY ? 60 : 0) +
-      forward * 0.4 -
-      dist(p, player) * 0.1 +
-      openness(match, p) * 40;
+      (inBoxX ? 140 : 0) +
+      (nearBoxY ? 70 : 0) +
+      farPostBonus +
+      forward * 0.45 -
+      dist(p, player) * 0.08 +
+      openness(match, p) * 35;
     if (score > bestScore) {
       bestScore = score;
       target = p;
@@ -325,22 +406,85 @@ function tryCross(match, player, powerMul = 0.7) {
   let aimX;
   let aimY;
   if (target) {
-    aimX = target.x + attackDir * 25;
+    aimX = target.x + attackDir * 18;
     aimY = clamp(target.y, boxYMin, boxYMax);
   } else {
     aimX = boxX;
-    aimY = clamp(
-      PITCH.h / 2 + (player.y - PITCH.h / 2) * 0.35,
-      boxYMin,
-      boxYMax,
-    );
+    aimY = clamp(farPostY, boxYMin, boxYMax);
   }
 
   const d = Math.hypot(aimX - player.x, aimY - player.y);
   const mul = clamp(0.55 + powerMul * 0.85, 0.55, 1.35);
-  // Lofted: slightly slower than a driven pass of same distance, still carries into the box
-  const speed = (300 + d * 0.55) * mul;
-  releaseBall(match, player, speed, aimX, aimY);
+  // Slower ground speed + strong vertical loft = clear aerial arc
+  const speed = (210 + d * 0.42) * mul;
+  const loft = clamp(200 + d * 0.22 + powerMul * 90, 210, 360);
+  releaseBall(match, player, speed, aimX, aimY, {
+    loft,
+    startZ: BALL_REST_Z + 8,
+  });
+}
+
+function canHeader(match, player) {
+  const ball = match.ball;
+  if (ball.owner) return false;
+  if (player.cool > 0 || player.sliding > 0 || player.down > 0) return false;
+  const z = ball.z ?? BALL_REST_Z;
+  if (z < HEAD_Z_MIN || z > HEAD_Z_MAX) return false;
+  const d = dist(player, ball);
+  return d < player.radius + 26;
+}
+
+/** Cabeceio — K when ball is in the air near head height. */
+function tryHeader(match, player) {
+  const ball = match.ball;
+  if (!canHeader(match, player)) return false;
+  const ownGoalX = player.teamSide === 'home' ? 0 : PITCH.w;
+  const oppGoalX = player.teamSide === 'home' ? PITCH.w : 0;
+  const attackDir = player.teamSide === 'home' ? 1 : -1;
+  const nearOwnBox = Math.abs(player.x - ownGoalX) < PITCH.boxW + 80;
+  const nearOppBox = Math.abs(player.x - oppGoalX) < PITCH.boxW + 100;
+
+  let aimX;
+  let aimY;
+  let speed;
+  let loft;
+  if (nearOwnBox && (!ball.lastTouch || ball.lastTouch.teamSide !== player.teamSide)) {
+    // Defensive clear — high and long
+    aimX = player.x + attackDir * 280;
+    aimY = PITCH.h / 2 + (Math.random() - 0.5) * 160;
+    speed = 380;
+    loft = 240;
+  } else if (nearOppBox) {
+    // Attacking header at goal
+    aimX = oppGoalX;
+    aimY = PITCH.h / 2 + (Math.random() - 0.5) * 50;
+    speed = 420;
+    loft = 60;
+  } else {
+    // Neutral redirect toward attack
+    aimX = player.x + attackDir * 200;
+    aimY = PITCH.h / 2 + (player.y - PITCH.h / 2) * 0.4;
+    speed = 340;
+    loft = 120;
+  }
+
+  const n = normalize(aimX - player.x, aimY - player.y);
+  ball.owner = null;
+  ball.x = player.x + n.x * (player.radius + 4);
+  ball.y = player.y + n.y * (player.radius + 4);
+  ball.z = clamp(ball.z, HEAD_Z_MIN, HEAD_Z_MAX);
+  ball.vx = n.x * speed;
+  ball.vy = n.y * speed;
+  ball.vz = loft;
+  ball.aerial = true;
+  ball.lastTouch = player;
+  player.cool = 0.35;
+  player.kickTimer = 0.28;
+  match.headerReady = false;
+  match.message = nearOwnBox ? 'CORTE DE CABEÇA!' : 'CABECEIO!';
+  // Clear message quickly via phase-less timer reuse: short sticky
+  match._headerMsgT = 0.85;
+  return true;
 }
 
 function humanNearBall(match, player) {
@@ -545,23 +689,41 @@ function updateHuman(match, dt) {
     (humanNearBall(match, player) &&
       (!match.ball.owner || match.ball.owner.teamSide === player.teamSide));
 
+  match.headerReady = false;
+
   if (match.ball.owner === player) {
     updateChargeAction(match, player, sprint, dt);
+  } else if (!match.ball.owner && canHeader(match, player)) {
+    // Airborne ball at head height — K = cabeceio (same key as shoot)
+    match.headerReady = true;
+    match.chargePower = 0;
+    match.chargeAction = null;
+    if (consumeShoot()) tryHeader(match, player);
+    consumePass();
+    consumeCross();
+    consumeTackle();
+    consumeSlide();
   } else if (withBall && !match.ball.owner) {
-    // Near loose ball: K can still charge a quick poke-shot if they win it mid-hold;
-    // otherwise treat K as tackle to claim the ball.
-    if (wantsShoot() || wantsPass() || wantsCross()) {
-      // Prefer claiming then acting next frame
-      tryStandingTackle(match, player);
-      consumePass();
-      consumeShoot();
-      consumeCross();
+    // Near loose ground ball
+    if ((match.ball.z ?? BALL_REST_Z) <= BALL_REST_Z + 6) {
+      if (wantsShoot() || wantsPass() || wantsCross()) {
+        tryStandingTackle(match, player);
+        consumePass();
+        consumeShoot();
+        consumeCross();
+      } else {
+        match.chargePower = 0;
+        match.chargeAction = null;
+        if (consumeTackle()) tryStandingTackle(match, player);
+        if (consumeSlide()) trySlideTackle(match, player);
+        consumePass();
+        consumeCross();
+      }
     } else {
       match.chargePower = 0;
       match.chargeAction = null;
-      if (consumeTackle()) tryStandingTackle(match, player);
-      if (consumeSlide()) trySlideTackle(match, player);
       consumePass();
+      consumeShoot();
       consumeCross();
     }
   } else {
@@ -777,20 +939,53 @@ function integratePlayers(match, dt) {
 
 function updateBall(match, dt) {
   const ball = match.ball;
+  if (ball.z == null) ball.z = BALL_REST_Z;
+  if (ball.vz == null) ball.vz = 0;
+
+  if (match._headerMsgT > 0) {
+    match._headerMsgT -= dt;
+    if (match._headerMsgT <= 0) {
+      match._headerMsgT = 0;
+      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!') {
+        match.message = '';
+      }
+    }
+  }
 
   if (ball.owner) {
     const o = ball.owner;
     const face = normalize(o.vx || (o.teamSide === 'home' ? 1 : -1), o.vy);
     ball.x = o.x + face.x * (o.radius + 2);
     ball.y = o.y + face.y * (o.radius + 2);
+    ball.z = BALL_REST_Z;
     ball.vx = o.vx;
     ball.vy = o.vy;
+    ball.vz = 0;
+    ball.aerial = false;
   } else {
     ball.x += ball.vx * dt;
     ball.y += ball.vy * dt;
-    ball.vx *= 0.985;
-    ball.vy *= 0.985;
-    if (Math.hypot(ball.vx, ball.vy) < 8) {
+    ball.z += ball.vz * dt;
+    ball.vz -= BALL_GRAVITY * dt;
+    ball.vx *= 0.986;
+    ball.vy *= 0.986;
+
+    if (ball.z <= BALL_REST_Z) {
+      ball.z = BALL_REST_Z;
+      if (ball.vz < -60) {
+        ball.vz *= -0.42; // bounce
+        ball.vx *= 0.9;
+        ball.vy *= 0.9;
+        ball.aerial = true;
+      } else {
+        ball.vz = 0;
+        ball.aerial = false;
+      }
+    } else {
+      ball.aerial = ball.z > BALL_REST_Z + 5 || Math.abs(ball.vz) > 30;
+    }
+
+    if (Math.hypot(ball.vx, ball.vy) < 8 && !ball.aerial) {
       ball.vx = 0;
       ball.vy = 0;
     }
@@ -805,11 +1000,12 @@ function updateBall(match, dt) {
       ball.vy *= -0.6;
     }
 
-    // Goals
+    // Goals — only count if ball is not absurdly high
     const gy1 = PITCH.h / 2 - PITCH.goalW / 2;
     const gy2 = PITCH.h / 2 + PITCH.goalW / 2;
+    const underBar = ball.z < 30;
     if (ball.x < -ball.r) {
-      if (ball.y > gy1 && ball.y < gy2) {
+      if (underBar && ball.y > gy1 && ball.y < gy2) {
         scoreGoal(match, 'away');
         return;
       }
@@ -817,7 +1013,7 @@ function updateBall(match, dt) {
       ball.vx *= -0.5;
     }
     if (ball.x > PITCH.w + ball.r) {
-      if (ball.y > gy1 && ball.y < gy2) {
+      if (underBar && ball.y > gy1 && ball.y < gy2) {
         scoreGoal(match, 'home');
         return;
       }
@@ -825,7 +1021,6 @@ function updateBall(match, dt) {
       ball.vx *= -0.5;
     }
 
-    // Possession pickup / tackle
     tryPossession(match);
   }
 }
@@ -833,6 +1028,21 @@ function updateBall(match, dt) {
 function tryPossession(match) {
   const ball = match.ball;
   if (ball.owner) return;
+
+  const z = ball.z ?? BALL_REST_Z;
+  // Feet control only when ball is near the ground
+  if (z > BALL_REST_Z + 7) {
+    // AI auto-header occasionally when ball is at head height
+    for (const p of match.players) {
+      if (p.isHumanSide) continue;
+      if (!canHeader(match, p)) continue;
+      if (Math.random() < 0.012) {
+        tryHeader(match, p);
+        return;
+      }
+    }
+    return;
+  }
 
   let closest = null;
   let closestD = Infinity;
@@ -847,14 +1057,11 @@ function tryPossession(match) {
   }
   if (!closest) return;
 
-  // Tackle: if previous owner opponent nearby, chance to miss
   const speed = Math.hypot(ball.vx, ball.vy);
   if (speed > 280 && !closest.isGK) {
-    // Fast ball — harder to control
     if (Math.random() < 0.35) return;
   }
 
-  // Keeper save: if GK and ball coming toward goal
   if (closest.isGK) {
     ball.vx *= 0.2;
     ball.vy *= 0.2;
@@ -863,6 +1070,9 @@ function tryPossession(match) {
   ball.owner = closest;
   ball.vx = 0;
   ball.vy = 0;
+  ball.vz = 0;
+  ball.z = BALL_REST_Z;
+  ball.aerial = false;
   ball.lastTouch = closest;
   if (closest.isHumanSide && !closest.isGK) {
     match.controlledId = closest.id;
@@ -879,6 +1089,9 @@ function scoreGoal(match, side) {
   match.ball.owner = null;
   match.ball.vx = 0;
   match.ball.vy = 0;
+  match.ball.vz = 0;
+  match.ball.z = BALL_REST_Z;
+  match.ball.aerial = false;
   // Kickoff for conceding team
   match.kickoffSide = side === 'home' ? 'away' : 'home';
 }
