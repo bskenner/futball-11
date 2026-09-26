@@ -44,7 +44,7 @@ const BALL_GRAVITY = 480;
 const HEAD_Z_MIN = 10;
 const HEAD_Z_MAX = 27;
 const MAX_BALL_XY = 780;
-const GROUND_FRICTION = 0.978;
+const GROUND_FRICTION = 0.982;
 const AIR_DRAG = 0.992;
 const BOUNCE_RESTITUTION = 0.48;
 
@@ -122,7 +122,9 @@ function createPlayers(team, side, isHuman) {
       kickTimer: 0,
       runTarget: null,
       markId: null,
-      touchSkill: 0.55 + (i % 5) * 0.06,
+      defRole: 'hold',
+      aiThink: 0.15 + Math.random() * 0.3,
+      touchSkill: 0.58 + (i % 5) * 0.07,
     });
     players[players.length - 1].speed = players[players.length - 1].baseSpeed;
   }
@@ -173,6 +175,7 @@ export function createMatch(homeTeam, awayTeam) {
     _headerMsgT: 0,
     _switchLock: 0,
     _lastControlledId: null,
+    _tactics: { home: {}, away: {} },
   };
   resetLatches();
   placeKickoff(match, 'home');
@@ -255,21 +258,46 @@ function placeSetPiece(match, type, forSide, x, y) {
   };
   match.message = labels[type] || '';
 
-  // Soft reset shape toward set piece
+  // Restart shapes — formation block oriented to set piece
   for (const p of match.players) {
     p.vx = 0;
     p.vy = 0;
     p.sliding = 0;
     p.runTarget = null;
-    if (p.isGK) continue;
+    p.defRole = 'hold';
     const slot = FORMATION_442[parseInt(p.id.split('-')[1], 10)];
     let bx = p.teamSide === 'home' ? slot.x * PITCH.w : (1 - slot.x) * PITCH.w;
     let by = slot.y * PITCH.h;
-    // Compress toward ball side a bit
-    bx = lerp(bx, x, 0.22);
-    by = lerp(by, y, 0.18);
+    if (p.isGK) {
+      p.x = p.teamSide === 'home' ? 28 : PITCH.w - 28;
+      p.y = PITCH.h / 2;
+      continue;
+    }
+    if (type === 'corner') {
+      // Pack box for defending team; attacking team around arc
+      const defending = p.teamSide !== forSide;
+      if (defending) {
+        bx = lerp(bx, x < PITCH.w / 2 ? PITCH.boxW * 0.55 : PITCH.w - PITCH.boxW * 0.55, 0.55);
+        by = lerp(by, PITCH.h / 2, 0.35);
+      } else {
+        bx = lerp(bx, x < PITCH.w / 2 ? PITCH.boxW * 0.7 : PITCH.w - PITCH.boxW * 0.7, 0.4);
+        by = lerp(by, y, 0.25);
+      }
+    } else if (type === 'goalkick') {
+      if (p.teamSide === forSide) {
+        bx = lerp(bx, x + attackDirOf(forSide) * 120, 0.35);
+      } else {
+        bx = lerp(bx, PITCH.w / 2, 0.2);
+      }
+    } else {
+      // throw-in: wall near touchline
+      bx = lerp(bx, x, 0.28);
+      by = lerp(by, y, 0.4);
+    }
     p.x = clamp(bx, 20, PITCH.w - 20);
     p.y = clamp(by, 24, PITCH.h - 24);
+    p.homeX = p.x;
+    p.homeY = p.y;
   }
 
   let taker = null;
@@ -473,9 +501,9 @@ function tryPass(match, player, through = false, powerMul = 0.55) {
   const aimY = target.y + target.vy * leadT;
   const d = Math.hypot(aimX - player.x, aimY - player.y);
   // Power maps to distance — WE-weighty, not laser
-  const mul = clamp(0.42 + powerMul * 0.9, 0.42, 1.28);
-  const base = throughBias > 0.7 ? 300 + d * 0.55 : 250 + d * 0.48;
-  const speed = clamp(base * mul, 180, 620);
+  const mul = clamp(0.38 + powerMul * 0.88, 0.38, 1.22);
+  const base = throughBias > 0.7 ? 285 + d * 0.52 : 210 + d * 0.5;
+  const speed = clamp(base * mul, 160, 580);
   const loft = throughBias > 0.7 ? 18 + powerMul * 25 : powerMul > 0.85 ? 12 : 0;
   releaseBall(match, player, speed, aimX, aimY, {
     loft,
@@ -819,9 +847,9 @@ function attemptFirstTouch(match, player, poke = false) {
 
   // Heavy ball / bad angle → bobble (deflection, no ownership)
   const trapChance = clamp(
-    0.35 + skill * 0.4 + Math.max(0, approach) * 0.25 - relSpd / 900 - (z - BALL_REST_Z) * 0.03,
-    0.08,
-    0.95,
+    0.42 + skill * 0.42 + Math.max(0, approach) * 0.28 - relSpd / 950 - (z - BALL_REST_Z) * 0.028,
+    0.12,
+    0.96,
   );
 
   if (!poke && relSpd > 320 && Math.random() > trapChance) {
@@ -961,7 +989,7 @@ function updateHuman(match, dt) {
   if (match.ball.owner === player) {
     updateChargeAction(match, player, sprint, dt);
     // Sprint dribble risk — occasional heavy touch
-    if (sprint && Math.hypot(player.vx, player.vy) > 120 && Math.random() < dt * 0.55) {
+    if (sprint && Math.hypot(player.vx, player.vy) > 130 && Math.random() < dt * 0.35) {
       maybeHeavyDribbleTouch(match, player);
     }
   } else if (!match.ball.owner && canHeader(match, player)) {
@@ -1025,167 +1053,409 @@ function maybeHeavyDribbleTouch(match, player) {
   player.cool = 0.1;
 }
 
-/* ───────────── AI ───────────── */
+/* ───────────── AI / tactics ───────────── */
+
+function teamPlayers(match, side, outfieldOnly = true) {
+  return match.players.filter(
+    (p) => p.teamSide === side && (!outfieldOnly || !p.isGK),
+  );
+}
+
+function roleLine(p) {
+  if (p.role === 'GK') return 'gk';
+  if (p.role === 'CB' || p.role === 'RB' || p.role === 'LB') return 'def';
+  if (p.role === 'CM' || p.role === 'RM' || p.role === 'LM') return 'mid';
+  return 'att';
+}
+
+/** ST subtypes: drop (link) vs stretch; CM: hold vs box. */
+function roleVariant(p) {
+  const idx = parseInt(String(p.id).split('-')[1], 10) || 0;
+  if (p.role === 'ST') return idx === 9 ? 'drop' : 'stretch';
+  if (p.role === 'CM') return idx === 6 ? 'box' : 'hold';
+  return 'std';
+}
+
+/**
+ * Once per frame: block shift + defensive role assignment per team.
+ * Roles: press | cover | mark | hold — prevents swarming.
+ */
+function refreshTeamTactics(match) {
+  match._tactics = match._tactics || { home: {}, away: {} };
+  for (const side of ['home', 'away']) {
+    const ball = match.ball;
+    const teamHasBall = !!(ball.owner && ball.owner.teamSide === side);
+    const loose = !ball.owner;
+    const ad = attackDirOf(side);
+    const own = ownGoalX(side);
+    const opp = oppGoalX(side);
+    const outfield = teamPlayers(match, side, true);
+
+    // Mid-block / attack block X (team moves as a unit with the ball)
+    let blockX;
+    if (teamHasBall) {
+      // Push up with ball, keep structure
+      blockX = lerp(PITCH.w / 2, ball.x, 0.42) + ad * 55;
+    } else if (loose) {
+      blockX = lerp(own + ad * 220, ball.x - ad * 50, 0.5);
+    } else {
+      // Defend: compact mid-block between own goal and ball (deny central)
+      const depth = side === 'away' ? 0.52 : 0.48; // away presses a touch higher
+      blockX = lerp(own + ad * 180, ball.x - ad * 90, depth);
+    }
+    // Clamp block so lines don't collapse into own six-yard
+    if (side === 'home') blockX = clamp(blockX, 160, PITCH.w - 120);
+    else blockX = clamp(blockX, 120, PITCH.w - 160);
+
+    // Ball-side Y bias for compactness
+    const ballSideY = ball.y;
+
+    // Assign press / cover by distance (only 1 press + 1 cover)
+    for (const p of outfield) {
+      p.defRole = 'hold';
+      p.markId = null;
+    }
+    const byDist = [...outfield].sort((a, b) => dist(a, ball) - dist(b, ball));
+    if (!teamHasBall) {
+      const pressRange = side === 'away' ? 260 : 230;
+      if (byDist[0] && dist(byDist[0], ball) < pressRange) {
+        byDist[0].defRole = 'press';
+      }
+      if (byDist[1] && dist(byDist[1], ball) < pressRange + 40) {
+        byDist[1].defRole = 'cover';
+      }
+    }
+
+    // Mark assignment: prioritize threats in our box, then nearest attackers
+    assignMarks(match, side);
+
+    match._tactics[side] = {
+      teamHasBall,
+      loose,
+      blockX,
+      ballSideY,
+      ad,
+      own,
+      opp,
+    };
+  }
+}
+
+function assignMarks(match, side) {
+  const defs = match.players.filter(
+    (p) =>
+      p.teamSide === side &&
+      (p.role === 'CB' || p.role === 'RB' || p.role === 'LB'),
+  );
+  const mids = match.players.filter(
+    (p) => p.teamSide === side && (p.role === 'CM' || p.role === 'RM' || p.role === 'LM'),
+  );
+  const threats = match.players
+    .filter((p) => p.teamSide !== side && !p.isGK)
+    .map((a) => {
+      const inBox = inPenaltyBox(a.x, a.y, side) ? 0 : 1;
+      const goalDist = Math.abs(a.x - ownGoalX(side));
+      const central = Math.abs(a.y - PITCH.h / 2);
+      return { a, score: inBox * 500 + goalDist + central * 0.25 };
+    })
+    .sort((u, v) => u.score - v.score)
+    .map((u) => u.a);
+
+  const usedDefs = new Set();
+  // First 3 threats → defenders
+  for (let i = 0; i < Math.min(3, threats.length); i++) {
+    const threat = threats[i];
+    let best = null;
+    let bestD = Infinity;
+    for (const d of defs) {
+      if (usedDefs.has(d.id)) continue;
+      // Prefer natural side matchup
+      const sideBias = Math.abs(d.homeY - threat.y) * 0.35;
+      const dlt = dist(d, threat) + sideBias;
+      if (dlt < bestD) {
+        bestD = dlt;
+        best = d;
+      }
+    }
+    if (best) {
+      best.markId = threat.id;
+      best.defRole = best.defRole === 'press' ? 'press' : 'mark';
+      usedDefs.add(best.id);
+    }
+  }
+  // Next threats → midfielders track
+  const usedMids = new Set();
+  for (let i = 3; i < Math.min(5, threats.length); i++) {
+    const threat = threats[i];
+    let best = null;
+    let bestD = Infinity;
+    for (const m of mids) {
+      if (usedMids.has(m.id) || m.defRole === 'press') continue;
+      const dlt = dist(m, threat);
+      if (dlt < bestD) {
+        bestD = dlt;
+        best = m;
+      }
+    }
+    if (best && bestD < 220) {
+      best.markId = threat.id;
+      if (best.defRole === 'hold') best.defRole = 'mark';
+      usedMids.add(best.id);
+    }
+  }
+}
 
 function seek(p, tx, ty, speed) {
   const dx = tx - p.x;
   const dy = ty - p.y;
   const d = Math.hypot(dx, dy);
-  if (d < 4) {
-    p.vx *= 0.5;
-    p.vy *= 0.5;
+  if (d < 5) {
+    p.vx *= 0.45;
+    p.vy *= 0.45;
     return;
   }
   const n = normalize(dx, dy);
-  // Turn rate limit — WE weighty, not instant spin
   const cur = Math.hypot(p.vx, p.vy);
   const desiredX = n.x * speed;
   const desiredY = n.y * speed;
-  const blend = cur > 30 ? 0.18 : 0.28;
+  const blend = cur > 35 ? 0.16 : 0.26;
   p.vx = lerp(p.vx, desiredX, blend);
   p.vy = lerp(p.vy, desiredY, blend);
 }
 
-function isClosestToBall(match, p) {
-  const d = dist(p, match.ball);
-  for (const o of match.players) {
-    if (o.teamSide !== p.teamSide || o.id === p.id || o.isGK) continue;
-    if (dist(o, match.ball) + 8 < d) return false;
-  }
-  return true;
-}
-
-function isSecondClosestToBall(match, p) {
-  const mine = dist(p, match.ball);
-  let closer = 0;
-  for (const o of match.players) {
-    if (o.teamSide !== p.teamSide || o.id === p.id || o.isGK) continue;
-    if (dist(o, match.ball) + 6 < mine) closer += 1;
-  }
-  return closer === 1;
-}
-
-function shapeTarget(match, p, teamHasBall) {
+/**
+ * Formation slot in the moving team block — looks like a match diagram.
+ */
+function shapeTarget(match, p, tact) {
   const ball = match.ball;
-  const ad = attackDirOf(p.teamSide);
-  let shiftX = 0;
-  if (teamHasBall) {
-    const push =
-      p.role === 'ST' ? 70 :
-      p.role === 'RM' || p.role === 'LM' ? 45 :
-      p.role === 'CM' ? 35 :
-      p.role === 'RB' || p.role === 'LB' ? 28 : 12;
-    shiftX = ad * push;
-  } else {
-    // Compact toward ball side without collapsing
-    shiftX = (ball.x - PITCH.w / 2) * 0.2;
-    if (p.teamSide === 'away') shiftX *= 0.85;
-    // Drop ST deeper when defending
-    if (p.role === 'ST') shiftX -= ad * 40;
+  const ad = tact.ad;
+  const teamHasBall = tact.teamHasBall;
+  const variant = roleVariant(p);
+  const line = roleLine(p);
+
+  // Slot X relative to block (formation home → block-centered)
+  // homeX is absolute kickoff slot; convert to offset from team "rest" midfield
+  const restMidX = p.teamSide === 'home' ? PITCH.w * 0.36 : PITCH.w * 0.64;
+  const slotOffX = p.homeX - restMidX;
+  let tx = tact.blockX + slotOffX;
+
+  // Role depth adjustments inside the block
+  if (line === 'def') {
+    tx = lerp(tx, tact.own + ad * (p.role === 'CB' ? 150 : 170), teamHasBall ? 0.08 : 0.22);
+    // Fullbacks don't abandon line when defending
+    if (!teamHasBall && (p.role === 'RB' || p.role === 'LB')) {
+      tx = lerp(tx, tact.own + ad * 175, 0.2);
+    }
+  } else if (line === 'mid') {
+    if (variant === 'hold' && p.role === 'CM') {
+      tx = lerp(tx, tact.blockX - ad * 25, 0.35); // sit
+    } else if (variant === 'box' && p.role === 'CM') {
+      tx = lerp(tx, tact.blockX + ad * (teamHasBall ? 40 : -10), 0.3);
+    }
+    if ((p.role === 'RM' || p.role === 'LM') && teamHasBall) {
+      tx += ad * 35; // push width forward
+    }
+  } else if (line === 'att') {
+    if (variant === 'drop') {
+      tx = lerp(tx, tact.blockX + ad * (teamHasBall ? 50 : -30), 0.4);
+    } else {
+      tx = lerp(tx, tact.blockX + ad * (teamHasBall ? 95 : 10), 0.45);
+    }
   }
 
-  // Width: hold lanes; STs can drift diagonally when attacking
-  let lanePull = 0.1;
-  if (p.role === 'GK') lanePull = 0.4;
-  else if (p.role === 'ST' && teamHasBall) lanePull = 0.22;
-  else if (p.role === 'RB' || p.role === 'LB') lanePull = 0.08;
-
+  // Y: hold horizontal lanes; compact toward ball side when defending
+  let lanePull = 0.06;
+  if (line === 'att' && teamHasBall) lanePull = 0.18;
+  if (line === 'mid') lanePull = teamHasBall ? 0.1 : 0.14;
+  if (line === 'def') lanePull = teamHasBall ? 0.05 : 0.12;
   let ty = lerp(p.homeY, ball.y, lanePull);
-  let tx = p.homeX + shiftX;
 
-  if (teamHasBall && (p.role === 'ST')) {
-    // Diagonal run lane toward far post channel
-    const far = p.homeY < PITCH.h / 2 ? PITCH.h * 0.62 : PITCH.h * 0.38;
-    ty = lerp(ty, far, 0.25);
+  // Defensive compactness toward ball-side half
+  if (!teamHasBall) {
+    const towardBall = lerp(p.homeY, tact.ballSideY, line === 'def' ? 0.28 : 0.2);
+    ty = lerp(ty, towardBall, 0.55);
+    // Deny central: push wide mids slightly wider when ball central, pinch when ball wide
+    if (p.role === 'CM') {
+      const pinch = clamp(1 - Math.abs(ball.y - PITCH.h / 2) / 280, 0, 1);
+      ty = lerp(ty, PITCH.h / 2, pinch * 0.25);
+    }
+  } else {
+    // Attack width: wings stay wide
+    if (p.role === 'RM') ty = lerp(ty, Math.min(p.homeY, 70), 0.5);
+    if (p.role === 'LM') ty = lerp(ty, Math.max(p.homeY, PITCH.h - 70), 0.5);
+    if (p.role === 'RB') ty = lerp(ty, Math.min(p.homeY, 90), 0.35);
+    if (p.role === 'LB') ty = lerp(ty, Math.max(p.homeY, PITCH.h - 90), 0.35);
+    // ST pair: one channel near ball, one far-side stretch
+    if (p.role === 'ST') {
+      if (variant === 'stretch') {
+        const far = p.homeY < PITCH.h / 2 ? PITCH.h * 0.7 : PITCH.h * 0.3;
+        ty = lerp(ty, far, 0.35);
+      } else {
+        ty = lerp(ty, ball.y, 0.3);
+      }
+    }
   }
-  if (teamHasBall && (p.role === 'RB' || p.role === 'LB') && Math.random() < 0.002) {
-    // Occasional overlap trigger
+
+  // Marking override — goal-side of threat
+  if (p.markId && !teamHasBall) {
+    const threat = match.players.find((o) => o.id === p.markId);
+    if (threat) {
+      const goalSideX = threat.x - ad * 16;
+      tx = lerp(tx, goalSideX, p.role === 'CB' ? 0.72 : 0.55);
+      ty = lerp(ty, threat.y, 0.65);
+      // Stay goal-side (between threat and own goal)
+      if (sideIsGoalSide(p, threat)) {
+        /* ok */
+      } else {
+        tx = lerp(tx, ownGoalX(p.teamSide) + ad * 40, 0.2);
+      }
+    }
+  }
+
+  // Occasional FB overlap only when team has ball & wing is advanced
+  if (
+    teamHasBall &&
+    (p.role === 'RB' || p.role === 'LB') &&
+    !p.runTarget &&
+    Math.random() < 0.0015
+  ) {
     p.runTarget = {
-      x: clamp(p.x + ad * 120, 40, PITCH.w - 40),
-      y: p.role === 'RB' ? Math.min(p.y, 80) : Math.max(p.y, PITCH.h - 80),
-      t: 2.5,
+      x: clamp(p.x + ad * 130, 50, PITCH.w - 50),
+      y: p.role === 'RB' ? clamp(p.y - 20, 40, 120) : clamp(p.y + 20, PITCH.h - 120, PITCH.h - 40),
+      t: 2.2,
     };
   }
 
-  // Mark: CBs pick nearest unmarked ST
-  if (!teamHasBall && (p.role === 'CB' || p.role === 'RB' || p.role === 'LB')) {
-    const threat = findMarkTarget(match, p);
-    if (threat) {
-      tx = lerp(tx, threat.x - ad * 18, 0.45);
-      ty = lerp(ty, threat.y, 0.5);
-      p.markId = threat.id;
-    }
-  }
-
   return {
-    x: clamp(tx, 28, PITCH.w - 28),
-    y: clamp(ty, 36, PITCH.h - 36),
+    x: clamp(tx, 24, PITCH.w - 24),
+    y: clamp(ty, 32, PITCH.h - 32),
   };
 }
 
-function findMarkTarget(match, defender) {
-  let best = null;
-  let bestD = Infinity;
-  for (const a of match.players) {
-    if (a.teamSide === defender.teamSide || a.isGK) continue;
-    if (a.role !== 'ST' && a.role !== 'CM' && a.role !== 'RM' && a.role !== 'LM') continue;
-    // Already marked by nearer teammate?
-    let marked = false;
-    for (const mate of match.players) {
-      if (mate.teamSide !== defender.teamSide || mate.id === defender.id) continue;
-      if (mate.markId === a.id && dist(mate, a) + 20 < dist(defender, a)) {
-        marked = true;
-        break;
-      }
-    }
-    if (marked) continue;
-    const d = dist(defender, a);
-    const goalBias = Math.abs(a.x - ownGoalX(defender.teamSide));
-    const score = d + goalBias * 0.15;
-    if (score < bestD) {
-      bestD = score;
-      best = a;
-    }
+function sideIsGoalSide(defender, threat) {
+  const own = ownGoalX(defender.teamSide);
+  return Math.abs(defender.x - own) <= Math.abs(threat.x - own) + 8;
+}
+
+function humanSupportTarget(match, p, owner) {
+  const face = facingVector(owner);
+  const ad = attackDirOf(p.teamSide);
+  const variant = roleVariant(p);
+  const sideSign = p.homeY < PITCH.h / 2 ? -1 : 1;
+
+  if (p.role === 'ST') {
+    // Ahead diagonal run / show
+    return {
+      x: clamp(owner.x + face.x * 100 + ad * (variant === 'stretch' ? 70 : 40), 40, PITCH.w - 40),
+      y: clamp(owner.y + sideSign * 75 + face.y * 40, 40, PITCH.h - 40),
+    };
   }
-  return best;
+  if (p.role === 'CM') {
+    // Triangle: underneath or half-space
+    const under = variant === 'hold';
+    return {
+      x: clamp(owner.x + face.x * (under ? -35 : 55) + ad * 25, 40, PITCH.w - 40),
+      y: clamp(owner.y + sideSign * 60, 40, PITCH.h - 40),
+    };
+  }
+  if (p.role === 'RM' || p.role === 'LM') {
+    return {
+      x: clamp(owner.x + ad * 70 + face.x * 40, 40, PITCH.w - 40),
+      y: p.role === 'RM' ? clamp(Math.min(owner.y, 100) - 10, 36, 140) : clamp(Math.max(owner.y, PITCH.h - 100) + 10, PITCH.h - 140, PITCH.h - 36),
+    };
+  }
+  if (p.role === 'RB' || p.role === 'LB') {
+    // Stay connected — don't bomb on if not overlapping
+    return {
+      x: clamp(owner.x - ad * 30, 40, PITCH.w - 40),
+      y: p.homeY,
+    };
+  }
+  // CB
+  return {
+    x: clamp(ownGoalX(p.teamSide) + ad * 160, 40, PITCH.w - 40),
+    y: lerp(p.homeY, owner.y, 0.15),
+  };
+}
+
+function shootQuality(match, p) {
+  const oppX = oppGoalX(p.teamSide);
+  const goalDist = Math.abs(oppX - p.x);
+  const central = 1 - clamp(Math.abs(p.y - PITCH.h / 2) / 200, 0, 1);
+  const angle = clamp(1.1 - goalDist / 380, 0, 1);
+  const space = openness(match, p);
+  return angle * 0.45 + central * 0.3 + space * 0.25;
 }
 
 function updateGK(match, p, dt) {
   const ball = match.ball;
   const ownX = ownGoalX(p.teamSide);
   const oppX = oppGoalX(p.teamSide);
-  let targetY = clamp(ball.y, PITCH.h / 2 - 75, PITCH.h / 2 + 75);
-  let targetX = p.teamSide === 'home' ? 32 : PITCH.w - 32;
+  const tact = match._tactics[p.teamSide];
 
-  // Come off line when ball in box / cross arriving
-  const boxThreat = inPenaltyBox(ball.x, ball.y, p.teamSide) || (
-    ball.aerial && Math.abs(ball.x - ownX) < PITCH.boxW + 40
-  );
-  if (boxThreat && (!ball.owner || ball.owner.teamSide !== p.teamSide)) {
-    targetX = lerp(targetX, ball.x, 0.4);
-    targetY = lerp(PITCH.h / 2, ball.y, 0.55);
+  // Angle: position on line between ball and goal center
+  const goalCy = PITCH.h / 2;
+  const t = clamp(Math.abs(ball.x - ownX) / (PITCH.w * 0.55), 0.15, 0.85);
+  let targetY = lerp(goalCy, ball.y, 0.55 * t);
+  targetY = clamp(targetY, goalCy - 78, goalCy + 78);
+  let targetX = ownX + attackDirOf(p.teamSide) * 34;
+
+  const boxThreat =
+    inPenaltyBox(ball.x, ball.y, p.teamSide) ||
+    (ball.aerial && Math.abs(ball.x - ownX) < PITCH.boxW + 50);
+  const throughBall =
+    !ball.owner &&
+    Math.abs(ball.x - ownX) < 280 &&
+    Math.hypot(ball.vx, ball.vy) > 180 &&
+    (p.teamSide === 'home' ? ball.vx < -40 : ball.vx > 40);
+
+  // 1v1 close down
+  if (
+    ball.owner &&
+    ball.owner.teamSide !== p.teamSide &&
+    inPenaltyBox(ball.owner.x, ball.owner.y, p.teamSide)
+  ) {
+    targetX = lerp(targetX, ball.owner.x, 0.55);
+    targetY = lerp(goalCy, ball.owner.y, 0.7);
+  } else if (boxThreat || throughBall) {
+    targetX = lerp(targetX, ball.x, throughBall ? 0.55 : 0.4);
+    targetY = lerp(goalCy, ball.y, 0.6);
   }
-  seek(p, targetX, clamp(targetY, PITCH.h / 2 - 90, PITCH.h / 2 + 90), p.speed * 0.92);
 
-  // Claim crosses / loose balls in box
+  seek(p, targetX, clamp(targetY, goalCy - 95, goalCy + 95), p.speed * (throughBall ? 1.05 : 0.9));
+
+  // Claim crosses / loose in box
   if (!ball.owner && inPenaltyBox(ball.x, ball.y, p.teamSide)) {
     const d = dist(p, ball);
     const z = ball.z ?? BALL_REST_Z;
-    if (d < p.radius + 22 && z < 22) {
-      if (z > 8 || Math.hypot(ball.vx, ball.vy) < 280) {
+    if (d < p.radius + 26 && z < 24) {
+      if (z > 7 || Math.hypot(ball.vx, ball.vy) < 300) {
         attemptFirstTouch(match, p, false);
       }
     }
   }
 
   if (ball.owner === p) {
-    p.cool -= dt;
-    if (p.cool <= 0) {
-      // Distribute — prefer wide teammate
-      const mate = bestPassTarget(match, p);
-      if (mate) tryPass(match, p, false, 0.7);
-      else releaseBall(match, p, 340, oppX, PITCH.h / 2 + (Math.random() - 0.5) * 100, { loft: 80 });
-      p.cool = 0.35;
+    p.aiThink = (p.aiThink || 0) - dt;
+    if (p.aiThink <= 0) {
+      // Prefer free FB / CM
+      let best = null;
+      let bestScore = -Infinity;
+      for (const mate of teamPlayers(match, p.teamSide, true)) {
+        if (mate.role === 'ST') continue;
+        const open = openness(match, mate);
+        const wide = mate.role === 'RB' || mate.role === 'LB' || mate.role === 'RM' || mate.role === 'LM' ? 40 : 0;
+        const score = open * 100 + wide - dist(p, mate) * 0.05;
+        if (score > bestScore) {
+          bestScore = score;
+          best = mate;
+        }
+      }
+      if (best) tryPass(match, p, false, 0.65);
+      else {
+        releaseBall(match, p, 320, oppX, goalCy + (Math.random() - 0.5) * 120, { loft: 90 });
+      }
+      p.aiThink = 0.35 + Math.random() * 0.25;
     }
   }
 }
@@ -1193,8 +1463,11 @@ function updateGK(match, p, dt) {
 function updateAIPlayer(match, p, dt) {
   if (p.down > 0 || p.sliding > 0) return;
   const ball = match.ball;
-  const ad = attackDirOf(p.teamSide);
-  const oppX = oppGoalX(p.teamSide);
+  const tact = match._tactics[p.teamSide];
+  if (!tact) return;
+  const ad = tact.ad;
+  const oppX = tact.opp;
+  const isAway = p.teamSide === 'away';
 
   if (p.runTarget) {
     p.runTarget.t -= dt;
@@ -1207,101 +1480,160 @@ function updateAIPlayer(match, p, dt) {
   }
 
   const hasBall = ball.owner === p;
-  const teamHasBall = ball.owner && ball.owner.teamSide === p.teamSide;
+  const teamHasBall = tact.teamHasBall;
   const distBall = dist(p, ball);
 
-  // Stamina AI
   if (Math.hypot(p.vx, p.vy) > p.baseSpeed * 0.95) {
-    p.stamina = clamp(p.stamina - dt * 0.04, 0.35, 1);
+    p.stamina = clamp(p.stamina - dt * 0.038, 0.35, 1);
   } else {
-    p.stamina = clamp(p.stamina + dt * 0.03, 0.35, 1);
+    p.stamina = clamp(p.stamina + dt * 0.032, 0.35, 1);
   }
-  p.speed = p.baseSpeed * (0.6 + 0.4 * p.stamina);
+  p.speed = p.baseSpeed * (0.62 + 0.38 * p.stamina);
 
+  p.aiThink = (p.aiThink ?? 0.2) - dt;
+
+  // ——— On the ball ———
   if (hasBall) {
+    const q = shootQuality(match, p);
+    const underPressure = openness(match, p) < 0.32;
     const goalDist = Math.abs(oppX - p.x);
-    const inShootRange = goalDist < 200 && Math.abs(p.y - PITCH.h / 2) < 150;
-    const underPressure = openness(match, p) < 0.35;
-    p.cool -= dt;
-    if (p.cool <= 0) {
-      if (inShootRange && Math.random() < (underPressure ? 0.35 : 0.55)) {
-        tryShoot(match, p, 0.55 + Math.random() * 0.35);
-      } else if (underPressure || Math.random() < 0.4) {
-        // Build-up: short pass; direct when space
-        const through = !underPressure && Math.random() < 0.35;
-        tryPass(match, p, through, through ? 0.8 : 0.45 + Math.random() * 0.3);
-      } else if (
-        (p.role === 'RM' || p.role === 'LM' || p.role === 'RB' || p.role === 'LB') &&
-        goalDist < 320 &&
-        Math.random() < 0.25
-      ) {
-        tryCross(match, p, 0.65 + Math.random() * 0.25);
-      } else {
-        // Carry — drive into space
-        const laneY = lerp(p.y, PITCH.h / 2, 0.15);
-        seek(p, oppX, laneY + (Math.random() - 0.5) * 40, p.speed * 0.82);
+    const wide = p.role === 'RM' || p.role === 'LM' || p.role === 'RB' || p.role === 'LB';
+
+    // Carry toward space / goal while thinking
+    const carryY = lerp(p.y, PITCH.h / 2, wide ? 0.05 : 0.14);
+    const carryX = p.x + ad * (underPressure ? 35 : 70);
+    seek(p, carryX, carryY, p.speed * (underPressure ? 0.88 : 0.8));
+
+    if (p.aiThink <= 0) {
+      // Decision delay: away slightly snappier but still readable
+      p.aiThink = isAway ? 0.22 + Math.random() * 0.28 : 0.3 + Math.random() * 0.35;
+
+      if (q > 0.62 && goalDist < 230 && Math.random() < 0.7) {
+        tryShoot(match, p, 0.5 + q * 0.45);
+      } else if (wide && goalDist < 340 && Math.abs(p.y - PITCH.h / 2) > 140 && Math.random() < 0.4) {
+        tryCross(match, p, 0.6 + Math.random() * 0.3);
+      } else if (underPressure || Math.random() < 0.55) {
+        const through = !underPressure && q < 0.45 && Math.random() < (isAway ? 0.4 : 0.28);
+        tryPass(match, p, through, through ? 0.78 : 0.4 + Math.random() * 0.35);
+      } else if (Math.random() < 0.2) {
+        // Switch play — find far-side teammate
+        let far = null;
+        let farScore = -Infinity;
+        for (const mate of teamPlayers(match, p.teamSide, true)) {
+          if (mate.id === p.id) continue;
+          const width = Math.abs(mate.y - p.y);
+          const score = width + openness(match, mate) * 80 - dist(p, mate) * 0.08;
+          if (width > 120 && score > farScore) {
+            farScore = score;
+            far = mate;
+          }
+        }
+        if (far) tryPass(match, p, false, 0.7);
+        else tryPass(match, p, false, 0.5);
       }
-      p.cool = 0.18 + Math.random() * 0.28;
-    } else {
-      const carryY = lerp(p.y, PITCH.h / 2, 0.12);
-      seek(p, p.x + ad * 80, carryY, p.speed * 0.78);
+      // else keep carrying
     }
     return;
   }
 
-  // AI header
-  if (!ball.owner && canHeader(match, p) && !p.isHumanSide && Math.random() < dt * 1.8) {
+  // Headers
+  if (!ball.owner && canHeader(match, p) && Math.random() < dt * (isAway ? 2.2 : 1.6)) {
     tryHeader(match, p);
     return;
   }
 
-  // Chase run target (box runs / overlaps)
+  // Attack runs
   if (p.runTarget && teamHasBall) {
-    seek(p, p.runTarget.x, p.runTarget.y, p.speed * 0.95);
+    seek(p, p.runTarget.x, p.runTarget.y, p.speed * 0.98);
     return;
   }
 
-  const shape = shapeTarget(match, p, teamHasBall);
+  const shape = shapeTarget(match, p, tact);
 
+  // ——— Defending / loose ———
   if (!teamHasBall) {
-    const closest = isClosestToBall(match, p);
-    const second = isSecondClosestToBall(match, p);
-    if (closest && distBall < 220) {
-      seek(p, ball.x, ball.y, p.speed * 1.02);
-      // AI standing tackle attempt
+    const role = p.defRole || 'hold';
+    if (role === 'press' && distBall < (isAway ? 270 : 240)) {
+      const aim = ball.owner || ball;
+      // Curve press — approach from goal-side, force wide
+      const forceWide = aim.y < PITCH.h / 2 ? -1 : 1;
+      const tx = aim.x - ad * 12;
+      const ty = aim.y + forceWide * 18;
+      seek(p, tx, ty, p.speed * (isAway ? 1.06 : 1.0));
       if (
         ball.owner &&
         ball.owner.teamSide !== p.teamSide &&
-        dist(p, ball.owner) < 28 &&
-        Math.random() < dt * 1.2
+        dist(p, ball.owner) < 30 &&
+        Math.random() < dt * (isAway ? 1.6 : 1.15)
       ) {
         tryStandingTackle(match, p);
+      } else if (
+        ball.owner &&
+        dist(p, ball.owner) < 42 &&
+        Math.random() < dt * 0.25
+      ) {
+        trySlideTackle(match, p);
       }
-    } else if (second && distBall < 160) {
-      seek(p, lerp(shape.x, ball.x, 0.4), lerp(shape.y, ball.y, 0.22), p.speed * 0.88);
+    } else if (role === 'cover') {
+      // Cover shadow behind presser toward own goal
+      const presser = teamPlayers(match, p.teamSide).find((o) => o.defRole === 'press');
+      const bx = presser ? lerp(presser.x, tact.own + ad * 200, 0.45) : shape.x;
+      const by = presser ? lerp(presser.y, ball.y, 0.3) : shape.y;
+      seek(p, lerp(shape.x, bx, 0.55), lerp(shape.y, by, 0.5), p.speed * 0.88);
+    } else if (role === 'mark' && p.markId) {
+      seek(p, shape.x, shape.y, p.speed * 0.92);
     } else {
-      seek(p, shape.x, shape.y, p.speed * 0.7);
+      // Hold lane / mid-block shape
+      seek(p, shape.x, shape.y, p.speed * 0.72);
     }
-  } else {
-    // Support — offer lane, keep width
-    let sx = shape.x;
-    let sy = shape.y;
-    if (p.isHumanSide && ball.owner && ball.owner.isHumanSide) {
-      // Intelligent support for human: show for pass in facing cone
-      const owner = ball.owner;
-      const face = facingVector(owner);
-      sx = owner.x + face.x * 90 + ad * 40;
-      sy = clamp(owner.y + face.y * 70 + (p.homeY - PITCH.h / 2) * 0.25, 40, PITCH.h - 40);
-      sx = clamp(sx, 40, PITCH.w - 40);
+
+    // Loose ball: only presser (or nearest if very close) contests
+    if (!ball.owner && distBall < 50 && (role === 'press' || isClosestToBall(match, p))) {
+      seek(p, ball.x, ball.y, p.speed * 1.05);
     }
-    seek(p, sx, sy, p.speed * 0.72);
+    return;
   }
+
+  // ——— Attacking off-ball ———
+  let sx = shape.x;
+  let sy = shape.y;
+  if (p.isHumanSide && ball.owner && ball.owner.isHumanSide && ball.owner.id === match.controlledId) {
+    const support = humanSupportTarget(match, p, ball.owner);
+    sx = support.x;
+    sy = support.y;
+    // Trigger run when human faces forward with space
+    const face = facingVector(ball.owner);
+    if (face.x * ad > 0.5 && (p.role === 'ST' || p.role === 'RM' || p.role === 'LM') && Math.random() < dt * 0.4) {
+      p.runTarget = {
+        x: clamp(ball.owner.x + ad * 140, 40, PITCH.w - 40),
+        y: clamp(sy + (Math.random() - 0.5) * 40, 40, PITCH.h - 40),
+        t: 1.8,
+      };
+    }
+  } else if (isAway && ball.owner && ball.owner.teamSide === 'away') {
+    // Away support: offer ahead of ball for through
+    if (p.role === 'ST' || roleVariant(p) === 'box') {
+      sx = lerp(sx, ball.owner.x + ad * 90, 0.4);
+      sy = lerp(sy, ball.owner.y + (p.homeY - PITCH.h / 2) * 0.2, 0.35);
+    }
+  }
+  seek(p, sx, sy, p.speed * 0.74);
+}
+
+function isClosestToBall(match, p) {
+  const d = dist(p, match.ball);
+  for (const o of match.players) {
+    if (o.teamSide !== p.teamSide || o.id === p.id || o.isGK) continue;
+    if (dist(o, match.ball) + 8 < d) return false;
+  }
+  return true;
 }
 
 function updateOffHumanAI(match, p, dt) {
   if (p.id === match.controlledId) return;
   updateAIPlayer(match, p, dt);
 }
+
 
 function integratePlayers(match, dt) {
   for (const p of match.players) {
@@ -1339,7 +1671,7 @@ function integratePlayers(match, dt) {
     }
   }
 
-  // Soft separation
+  // Soft separation — stronger for same-team outfield (anti-clump)
   const list = match.players;
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -1348,9 +1680,12 @@ function integratePlayers(match, dt) {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const d = Math.hypot(dx, dy);
-      const minD = a.radius + b.radius + 9;
+      let minD = a.radius + b.radius + 9;
+      if (a.teamSide === b.teamSide && !a.isGK && !b.isGK) {
+        minD = 40;
+      }
       if (d > 0 && d < minD) {
-        const push = (minD - d) * 0.5;
+        const push = (minD - d) * (a.teamSide === b.teamSide ? 0.62 : 0.5);
         const nx = dx / d;
         const ny = dy / d;
         a.x -= nx * push;
@@ -1779,6 +2114,7 @@ export function updateMatch(match, dt) {
       }
     }
 
+    refreshTeamTactics(match);
     for (const p of match.players) {
       if (!p.isHumanSide) updateAIPlayer(match, p, dt);
       else updateOffHumanAI(match, p, dt);
@@ -1823,6 +2159,7 @@ export function updateMatch(match, dt) {
   }
 
   updateHuman(match, dt);
+  refreshTeamTactics(match);
   for (const p of match.players) {
     if (p.isHumanSide) updateOffHumanAI(match, p, dt);
     else updateAIPlayer(match, p, dt);
