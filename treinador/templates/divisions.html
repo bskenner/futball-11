@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <h2 class="retro-title">
+            <i class="fas fa-trophy"></i> Classificação de Todas as Divisões - Temporada {{ game_state.seasons_played + 1 }}
+        </h2>
+        <p class="text-muted">Rodada {{ game_state.current_round }} de {{ game_state.total_rounds }}</p>
+    </div>
+</div>
+
+{% for division_name in ['A', 'B', 'C', 'D', 'E', 'F'] %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <i class="fas fa-futbol"></i> 
+                    Série {{ division_name }}
+                    {% if division_name == game_state.current_team.division %}
+                    <span class="badge bg-success">Sua Divisão</span>
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">Pos</th>
+                                <th>Time</th>
+                                <th class="text-center" style="width: 60px;">PG</th>
+                                <th class="text-center" style="width: 60px;">J</th>
+                                <th class="text-center" style="width: 60px;">V</th>
+                                <th class="text-center" style="width: 60px;">E</th>
+                                <th class="text-center" style="width: 60px;">D</th>
+                                <th class="text-center" style="width: 80px;">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in all_divisions[division_name] %}
+                            <tr {% if team.name == game_state.current_team.name %}class="table-success"{% elif loop.index <= 2 %}class="table-info"{% elif loop.index >= 19 %}class="table-danger"{% endif %}>
+                                <td class="text-center">{{ loop.index }}</td>
+                                <td>
+                                    {% if team.name == game_state.current_team.name %}
+                                    <strong><i class="fas fa-star text-warning"></i> {{ team.name }}</strong>
+                                    {% else %}
+                                    {{ team.name }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">{{ team.matches_played }}</td>
+                                <td class="text-center">{{ team.matches_played }}</td>
+                                <td class="text-center">{{ team.wins }}</td>
+                                <td class="text-center">{{ team.draws }}</td>
+                                <td class="text-center">{{ team.losses }}</td>
+                                <td class="text-center"><strong>{{ team.points }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    {% if division_name != 'F' %}
+                    <span class="badge bg-info">↑</span> 2 primeiros sobem para Série {{ {'B': 'A', 'C': 'B', 'D': 'C', 'E': 'D', 'F': 'E'}[division_name] }}
+                    {% endif %}
+                    {% if division_name != 'A' and division_name != 'F' %} | {% endif %}
+                    {% if division_name != 'A' %}
+                    <span class="badge bg-danger">↓</span> 2 últimos caem para Série {{ {'A': 'B', 'B': 'C', 'C': 'D', 'D': 'E', 'E': 'F'}[division_name] }}
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{{ url_for('game_view') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Jogo
+        </a>
+    </div>
+</div>
+{% endblock %}

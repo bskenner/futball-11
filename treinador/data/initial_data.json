@@ -1,0 +1,7493 @@
+{
+  "teams": [
+    {
+      "id": "palmeiras",
+      "name": "Palmeiras",
+      "division": "A",
+      "initial_money": 50361959,
+      "coach": {
+        "name": "Vinícius Mendes",
+        "experience": 6,
+        "style": "Posse de Bola",
+        "salary": 8000
+      },
+      "players": [
+        {
+          "name": "Weverton",
+          "position": "GK",
+          "strength": 78,
+          "salary": 40461,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Gustavo Gómez",
+          "position": "DF",
+          "strength": 75,
+          "salary": 40455,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Murilo",
+          "position": "DF",
+          "strength": 74,
+          "salary": 39593,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Naves",
+          "position": "DF",
+          "strength": 78,
+          "salary": 43243,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "Joaquín Piquerez",
+          "position": "DF",
+          "strength": 82,
+          "salary": 44055,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Mayke",
+          "position": "LB",
+          "strength": 79,
+          "salary": 42820,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Agustín Giay",
+          "position": "RB",
+          "strength": 78,
+          "salary": 40288,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Aníbal Moreno",
+          "position": "MF",
+          "strength": 73,
+          "salary": 41053,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Richard Ríos",
+          "position": "MF",
+          "strength": 73,
+          "salary": 41123,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 3
+        },
+        {
+          "name": "Raphael Veiga",
+          "position": "MF",
+          "strength": 81,
+          "salary": 44412,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Maurício",
+          "position": "MF",
+          "strength": 81,
+          "salary": 41587,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Felipe Anderson",
+          "position": "FW",
+          "strength": 83,
+          "salary": 46445,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 1
+        },
+        {
+          "name": "Flaco López",
+          "position": "FW",
+          "strength": 74,
+          "salary": 40595,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Vitor Roque",
+          "position": "FW",
+          "strength": 80,
+          "salary": 42977,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 25,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "flamengo",
+      "name": "Flamengo",
+      "division": "A",
+      "initial_money": 50251293,
+      "coach": {
+        "name": "Diego Costa",
+        "experience": 1,
+        "style": "Posse de Bola",
+        "salary": 5500
+      },
+      "players": [
+        {
+          "name": "Agustín Rossi",
+          "position": "GK",
+          "strength": 77,
+          "salary": 41287,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 27,
+          "happiness": 5
+        },
+        {
+          "name": "Léo Pereira",
+          "position": "DF",
+          "strength": 76,
+          "salary": 40877,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Léo Ortiz",
+          "position": "DF",
+          "strength": 74,
+          "salary": 38660,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Danilo",
+          "position": "DF",
+          "strength": 74,
+          "salary": 39056,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Ayrton Lucas",
+          "position": "DF",
+          "strength": 78,
+          "salary": 42668,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Alex Sandro",
+          "position": "LB",
+          "strength": 81,
+          "salary": 41623,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Guillermo Varela",
+          "position": "RB",
+          "strength": 73,
+          "salary": 40243,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 4
+        },
+        {
+          "name": "Erick Pulgar",
+          "position": "MF",
+          "strength": 73,
+          "salary": 39804,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Giorgian de Arrascaeta",
+          "position": "MF",
+          "strength": 74,
+          "salary": 41117,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Nicolás de la Cruz",
+          "position": "MF",
+          "strength": 80,
+          "salary": 43225,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Araújo",
+          "position": "MF",
+          "strength": 76,
+          "salary": 42317,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Pedro",
+          "position": "FW",
+          "strength": 80,
+          "salary": 44640,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Bruno Henrique",
+          "position": "FW",
+          "strength": 74,
+          "salary": 41129,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "Everton Cebolinha",
+          "position": "FW",
+          "strength": 78,
+          "salary": 41533,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "sao_paulo",
+      "name": "São Paulo",
+      "division": "A",
+      "initial_money": 50277098,
+      "coach": {
+        "name": "Ricardo Rodrigues",
+        "experience": 10,
+        "style": "Defensivo",
+        "salary": 10000
+      },
+      "players": [
+        {
+          "name": "Rafael",
+          "position": "GK",
+          "strength": 82,
+          "salary": 45730,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Robert Arboleda",
+          "position": "DF",
+          "strength": 83,
+          "salary": 45800,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 27,
+          "happiness": 5
+        },
+        {
+          "name": "Alan Franco",
+          "position": "DF",
+          "strength": 76,
+          "salary": 42790,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Nahuel Ferraresi",
+          "position": "DF",
+          "strength": 75,
+          "salary": 39203,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 3
+        },
+        {
+          "name": "Sabino",
+          "position": "DF",
+          "strength": 73,
+          "salary": 38991,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "Cédric Soares",
+          "position": "LB",
+          "strength": 79,
+          "salary": 40785,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Wendell",
+          "position": "RB",
+          "strength": 79,
+          "salary": 42158,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Alisson",
+          "position": "MF",
+          "strength": 79,
+          "salary": 40773,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 1
+        },
+        {
+          "name": "Pablo Maia",
+          "position": "MF",
+          "strength": 83,
+          "salary": 44805,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Marcos Antônio",
+          "position": "MF",
+          "strength": 76,
+          "salary": 39992,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Lucas Moura",
+          "position": "MF",
+          "strength": 81,
+          "salary": 43292,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 5
+        },
+        {
+          "name": "Oscar",
+          "position": "FW",
+          "strength": 79,
+          "salary": 43055,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 30,
+          "happiness": 2
+        },
+        {
+          "name": "Jonathan Calleri",
+          "position": "FW",
+          "strength": 79,
+          "salary": 42483,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Luciano",
+          "position": "FW",
+          "strength": 78,
+          "salary": 43863,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "corinthians",
+      "name": "Corinthians",
+      "division": "A",
+      "initial_money": 49910944,
+      "coach": {
+        "name": "Vinícius Rocha",
+        "experience": 13,
+        "style": "Posse de Bola",
+        "salary": 11500
+      },
+      "players": [
+        {
+          "name": "Hugo Souza",
+          "position": "GK",
+          "strength": 80,
+          "salary": 41819,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "André Ramalho",
+          "position": "DF",
+          "strength": 80,
+          "salary": 42741,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Cacá",
+          "position": "DF",
+          "strength": 73,
+          "salary": 37988,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Gustavo Henrique",
+          "position": "DF",
+          "strength": 78,
+          "salary": 42276,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Félix Torres",
+          "position": "DF",
+          "strength": 81,
+          "salary": 42623,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Matheuzinho",
+          "position": "LB",
+          "strength": 76,
+          "salary": 41609,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Matheus Bidu",
+          "position": "RB",
+          "strength": 83,
+          "salary": 45487,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Breno Bidon",
+          "position": "MF",
+          "strength": 82,
+          "salary": 44863,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "Raniele",
+          "position": "MF",
+          "strength": 83,
+          "salary": 45102,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 25,
+          "happiness": 1
+        },
+        {
+          "name": "Rodrigo Garro",
+          "position": "MF",
+          "strength": 79,
+          "salary": 41711,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "André Carrillo",
+          "position": "MF",
+          "strength": 79,
+          "salary": 41077,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Yuri Alberto",
+          "position": "FW",
+          "strength": 75,
+          "salary": 41607,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Memphis Depay",
+          "position": "FW",
+          "strength": 76,
+          "salary": 41042,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Ángel Romero",
+          "position": "FW",
+          "strength": 80,
+          "salary": 43394,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "internacional",
+      "name": "Internacional",
+      "division": "A",
+      "initial_money": 49719681,
+      "coach": {
+        "name": "Vinícius Barbosa",
+        "experience": 19,
+        "style": "Equilibrado",
+        "salary": 14500
+      },
+      "players": [
+        {
+          "name": "Sergio Rochet",
+          "position": "GK",
+          "strength": 82,
+          "salary": 44769,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Vitão",
+          "position": "DF",
+          "strength": 75,
+          "salary": 40109,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "Gabriel Mercado",
+          "position": "DF",
+          "strength": 82,
+          "salary": 44706,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Agustín Rogel",
+          "position": "DF",
+          "strength": 73,
+          "salary": 39374,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Félix Torres",
+          "position": "DF",
+          "strength": 80,
+          "salary": 43996,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Alexander Bernabei",
+          "position": "LB",
+          "strength": 78,
+          "salary": 42499,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Bruno Gomes",
+          "position": "RB",
+          "strength": 78,
+          "salary": 40362,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Fernando",
+          "position": "MF",
+          "strength": 83,
+          "salary": 46100,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Alan Patrick",
+          "position": "MF",
+          "strength": 79,
+          "salary": 42193,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Thiago Maia",
+          "position": "MF",
+          "strength": 75,
+          "salary": 39884,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Wesley",
+          "position": "MF",
+          "strength": 82,
+          "salary": 43273,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "Rafael Borré",
+          "position": "FW",
+          "strength": 81,
+          "salary": 42511,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Enner Valencia",
+          "position": "FW",
+          "strength": 80,
+          "salary": 44679,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Johan Carbonero",
+          "position": "FW",
+          "strength": 80,
+          "salary": 44725,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 3
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "atletico_mg",
+      "name": "Atlético-MG",
+      "division": "A",
+      "initial_money": 50282502,
+      "coach": {
+        "name": "Paulo Oliveira",
+        "experience": 12,
+        "style": "Defensivo",
+        "salary": 11000
+      },
+      "players": [
+        {
+          "name": "Everson",
+          "position": "GK",
+          "strength": 83,
+          "salary": 45225,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Júnior Alonso",
+          "position": "DF",
+          "strength": 78,
+          "salary": 40673,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Lyanco",
+          "position": "DF",
+          "strength": 75,
+          "salary": 40580,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Igor Rabello",
+          "position": "DF",
+          "strength": 79,
+          "salary": 40855,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Guilherme Arana",
+          "position": "DF",
+          "strength": 77,
+          "salary": 43068,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Saravia",
+          "position": "LB",
+          "strength": 80,
+          "salary": 44786,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Natanael",
+          "position": "RB",
+          "strength": 79,
+          "salary": 42061,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Otávio",
+          "position": "MF",
+          "strength": 73,
+          "salary": 38263,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 4
+        },
+        {
+          "name": "Alan Franco",
+          "position": "MF",
+          "strength": 80,
+          "salary": 41398,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Gustavo Scarpa",
+          "position": "MF",
+          "strength": 78,
+          "salary": 43061,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Bernard",
+          "position": "MF",
+          "strength": 82,
+          "salary": 42844,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Hulk",
+          "position": "FW",
+          "strength": 80,
+          "salary": 42301,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Paulinho",
+          "position": "FW",
+          "strength": 83,
+          "salary": 42719,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Deyverson",
+          "position": "FW",
+          "strength": 82,
+          "salary": 43856,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 26,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "cruzeiro",
+      "name": "Cruzeiro",
+      "division": "A",
+      "initial_money": 49727865,
+      "coach": {
+        "name": "Fernando Mendes",
+        "experience": 11,
+        "style": "Contra-Ataque",
+        "salary": 10500
+      },
+      "players": [
+        {
+          "name": "Cássio",
+          "position": "GK",
+          "strength": 82,
+          "salary": 44104,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Fabrício Bruno",
+          "position": "DF",
+          "strength": 74,
+          "salary": 41120,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "João Marcelo",
+          "position": "DF",
+          "strength": 74,
+          "salary": 38612,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Villalba",
+          "position": "DF",
+          "strength": 83,
+          "salary": 43753,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Kaiki Bruno",
+          "position": "DF",
+          "strength": 77,
+          "salary": 43191,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "William",
+          "position": "LB",
+          "strength": 79,
+          "salary": 42528,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "Wesley Gasolina",
+          "position": "RB",
+          "strength": 76,
+          "salary": 42185,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Romero",
+          "position": "MF",
+          "strength": 77,
+          "salary": 41746,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Matheus Pereira",
+          "position": "MF",
+          "strength": 79,
+          "salary": 43688,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Lucas Silva",
+          "position": "MF",
+          "strength": 79,
+          "salary": 42856,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Christian",
+          "position": "MF",
+          "strength": 80,
+          "salary": 42438,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 2
+        },
+        {
+          "name": "Kaio Jorge",
+          "position": "FW",
+          "strength": 77,
+          "salary": 40210,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Lautaro Díaz",
+          "position": "FW",
+          "strength": 76,
+          "salary": 39285,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Gabigol",
+          "position": "FW",
+          "strength": 80,
+          "salary": 44500,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "fluminense",
+      "name": "Fluminense",
+      "division": "A",
+      "initial_money": 49770252,
+      "coach": {
+        "name": "Felipe Rocha",
+        "experience": 17,
+        "style": "Equilibrado",
+        "salary": 13500
+      },
+      "players": [
+        {
+          "name": "Fábio",
+          "position": "GK",
+          "strength": 82,
+          "salary": 45174,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "Thiago Silva",
+          "position": "DF",
+          "strength": 76,
+          "salary": 39668,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Ignácio",
+          "position": "DF",
+          "strength": 80,
+          "salary": 42330,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 4
+        },
+        {
+          "name": "Freytes",
+          "position": "DF",
+          "strength": 80,
+          "salary": 43451,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "David Duarte",
+          "position": "DF",
+          "strength": 83,
+          "salary": 44279,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Samuel Xavier",
+          "position": "LB",
+          "strength": 83,
+          "salary": 46474,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Renê",
+          "position": "RB",
+          "strength": 83,
+          "salary": 43150,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 4
+        },
+        {
+          "name": "Martinelli",
+          "position": "MF",
+          "strength": 79,
+          "salary": 41915,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Nonato",
+          "position": "MF",
+          "strength": 83,
+          "salary": 43507,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Ganso",
+          "position": "MF",
+          "strength": 79,
+          "salary": 42006,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "Lima",
+          "position": "MF",
+          "strength": 78,
+          "salary": 42417,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Jhon Arias",
+          "position": "FW",
+          "strength": 75,
+          "salary": 39450,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Germán Cano",
+          "position": "FW",
+          "strength": 80,
+          "salary": 41689,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "John Kennedy",
+          "position": "FW",
+          "strength": 81,
+          "salary": 42203,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "gremio",
+      "name": "Grêmio",
+      "division": "B",
+      "initial_money": 24704047,
+      "coach": {
+        "name": "Roberto Ferreira",
+        "experience": 8,
+        "style": "Posse de Bola",
+        "salary": 9000
+      },
+      "players": [
+        {
+          "name": "Marchesín",
+          "position": "GK",
+          "strength": 68,
+          "salary": 38095,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "Tiago Volpi",
+          "position": "DF",
+          "strength": 70,
+          "salary": 39815,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 1
+        },
+        {
+          "name": "Fabián Balbuena",
+          "position": "DF",
+          "strength": 63,
+          "salary": 34057,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Wálter Kannemann",
+          "position": "DF",
+          "strength": 63,
+          "salary": 33017,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Jemerson",
+          "position": "DF",
+          "strength": 67,
+          "salary": 38222,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Viery",
+          "position": "LB",
+          "strength": 66,
+          "salary": 34408,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 28,
+          "happiness": 5
+        },
+        {
+          "name": "João Pedro",
+          "position": "RB",
+          "strength": 65,
+          "salary": 34692,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "Marlon",
+          "position": "MF",
+          "strength": 65,
+          "salary": 34690,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Villasanti",
+          "position": "MF",
+          "strength": 66,
+          "salary": 36236,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Cristaldo",
+          "position": "MF",
+          "strength": 67,
+          "salary": 38304,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 2
+        },
+        {
+          "name": "Miguel Monsalve",
+          "position": "MF",
+          "strength": 64,
+          "salary": 35867,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Cristian Pavón",
+          "position": "FW",
+          "strength": 64,
+          "salary": 35444,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Braithwaite",
+          "position": "FW",
+          "strength": 63,
+          "salary": 34328,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "André Henrique",
+          "position": "FW",
+          "strength": 65,
+          "salary": 34786,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "santos",
+      "name": "Santos",
+      "division": "B",
+      "initial_money": 25318721,
+      "coach": {
+        "name": "Pedro Pereira",
+        "experience": 14,
+        "style": "Posse de Bola",
+        "salary": 12000
+      },
+      "players": [
+        {
+          "name": "Gabriel Brazão",
+          "position": "GK",
+          "strength": 69,
+          "salary": 38651,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "João Paulo",
+          "position": "DF",
+          "strength": 67,
+          "salary": 37801,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Gil",
+          "position": "DF",
+          "strength": 64,
+          "salary": 36431,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Breno Lopes",
+          "position": "DF",
+          "strength": 66,
+          "salary": 34793,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Zé Ivaldo",
+          "position": "DF",
+          "strength": 70,
+          "salary": 36920,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Escobar",
+          "position": "LB",
+          "strength": 70,
+          "salary": 39303,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Aderlan",
+          "position": "RB",
+          "strength": 68,
+          "salary": 35385,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "João Schmidt",
+          "position": "MF",
+          "strength": 69,
+          "salary": 38504,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 23,
+          "happiness": 1
+        },
+        {
+          "name": "Diego Pituca",
+          "position": "MF",
+          "strength": 64,
+          "salary": 36048,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Neymar",
+          "position": "MF",
+          "strength": 73,
+          "salary": 39262,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Thaciano",
+          "position": "MF",
+          "strength": 72,
+          "salary": 38026,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Guilherme",
+          "position": "FW",
+          "strength": 70,
+          "salary": 37243,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Tiquinho Soares",
+          "position": "FW",
+          "strength": 66,
+          "salary": 36676,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Deivid Washington",
+          "position": "FW",
+          "strength": 65,
+          "salary": 36314,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "vasco",
+      "name": "Vasco da Gama",
+      "division": "B",
+      "initial_money": 25187952,
+      "coach": {
+        "name": "Pedro Araújo",
+        "experience": 13,
+        "style": "Equilibrado",
+        "salary": 11500
+      },
+      "players": [
+        {
+          "name": "Léo Jardim",
+          "position": "GK",
+          "strength": 66,
+          "salary": 35114,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 20,
+          "happiness": 1
+        },
+        {
+          "name": "João Victor",
+          "position": "DF",
+          "strength": 68,
+          "salary": 35551,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Freitas",
+          "position": "DF",
+          "strength": 67,
+          "salary": 37601,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Maurício Lemos",
+          "position": "DF",
+          "strength": 64,
+          "salary": 33402,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Piton",
+          "position": "DF",
+          "strength": 67,
+          "salary": 35781,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Paulo Henrique",
+          "position": "LB",
+          "strength": 67,
+          "salary": 36917,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Leandrinho",
+          "position": "RB",
+          "strength": 72,
+          "salary": 37544,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Hugo Moura",
+          "position": "MF",
+          "strength": 73,
+          "salary": 37904,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Jair",
+          "position": "MF",
+          "strength": 67,
+          "salary": 36699,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Tchê Tchê",
+          "position": "MF",
+          "strength": 72,
+          "salary": 37087,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Philippe Coutinho",
+          "position": "MF",
+          "strength": 69,
+          "salary": 37881,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Rayan",
+          "position": "FW",
+          "strength": 67,
+          "salary": 35302,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Pablo Vegetti",
+          "position": "FW",
+          "strength": 66,
+          "salary": 35289,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Nuno Moreira",
+          "position": "FW",
+          "strength": 73,
+          "salary": 38649,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "botafogo",
+      "name": "Botafogo",
+      "division": "B",
+      "initial_money": 24879065,
+      "coach": {
+        "name": "Thiago Silva",
+        "experience": 4,
+        "style": "Posse de Bola",
+        "salary": 7000
+      },
+      "players": [
+        {
+          "name": "John",
+          "position": "GK",
+          "strength": 63,
+          "salary": 32900,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 3
+        },
+        {
+          "name": "Bastos",
+          "position": "DF",
+          "strength": 67,
+          "salary": 34731,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 3
+        },
+        {
+          "name": "Alexander Barboza",
+          "position": "DF",
+          "strength": 72,
+          "salary": 38416,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Jair Cunha",
+          "position": "DF",
+          "strength": 70,
+          "salary": 36468,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "David Ricardo",
+          "position": "DF",
+          "strength": 67,
+          "salary": 36503,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Alex Telles",
+          "position": "LB",
+          "strength": 72,
+          "salary": 37727,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Vitinho",
+          "position": "RB",
+          "strength": 64,
+          "salary": 35772,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Allan",
+          "position": "MF",
+          "strength": 65,
+          "salary": 37479,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Gregore",
+          "position": "MF",
+          "strength": 67,
+          "salary": 36041,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Savarino",
+          "position": "MF",
+          "strength": 73,
+          "salary": 39214,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Matheus Martins",
+          "position": "MF",
+          "strength": 67,
+          "salary": 35595,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Igor Jesus",
+          "position": "FW",
+          "strength": 73,
+          "salary": 38615,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Artur",
+          "position": "FW",
+          "strength": 63,
+          "salary": 34740,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Júnior Santos",
+          "position": "FW",
+          "strength": 72,
+          "salary": 39434,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "bahia",
+      "name": "Bahia",
+      "division": "B",
+      "initial_money": 24734773,
+      "coach": {
+        "name": "Vinícius Rodrigues",
+        "experience": 9,
+        "style": "Equilibrado",
+        "salary": 9500
+      },
+      "players": [
+        {
+          "name": "Ronaldo",
+          "position": "GK",
+          "strength": 68,
+          "salary": 37357,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Kanu",
+          "position": "DF",
+          "strength": 66,
+          "salary": 34448,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Gabriel Xavier",
+          "position": "DF",
+          "strength": 72,
+          "salary": 39368,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Santiago Ramos",
+          "position": "DF",
+          "strength": 72,
+          "salary": 37215,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "David Duarte",
+          "position": "DF",
+          "strength": 63,
+          "salary": 34853,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Luciano Juba",
+          "position": "LB",
+          "strength": 66,
+          "salary": 37448,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Gilberto",
+          "position": "RB",
+          "strength": 64,
+          "salary": 33593,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Jean Lucas",
+          "position": "MF",
+          "strength": 66,
+          "salary": 36660,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Cauly",
+          "position": "MF",
+          "strength": 73,
+          "salary": 38947,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Éverton Ribeiro",
+          "position": "MF",
+          "strength": 64,
+          "salary": 36951,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Caio Alexandre",
+          "position": "MF",
+          "strength": 67,
+          "salary": 36258,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Ademir",
+          "position": "FW",
+          "strength": 70,
+          "salary": 38517,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Everaldo",
+          "position": "FW",
+          "strength": 67,
+          "salary": 35799,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 23,
+          "happiness": 4
+        },
+        {
+          "name": "Lucho Rodríguez",
+          "position": "FW",
+          "strength": 63,
+          "salary": 34014,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "fortaleza",
+      "name": "Fortaleza",
+      "division": "B",
+      "initial_money": 24653934,
+      "coach": {
+        "name": "Matheus Ferreira",
+        "experience": 1,
+        "style": "Ofensivo",
+        "salary": 5500
+      },
+      "players": [
+        {
+          "name": "João Ricardo",
+          "position": "GK",
+          "strength": 67,
+          "salary": 38340,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Titi",
+          "position": "DF",
+          "strength": 70,
+          "salary": 39138,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "Emanuel Brítez",
+          "position": "DF",
+          "strength": 63,
+          "salary": 36478,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "Kuscevic",
+          "position": "DF",
+          "strength": 66,
+          "salary": 37731,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "David Luiz",
+          "position": "DF",
+          "strength": 67,
+          "salary": 38379,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Bruno Pacheco",
+          "position": "LB",
+          "strength": 71,
+          "salary": 40081,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 1
+        },
+        {
+          "name": "Eros Mancuso",
+          "position": "RB",
+          "strength": 72,
+          "salary": 39026,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Hércules",
+          "position": "MF",
+          "strength": 70,
+          "salary": 37330,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Pochettino",
+          "position": "MF",
+          "strength": 67,
+          "salary": 35720,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 5
+        },
+        {
+          "name": "Matheus Pereira",
+          "position": "MF",
+          "strength": 72,
+          "salary": 40396,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "Lucero",
+          "position": "MF",
+          "strength": 64,
+          "salary": 36045,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Marinho",
+          "position": "FW",
+          "strength": 72,
+          "salary": 38231,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Moisés",
+          "position": "FW",
+          "strength": 72,
+          "salary": 40683,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Breno Lopes",
+          "position": "FW",
+          "strength": 64,
+          "salary": 36477,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "athletico_pr",
+      "name": "Athletico-PR",
+      "division": "B",
+      "initial_money": 25034458,
+      "coach": {
+        "name": "João Gomes",
+        "experience": 8,
+        "style": "Contra-Ataque",
+        "salary": 9000
+      },
+      "players": [
+        {
+          "name": "Mycael",
+          "position": "GK",
+          "strength": 73,
+          "salary": 40073,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Thiago Heleno",
+          "position": "DF",
+          "strength": 64,
+          "salary": 35624,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Kaique Rocha",
+          "position": "DF",
+          "strength": 70,
+          "salary": 36249,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Esquivel",
+          "position": "DF",
+          "strength": 67,
+          "salary": 35367,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Lucas Belezi",
+          "position": "DF",
+          "strength": 68,
+          "salary": 38069,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Léo Godoy",
+          "position": "LB",
+          "strength": 66,
+          "salary": 34454,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Madson",
+          "position": "RB",
+          "strength": 63,
+          "salary": 35368,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Fernandinho",
+          "position": "MF",
+          "strength": 65,
+          "salary": 36735,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Erick",
+          "position": "MF",
+          "strength": 64,
+          "salary": 34110,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Bruno Zapelli",
+          "position": "MF",
+          "strength": 68,
+          "salary": 35843,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Christian",
+          "position": "MF",
+          "strength": 68,
+          "salary": 36805,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Henrique",
+          "position": "FW",
+          "strength": 67,
+          "salary": 36881,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Di Yorio",
+          "position": "FW",
+          "strength": 67,
+          "salary": 37214,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Mastriani",
+          "position": "FW",
+          "strength": 67,
+          "salary": 36067,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "atletico_go",
+      "name": "Atlético-GO",
+      "division": "B",
+      "initial_money": 25011842,
+      "coach": {
+        "name": "Felipe Gomes",
+        "experience": 8,
+        "style": "Equilibrado",
+        "salary": 9000
+      },
+      "players": [
+        {
+          "name": "Ronaldo",
+          "position": "GK",
+          "strength": 64,
+          "salary": 33638,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Pedro Rangel",
+          "position": "DF",
+          "strength": 68,
+          "salary": 38082,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Adriano Martins",
+          "position": "DF",
+          "strength": 64,
+          "salary": 33386,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 2
+        },
+        {
+          "name": "Luiz Felipe",
+          "position": "DF",
+          "strength": 65,
+          "salary": 36076,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 25,
+          "happiness": 2
+        },
+        {
+          "name": "Guilherme Romão",
+          "position": "DF",
+          "strength": 63,
+          "salary": 35069,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 5
+        },
+        {
+          "name": "Bruno Tubarão",
+          "position": "LB",
+          "strength": 64,
+          "salary": 34487,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Rhaldney",
+          "position": "RB",
+          "strength": 68,
+          "salary": 38242,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Shaylon",
+          "position": "MF",
+          "strength": 66,
+          "salary": 35558,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Alejo Cruz",
+          "position": "MF",
+          "strength": 71,
+          "salary": 38395,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Marcelinho",
+          "position": "MF",
+          "strength": 66,
+          "salary": 36127,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Robert",
+          "position": "MF",
+          "strength": 71,
+          "salary": 39403,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Joel Campbell",
+          "position": "FW",
+          "strength": 66,
+          "salary": 35117,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Jan Hurtado",
+          "position": "FW",
+          "strength": 70,
+          "salary": 36439,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Derek",
+          "position": "FW",
+          "strength": 72,
+          "salary": 40101,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 18,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "vitoria",
+      "name": "Vitória",
+      "division": "C",
+      "initial_money": 12398408,
+      "coach": {
+        "name": "Rafael Costa",
+        "experience": 16,
+        "style": "Defensivo",
+        "salary": 13000
+      },
+      "players": [
+        {
+          "name": "Lucas Arcanjo",
+          "position": "GK",
+          "strength": 62,
+          "salary": 34763,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Emanuel Britez",
+          "position": "DF",
+          "strength": 54,
+          "salary": 31070,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Camutanga",
+          "position": "DF",
+          "strength": 63,
+          "salary": 36387,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Riccieli",
+          "position": "DF",
+          "strength": 56,
+          "salary": 29639,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Diego Tarzia",
+          "position": "DF",
+          "strength": 55,
+          "salary": 29998,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Ramon",
+          "position": "LB",
+          "strength": 62,
+          "salary": 32708,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Guilherme Inácio",
+          "position": "RB",
+          "strength": 56,
+          "salary": 32814,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Tomás Pochettino",
+          "position": "MF",
+          "strength": 57,
+          "salary": 30779,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Matheus",
+          "position": "MF",
+          "strength": 60,
+          "salary": 32470,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Walace",
+          "position": "MF",
+          "strength": 57,
+          "salary": 33200,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Enrique Saverio",
+          "position": "MF",
+          "strength": 53,
+          "salary": 30621,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Marinho",
+          "position": "FW",
+          "strength": 62,
+          "salary": 32211,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 1
+        },
+        {
+          "name": "Alex Bruno Da Costa Lima",
+          "position": "FW",
+          "strength": 63,
+          "salary": 34676,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Osvaldo",
+          "position": "FW",
+          "strength": 63,
+          "salary": 33127,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 3
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "ceara",
+      "name": "Ceará",
+      "division": "C",
+      "initial_money": 11898218,
+      "coach": {
+        "name": "Pedro Ribeiro",
+        "experience": 18,
+        "style": "Defensivo",
+        "salary": 14000
+      },
+      "players": [
+        {
+          "name": "Richard",
+          "position": "GK",
+          "strength": 63,
+          "salary": 35542,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Rafael Ramos",
+          "position": "DF",
+          "strength": 63,
+          "salary": 33872,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Marllon",
+          "position": "DF",
+          "strength": 53,
+          "salary": 27887,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Luiz Otavio",
+          "position": "DF",
+          "strength": 59,
+          "salary": 30712,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "Gabriel Lacerda",
+          "position": "DF",
+          "strength": 55,
+          "salary": 31221,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "Willian Machado",
+          "position": "LB",
+          "strength": 61,
+          "salary": 33110,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Nicolas",
+          "position": "RB",
+          "strength": 56,
+          "salary": 30878,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Matheus Andrade",
+          "position": "MF",
+          "strength": 59,
+          "salary": 32203,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Mugni",
+          "position": "MF",
+          "strength": 59,
+          "salary": 33033,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Dieguinho",
+          "position": "MF",
+          "strength": 61,
+          "salary": 35443,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "Vinicius",
+          "position": "MF",
+          "strength": 62,
+          "salary": 35724,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 2
+        },
+        {
+          "name": "Pedro Henrique",
+          "position": "FW",
+          "strength": 54,
+          "salary": 30865,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Pedro Raúl",
+          "position": "FW",
+          "strength": 60,
+          "salary": 32603,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Aylon",
+          "position": "FW",
+          "strength": 61,
+          "salary": 32163,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "sport",
+      "name": "Sport Recife",
+      "division": "C",
+      "initial_money": 11641382,
+      "coach": {
+        "name": "Paulo Costa",
+        "experience": 8,
+        "style": "Ofensivo",
+        "salary": 9000
+      },
+      "players": [
+        {
+          "name": "Caíque França",
+          "position": "GK",
+          "strength": 61,
+          "salary": 34379,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Thiago Couto",
+          "position": "DF",
+          "strength": 59,
+          "salary": 32480,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Rafael Thyere",
+          "position": "DF",
+          "strength": 57,
+          "salary": 30535,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 3
+        },
+        {
+          "name": "Chico",
+          "position": "DF",
+          "strength": 57,
+          "salary": 30758,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Dalbert",
+          "position": "DF",
+          "strength": 63,
+          "salary": 33361,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Igor Cariús",
+          "position": "LB",
+          "strength": 62,
+          "salary": 34144,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Hereda",
+          "position": "RB",
+          "strength": 55,
+          "salary": 29920,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Zé Lucas",
+          "position": "MF",
+          "strength": 60,
+          "salary": 34190,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "Fabricio Domínguez",
+          "position": "MF",
+          "strength": 62,
+          "salary": 35902,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Lucas Lima",
+          "position": "MF",
+          "strength": 54,
+          "salary": 28384,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 2
+        },
+        {
+          "name": "Titi Ortiz",
+          "position": "MF",
+          "strength": 55,
+          "salary": 32233,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Chrystian Barletta",
+          "position": "FW",
+          "strength": 55,
+          "salary": 31909,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Pablo",
+          "position": "FW",
+          "strength": 60,
+          "salary": 32995,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Gustavo Coutinho",
+          "position": "FW",
+          "strength": 58,
+          "salary": 32407,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 31,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "coritiba",
+      "name": "Coritiba",
+      "division": "C",
+      "initial_money": 11790052,
+      "coach": {
+        "name": "Felipe Rocha",
+        "experience": 16,
+        "style": "Posse de Bola",
+        "salary": 13000
+      },
+      "players": [
+        {
+          "name": "Pedro Luccas",
+          "position": "GK",
+          "strength": 62,
+          "salary": 32407,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "João Pedro",
+          "position": "DF",
+          "strength": 56,
+          "salary": 30173,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Matías Fracchia",
+          "position": "DF",
+          "strength": 62,
+          "salary": 35388,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 5
+        },
+        {
+          "name": "Maicon",
+          "position": "DF",
+          "strength": 56,
+          "salary": 30899,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Rodrigo Moledo",
+          "position": "DF",
+          "strength": 60,
+          "salary": 33790,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Geovane",
+          "position": "LB",
+          "strength": 59,
+          "salary": 33189,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 1
+        },
+        {
+          "name": "Guilherme Aquino",
+          "position": "RB",
+          "strength": 60,
+          "salary": 33787,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 2
+        },
+        {
+          "name": "Thiago Azaf",
+          "position": "MF",
+          "strength": 54,
+          "salary": 30094,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Tissi",
+          "position": "MF",
+          "strength": 53,
+          "salary": 27907,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Lucas Nunes",
+          "position": "MF",
+          "strength": 61,
+          "salary": 32872,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Machado",
+          "position": "MF",
+          "strength": 61,
+          "salary": 34920,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Matheus Dias",
+          "position": "FW",
+          "strength": 53,
+          "salary": 28295,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Richard",
+          "position": "FW",
+          "strength": 60,
+          "salary": 34264,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Nicolas Careca",
+          "position": "FW",
+          "strength": 61,
+          "salary": 31522,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "goias",
+      "name": "Goiás",
+      "division": "C",
+      "initial_money": 12115054,
+      "coach": {
+        "name": "Marcelo Carvalho",
+        "experience": 8,
+        "style": "Posse de Bola",
+        "salary": 9000
+      },
+      "players": [
+        {
+          "name": "Thiago Rodrigues",
+          "position": "GK",
+          "strength": 63,
+          "salary": 35010,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "Júlio César Gouvêa De Souza",
+          "position": "DF",
+          "strength": 60,
+          "salary": 32836,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 2
+        },
+        {
+          "name": "Rodrigo",
+          "position": "DF",
+          "strength": 53,
+          "salary": 27921,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Felipe",
+          "position": "DF",
+          "strength": 56,
+          "salary": 31617,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Ramon Menezes",
+          "position": "DF",
+          "strength": 61,
+          "salary": 32221,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Nicolas",
+          "position": "LB",
+          "strength": 57,
+          "salary": 29538,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Ribeiro",
+          "position": "RB",
+          "strength": 54,
+          "salary": 28770,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Vítor Castro",
+          "position": "MF",
+          "strength": 53,
+          "salary": 30612,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Machado",
+          "position": "MF",
+          "strength": 60,
+          "salary": 31999,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Juninho",
+          "position": "MF",
+          "strength": 55,
+          "salary": 31376,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Lima",
+          "position": "MF",
+          "strength": 61,
+          "salary": 32125,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Anselmo Ramon",
+          "position": "FW",
+          "strength": 54,
+          "salary": 29454,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Felipe Clemente",
+          "position": "FW",
+          "strength": 63,
+          "salary": 35271,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 4
+        },
+        {
+          "name": "Esli Garcia",
+          "position": "FW",
+          "strength": 54,
+          "salary": 28808,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "america_mg",
+      "name": "América-MG",
+      "division": "C",
+      "initial_money": 11954340,
+      "coach": {
+        "name": "João Ribeiro",
+        "experience": 15,
+        "style": "Contra-Ataque",
+        "salary": 12500
+      },
+      "players": [
+        {
+          "name": "Matheus Couto Simões",
+          "position": "GK",
+          "strength": 54,
+          "salary": 29563,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Heitor",
+          "position": "DF",
+          "strength": 57,
+          "salary": 30659,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Rian Henrique De Melo Rodrigues",
+          "position": "DF",
+          "strength": 56,
+          "salary": 32184,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 27,
+          "happiness": 4
+        },
+        {
+          "name": "Ruan Victor Pereira Santana",
+          "position": "DF",
+          "strength": 58,
+          "salary": 32852,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Pedro Vinicius Da Rosa Kappel",
+          "position": "DF",
+          "strength": 56,
+          "salary": 32303,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Emerson Santos",
+          "position": "LB",
+          "strength": 62,
+          "salary": 32437,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Sosa",
+          "position": "RB",
+          "strength": 57,
+          "salary": 29927,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Felipe Campos Pereira",
+          "position": "MF",
+          "strength": 61,
+          "salary": 33397,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Derick Martins Pereira",
+          "position": "MF",
+          "strength": 59,
+          "salary": 31360,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Gabriel Oliveira Santos",
+          "position": "MF",
+          "strength": 56,
+          "salary": 32100,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Fernando Elizari",
+          "position": "MF",
+          "strength": 61,
+          "salary": 33300,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Guilherme Parede",
+          "position": "FW",
+          "strength": 58,
+          "salary": 32891,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Willian",
+          "position": "FW",
+          "strength": 54,
+          "salary": 31815,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Rodrigo Piñeiro",
+          "position": "FW",
+          "strength": 56,
+          "salary": 31448,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "bragantino",
+      "name": "Red Bull Bragantino",
+      "division": "C",
+      "initial_money": 12265848,
+      "coach": {
+        "name": "Marcelo Silva",
+        "experience": 5,
+        "style": "Contra-Ataque",
+        "salary": 7500
+      },
+      "players": [
+        {
+          "name": "Cleiton",
+          "position": "GK",
+          "strength": 58,
+          "salary": 34000,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Guzmán Rodríguez",
+          "position": "DF",
+          "strength": 57,
+          "salary": 31933,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "Eduardo Santos",
+          "position": "DF",
+          "strength": 62,
+          "salary": 35570,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 1
+        },
+        {
+          "name": "Alix Vinicius",
+          "position": "DF",
+          "strength": 58,
+          "salary": 30117,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "Vanderlan",
+          "position": "DF",
+          "strength": 57,
+          "salary": 30183,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Pedro Henrique",
+          "position": "LB",
+          "strength": 58,
+          "salary": 33288,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Gustavo Marques",
+          "position": "RB",
+          "strength": 59,
+          "salary": 33027,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 3
+        },
+        {
+          "name": "Fabinho",
+          "position": "MF",
+          "strength": 63,
+          "salary": 35430,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Gabriel",
+          "position": "MF",
+          "strength": 63,
+          "salary": 32877,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Ramires",
+          "position": "MF",
+          "strength": 54,
+          "salary": 31792,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Ignacio Sosa",
+          "position": "MF",
+          "strength": 59,
+          "salary": 32076,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Eduardo Sasha",
+          "position": "FW",
+          "strength": 53,
+          "salary": 30568,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Isidro Pitta",
+          "position": "FW",
+          "strength": 57,
+          "salary": 33192,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Fernando",
+          "position": "FW",
+          "strength": 56,
+          "salary": 32310,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "cuiaba",
+      "name": "Cuiabá",
+      "division": "C",
+      "initial_money": 11829236,
+      "coach": {
+        "name": "Paulo Carvalho",
+        "experience": 15,
+        "style": "Defensivo",
+        "salary": 12500
+      },
+      "players": [
+        {
+          "name": "Lucas Moraes",
+          "position": "GK",
+          "strength": 62,
+          "salary": 32323,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Lázaro",
+          "position": "DF",
+          "strength": 57,
+          "salary": 32775,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 2
+        },
+        {
+          "name": "Oscar",
+          "position": "DF",
+          "strength": 58,
+          "salary": 30393,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Lucas Silva Barbosa",
+          "position": "DF",
+          "strength": 56,
+          "salary": 29867,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Gustavo Ferreira Da Silva",
+          "position": "DF",
+          "strength": 60,
+          "salary": 34334,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 1
+        },
+        {
+          "name": "Mateus Henrique Arruda De Magalhães",
+          "position": "LB",
+          "strength": 55,
+          "salary": 31291,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Luiz Phellipe Da Silva Souza",
+          "position": "RB",
+          "strength": 59,
+          "salary": 32926,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 3
+        },
+        {
+          "name": "João Vitor",
+          "position": "MF",
+          "strength": 62,
+          "salary": 32355,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Luiz Felipe",
+          "position": "MF",
+          "strength": 62,
+          "salary": 34115,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Kauan",
+          "position": "MF",
+          "strength": 56,
+          "salary": 30379,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Cauã De Magalhães Perne",
+          "position": "MF",
+          "strength": 53,
+          "salary": 28139,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Mateus Patolino",
+          "position": "FW",
+          "strength": 61,
+          "salary": 35007,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Diodato",
+          "position": "FW",
+          "strength": 62,
+          "salary": 32334,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Arthur Braz Dias",
+          "position": "FW",
+          "strength": 57,
+          "salary": 31487,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 22,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "nautico",
+      "name": "Náutico",
+      "division": "D",
+      "initial_money": 6251429,
+      "coach": {
+        "name": "Matheus Santos",
+        "experience": 12,
+        "style": "Posse de Bola",
+        "salary": 11000
+      },
+      "players": [
+        {
+          "name": "Muriel",
+          "position": "GK",
+          "strength": 53,
+          "salary": 28469,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Vinicius Oliveira",
+          "position": "DF",
+          "strength": 49,
+          "salary": 26078,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Gledson",
+          "position": "DF",
+          "strength": 45,
+          "salary": 24211,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Emanuel Minervino",
+          "position": "DF",
+          "strength": 55,
+          "salary": 28522,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Arnaldo",
+          "position": "DF",
+          "strength": 50,
+          "salary": 27759,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 25,
+          "happiness": 1
+        },
+        {
+          "name": "Betão",
+          "position": "LB",
+          "strength": 55,
+          "salary": 29236,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Ryan",
+          "position": "RB",
+          "strength": 53,
+          "salary": 29756,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Jean",
+          "position": "MF",
+          "strength": 48,
+          "salary": 26986,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Auremir",
+          "position": "MF",
+          "strength": 52,
+          "salary": 28888,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Wenderson",
+          "position": "MF",
+          "strength": 48,
+          "salary": 25038,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Índio",
+          "position": "MF",
+          "strength": 51,
+          "salary": 28595,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Vinícius",
+          "position": "FW",
+          "strength": 46,
+          "salary": 27793,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "Paulo Sérgio",
+          "position": "FW",
+          "strength": 50,
+          "salary": 27880,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Victor Andrade",
+          "position": "FW",
+          "strength": 51,
+          "salary": 27546,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "santa_cruz",
+      "name": "Santa Cruz",
+      "division": "D",
+      "initial_money": 5738698,
+      "coach": {
+        "name": "Carlos Santos",
+        "experience": 4,
+        "style": "Defensivo",
+        "salary": 7000
+      },
+      "players": [
+        {
+          "name": "Luiz Luiz",
+          "position": "GK",
+          "strength": 51,
+          "salary": 28969,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "Guilherme Mattis",
+          "position": "DF",
+          "strength": 49,
+          "salary": 25873,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Wálber da Silva Sousa Cabral",
+          "position": "DF",
+          "strength": 47,
+          "salary": 27734,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Vítor",
+          "position": "DF",
+          "strength": 54,
+          "salary": 30498,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Bruno Silva",
+          "position": "DF",
+          "strength": 53,
+          "salary": 31213,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Anderson Salles",
+          "position": "LB",
+          "strength": 53,
+          "salary": 30518,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "José Eduardo De Brito Silva",
+          "position": "RB",
+          "strength": 49,
+          "salary": 29166,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Bileu",
+          "position": "MF",
+          "strength": 53,
+          "salary": 28843,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Natan Carneiro de Lima",
+          "position": "MF",
+          "strength": 45,
+          "salary": 26847,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Marcílio",
+          "position": "MF",
+          "strength": 45,
+          "salary": 24287,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Jeremias Everton De Almeida",
+          "position": "MF",
+          "strength": 46,
+          "salary": 27307,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 25,
+          "happiness": 1
+        },
+        {
+          "name": "Ítalo",
+          "position": "FW",
+          "strength": 45,
+          "salary": 24130,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Halef Silva Melo",
+          "position": "FW",
+          "strength": 48,
+          "salary": 27378,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "William Barbio",
+          "position": "FW",
+          "strength": 48,
+          "salary": 27994,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "ponte_preta",
+      "name": "Ponte Preta",
+      "division": "D",
+      "initial_money": 6452375,
+      "coach": {
+        "name": "Thiago Carvalho",
+        "experience": 1,
+        "style": "Defensivo",
+        "salary": 5500
+      },
+      "players": [
+        {
+          "name": "Pedro Rocha",
+          "position": "GK",
+          "strength": 50,
+          "salary": 26049,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Emerson",
+          "position": "DF",
+          "strength": 52,
+          "salary": 28676,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Saimon",
+          "position": "DF",
+          "strength": 52,
+          "salary": 27259,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Élvis",
+          "position": "DF",
+          "strength": 49,
+          "salary": 26239,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Artur",
+          "position": "DF",
+          "strength": 52,
+          "salary": 29270,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 1
+        },
+        {
+          "name": "Igor Inocêncio",
+          "position": "LB",
+          "strength": 51,
+          "salary": 27080,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Nicolas",
+          "position": "RB",
+          "strength": 51,
+          "salary": 27675,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Dudu Vieira",
+          "position": "MF",
+          "strength": 49,
+          "salary": 26673,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 31,
+          "happiness": 5
+        },
+        {
+          "name": "Castro",
+          "position": "MF",
+          "strength": 49,
+          "salary": 27651,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Léo Naldi",
+          "position": "MF",
+          "strength": 55,
+          "salary": 32182,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 2
+        },
+        {
+          "name": "Ramon",
+          "position": "MF",
+          "strength": 55,
+          "salary": 30830,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 20,
+          "happiness": 5
+        },
+        {
+          "name": "Iago Dias",
+          "position": "FW",
+          "strength": 53,
+          "salary": 28573,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Jeh",
+          "position": "FW",
+          "strength": 48,
+          "salary": 25055,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 1
+        },
+        {
+          "name": "Everton",
+          "position": "FW",
+          "strength": 54,
+          "salary": 28903,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "guarani",
+      "name": "Guarani",
+      "division": "D",
+      "initial_money": 5715582,
+      "coach": {
+        "name": "Gabriel Santos",
+        "experience": 9,
+        "style": "Equilibrado",
+        "salary": 9500
+      },
+      "players": [
+        {
+          "name": "Pegorari",
+          "position": "GK",
+          "strength": 53,
+          "salary": 28634,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 2
+        },
+        {
+          "name": "Douglas Borges",
+          "position": "DF",
+          "strength": 52,
+          "salary": 27827,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Ronaldo Alves",
+          "position": "DF",
+          "strength": 45,
+          "salary": 25465,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Heitor",
+          "position": "DF",
+          "strength": 53,
+          "salary": 27589,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Marlon",
+          "position": "DF",
+          "strength": 55,
+          "salary": 31868,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Mayk",
+          "position": "LB",
+          "strength": 53,
+          "salary": 31235,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 2
+        },
+        {
+          "name": "Emerson Santos",
+          "position": "RB",
+          "strength": 53,
+          "salary": 28544,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Araújo",
+          "position": "MF",
+          "strength": 50,
+          "salary": 28000,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 2
+        },
+        {
+          "name": "Camacho",
+          "position": "MF",
+          "strength": 50,
+          "salary": 27881,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 4
+        },
+        {
+          "name": "Luan Dias",
+          "position": "MF",
+          "strength": 47,
+          "salary": 26130,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        },
+        {
+          "name": "João Victor",
+          "position": "MF",
+          "strength": 47,
+          "salary": 24954,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Bruno Mendes",
+          "position": "FW",
+          "strength": 49,
+          "salary": 28494,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Reinaldo",
+          "position": "FW",
+          "strength": 51,
+          "salary": 29534,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 2
+        },
+        {
+          "name": "Isaque",
+          "position": "FW",
+          "strength": 55,
+          "salary": 30681,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "chapecoense",
+      "name": "Chapecoense",
+      "division": "D",
+      "initial_money": 5981980,
+      "coach": {
+        "name": "Diego Barbosa",
+        "experience": 12,
+        "style": "Ofensivo",
+        "salary": 11000
+      },
+      "players": [
+        {
+          "name": "Matheus Cavichioli",
+          "position": "GK",
+          "strength": 52,
+          "salary": 30565,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Léo Vieira",
+          "position": "DF",
+          "strength": 53,
+          "salary": 30318,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Eduardo Doma",
+          "position": "DF",
+          "strength": 46,
+          "salary": 26480,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Bruno Leonardo",
+          "position": "DF",
+          "strength": 52,
+          "salary": 27343,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Jonathan",
+          "position": "DF",
+          "strength": 47,
+          "salary": 27580,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Mancha",
+          "position": "LB",
+          "strength": 53,
+          "salary": 31252,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 1
+        },
+        {
+          "name": "Maílton",
+          "position": "RB",
+          "strength": 49,
+          "salary": 25907,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Marcinho",
+          "position": "MF",
+          "strength": 47,
+          "salary": 24538,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Marlone",
+          "position": "MF",
+          "strength": 51,
+          "salary": 28941,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Giovanni Augusto",
+          "position": "MF",
+          "strength": 51,
+          "salary": 27701,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Marcelo Hermes",
+          "position": "MF",
+          "strength": 50,
+          "salary": 27156,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Mário Sérgio",
+          "position": "FW",
+          "strength": 54,
+          "salary": 31623,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Rossi",
+          "position": "FW",
+          "strength": 45,
+          "salary": 26289,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Perotti",
+          "position": "FW",
+          "strength": 55,
+          "salary": 32284,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "avai",
+      "name": "Avaí",
+      "division": "D",
+      "initial_money": 5578224,
+      "coach": {
+        "name": "Daniel Ribeiro",
+        "experience": 18,
+        "style": "Posse de Bola",
+        "salary": 14000
+      },
+      "players": [
+        {
+          "name": "Matheus Millnitz",
+          "position": "GK",
+          "strength": 45,
+          "salary": 24900,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 4
+        },
+        {
+          "name": "Diego Ferreira Da Silva",
+          "position": "DF",
+          "strength": 47,
+          "salary": 25390,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Vinicius Da Silva Melo",
+          "position": "DF",
+          "strength": 50,
+          "salary": 26587,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 1
+        },
+        {
+          "name": "Kauã Gabriel Reis Diniz",
+          "position": "DF",
+          "strength": 49,
+          "salary": 28101,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Wallison",
+          "position": "DF",
+          "strength": 49,
+          "salary": 28742,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Allyson",
+          "position": "LB",
+          "strength": 46,
+          "salary": 24707,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 21,
+          "happiness": 5
+        },
+        {
+          "name": "Gabriel Simples",
+          "position": "RB",
+          "strength": 48,
+          "salary": 25210,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Kauan Felipe Mesquita De Apomocena",
+          "position": "MF",
+          "strength": 52,
+          "salary": 29002,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Nilton Francez Machado Junior",
+          "position": "MF",
+          "strength": 53,
+          "salary": 30695,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 2
+        },
+        {
+          "name": "Del Piage",
+          "position": "MF",
+          "strength": 48,
+          "salary": 28434,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Henrique",
+          "position": "MF",
+          "strength": 45,
+          "salary": 26299,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Samuel Schulz Camillato",
+          "position": "FW",
+          "strength": 46,
+          "salary": 26646,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Léo Chú",
+          "position": "FW",
+          "strength": 46,
+          "salary": 25002,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Léo Gamalho",
+          "position": "FW",
+          "strength": 46,
+          "salary": 26669,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 23,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "criciuma",
+      "name": "Criciúma",
+      "division": "D",
+      "initial_money": 6123812,
+      "coach": {
+        "name": "Daniel Barbosa",
+        "experience": 17,
+        "style": "Posse de Bola",
+        "salary": 13500
+      },
+      "players": [
+        {
+          "name": "Alisson",
+          "position": "GK",
+          "strength": 46,
+          "salary": 26068,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 23,
+          "happiness": 1
+        },
+        {
+          "name": "Rômulo",
+          "position": "DF",
+          "strength": 46,
+          "salary": 27605,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Erick Garcia",
+          "position": "DF",
+          "strength": 47,
+          "salary": 25756,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Octávio Henrique",
+          "position": "DF",
+          "strength": 48,
+          "salary": 25790,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Willean Lepu",
+          "position": "DF",
+          "strength": 54,
+          "salary": 31831,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Rodrigo",
+          "position": "LB",
+          "strength": 52,
+          "salary": 27113,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Luciano Castan",
+          "position": "RB",
+          "strength": 45,
+          "salary": 25311,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Eduardo",
+          "position": "MF",
+          "strength": 48,
+          "salary": 25652,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 2
+        },
+        {
+          "name": "Fellipe Mateus",
+          "position": "MF",
+          "strength": 46,
+          "salary": 25018,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Ronald",
+          "position": "MF",
+          "strength": 52,
+          "salary": 29070,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 23,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Vinicius Bugs",
+          "position": "MF",
+          "strength": 52,
+          "salary": 27930,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Nicolás",
+          "position": "FW",
+          "strength": 48,
+          "salary": 28004,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Jhonata Robert",
+          "position": "FW",
+          "strength": 54,
+          "salary": 29484,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Romarinho",
+          "position": "FW",
+          "strength": 48,
+          "salary": 28915,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "portuguesa",
+      "name": "Portuguesa",
+      "division": "D",
+      "initial_money": 5570218,
+      "coach": {
+        "name": "Ricardo Silva",
+        "experience": 16,
+        "style": "Ofensivo",
+        "salary": 13000
+      },
+      "players": [
+        {
+          "name": "Estevão Gusmão Rocha Marques",
+          "position": "GK",
+          "strength": 50,
+          "salary": 26223,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Lucas Hipólito",
+          "position": "DF",
+          "strength": 45,
+          "salary": 25496,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 2
+        },
+        {
+          "name": "Wesley Juan Pereira De Araújo",
+          "position": "DF",
+          "strength": 48,
+          "salary": 27735,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Wellington",
+          "position": "DF",
+          "strength": 51,
+          "salary": 27874,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Kauê Dias",
+          "position": "DF",
+          "strength": 49,
+          "salary": 27644,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "João Vitor",
+          "position": "LB",
+          "strength": 53,
+          "salary": 31107,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Gustavo Henrique",
+          "position": "RB",
+          "strength": 46,
+          "salary": 24607,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Franco",
+          "position": "MF",
+          "strength": 54,
+          "salary": 30179,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Zé Vitor",
+          "position": "MF",
+          "strength": 51,
+          "salary": 28558,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Gabriel",
+          "position": "MF",
+          "strength": 53,
+          "salary": 28796,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Marcelo Freitas",
+          "position": "MF",
+          "strength": 51,
+          "salary": 27482,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 3
+        },
+        {
+          "name": "Matheus Cadorini",
+          "position": "FW",
+          "strength": 48,
+          "salary": 27799,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Cauari",
+          "position": "FW",
+          "strength": 50,
+          "salary": 27497,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Igor Torres",
+          "position": "FW",
+          "strength": 50,
+          "salary": 26378,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 20,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "juventude",
+      "name": "Juventude",
+      "division": "E",
+      "initial_money": 3454829,
+      "coach": {
+        "name": "Paulo Alves",
+        "experience": 20,
+        "style": "Equilibrado",
+        "salary": 15000
+      },
+      "players": [
+        {
+          "name": "Gustavo",
+          "position": "GK",
+          "strength": 43,
+          "salary": 25165,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Mateus Claus",
+          "position": "DF",
+          "strength": 44,
+          "salary": 26571,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Danilo Boza",
+          "position": "DF",
+          "strength": 39,
+          "salary": 20770,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Abner",
+          "position": "DF",
+          "strength": 45,
+          "salary": 25517,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Alan Ruschel",
+          "position": "DF",
+          "strength": 40,
+          "salary": 21931,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Ewerthon",
+          "position": "LB",
+          "strength": 42,
+          "salary": 25851,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Jadson",
+          "position": "RB",
+          "strength": 38,
+          "salary": 22405,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Jean Carlos",
+          "position": "MF",
+          "strength": 40,
+          "salary": 24720,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Mandaca",
+          "position": "MF",
+          "strength": 39,
+          "salary": 21275,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Nenê",
+          "position": "MF",
+          "strength": 47,
+          "salary": 28251,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Gilberto",
+          "position": "MF",
+          "strength": 46,
+          "salary": 24582,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Erick Farias",
+          "position": "FW",
+          "strength": 45,
+          "salary": 23622,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 29,
+          "happiness": 1
+        },
+        {
+          "name": "Lucas Barbosa",
+          "position": "FW",
+          "strength": 42,
+          "salary": 22538,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Ruan",
+          "position": "FW",
+          "strength": 42,
+          "salary": 25769,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "mirassol",
+      "name": "Mirassol FC",
+      "division": "E",
+      "initial_money": 3170024,
+      "coach": {
+        "name": "João Gomes",
+        "experience": 10,
+        "style": "Equilibrado",
+        "salary": 10000
+      },
+      "players": [
+        {
+          "name": "Georgemy",
+          "position": "GK",
+          "strength": 38,
+          "salary": 20476,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Gabriel",
+          "position": "DF",
+          "strength": 43,
+          "salary": 26430,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Luiz Fernando",
+          "position": "DF",
+          "strength": 45,
+          "salary": 26163,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Cauã Victor Soares Da Silva",
+          "position": "DF",
+          "strength": 48,
+          "salary": 25703,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Marcelo Barbosa De Santos",
+          "position": "DF",
+          "strength": 42,
+          "salary": 25225,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        },
+        {
+          "name": "Victor Luis",
+          "position": "LB",
+          "strength": 46,
+          "salary": 24714,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 1
+        },
+        {
+          "name": "Lucas Oliveira",
+          "position": "RB",
+          "strength": 42,
+          "salary": 22688,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 5
+        },
+        {
+          "name": "Giovanni Pacheco",
+          "position": "MF",
+          "strength": 48,
+          "salary": 26967,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Shaylon",
+          "position": "MF",
+          "strength": 46,
+          "salary": 27170,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 1
+        },
+        {
+          "name": "Chico",
+          "position": "MF",
+          "strength": 39,
+          "salary": 21842,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Gustavo Mosquito",
+          "position": "MF",
+          "strength": 41,
+          "salary": 23185,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Vinicius Bacchi De Castro",
+          "position": "FW",
+          "strength": 41,
+          "salary": 24093,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Felipe Pereira dos",
+          "position": "FW",
+          "strength": 44,
+          "salary": 25750,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 27,
+          "happiness": 5
+        },
+        {
+          "name": "Bruno Santos",
+          "position": "FW",
+          "strength": 47,
+          "salary": 28234,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "novorizontino",
+      "name": "Novorizontino",
+      "division": "E",
+      "initial_money": 2501737,
+      "coach": {
+        "name": "Felipe Gomes",
+        "experience": 7,
+        "style": "Defensivo",
+        "salary": 8500
+      },
+      "players": [
+        {
+          "name": "Airton",
+          "position": "GK",
+          "strength": 42,
+          "salary": 22323,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Jordi",
+          "position": "DF",
+          "strength": 39,
+          "salary": 23510,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Patrick",
+          "position": "DF",
+          "strength": 45,
+          "salary": 26382,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "Lucca",
+          "position": "DF",
+          "strength": 43,
+          "salary": 22704,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "César Martins",
+          "position": "DF",
+          "strength": 41,
+          "salary": 22997,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Reverson",
+          "position": "LB",
+          "strength": 39,
+          "salary": 22847,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Waguininho",
+          "position": "RB",
+          "strength": 48,
+          "salary": 28737,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 2
+        },
+        {
+          "name": "Marcos Antônio",
+          "position": "MF",
+          "strength": 43,
+          "salary": 25336,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Willian Farias",
+          "position": "MF",
+          "strength": 48,
+          "salary": 27295,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Eduardo",
+          "position": "MF",
+          "strength": 43,
+          "salary": 23592,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Rodolfo",
+          "position": "MF",
+          "strength": 42,
+          "salary": 23080,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Neto Pessoa",
+          "position": "FW",
+          "strength": 38,
+          "salary": 20142,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Júnior Todinho",
+          "position": "FW",
+          "strength": 39,
+          "salary": 23732,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 1
+        },
+        {
+          "name": "Poveda",
+          "position": "FW",
+          "strength": 41,
+          "salary": 22767,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "operario_pr",
+      "name": "Operário-PR",
+      "division": "E",
+      "initial_money": 2517840,
+      "coach": {
+        "name": "Roberto Alves",
+        "experience": 15,
+        "style": "Contra-Ataque",
+        "salary": 12500
+      },
+      "players": [
+        {
+          "name": "Paulo Guilherme",
+          "position": "GK",
+          "strength": 38,
+          "salary": 22693,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Kayo José Fernandes Da Luz",
+          "position": "DF",
+          "strength": 38,
+          "salary": 22253,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Anthony Bruno Wandratsch",
+          "position": "DF",
+          "strength": 39,
+          "salary": 23633,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 23,
+          "happiness": 5
+        },
+        {
+          "name": "Mikael",
+          "position": "DF",
+          "strength": 46,
+          "salary": 24583,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 2
+        },
+        {
+          "name": "Juninho",
+          "position": "DF",
+          "strength": 47,
+          "salary": 24553,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Miranda",
+          "position": "LB",
+          "strength": 46,
+          "salary": 25568,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "José Cuenú",
+          "position": "RB",
+          "strength": 45,
+          "salary": 26375,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 3
+        },
+        {
+          "name": "Jaaziel",
+          "position": "MF",
+          "strength": 48,
+          "salary": 27413,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Kaua Lucas",
+          "position": "MF",
+          "strength": 39,
+          "salary": 20536,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Marcos Otávio",
+          "position": "MF",
+          "strength": 41,
+          "salary": 21730,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Charles Almeida",
+          "position": "MF",
+          "strength": 40,
+          "salary": 23482,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Jhow Torres",
+          "position": "FW",
+          "strength": 41,
+          "salary": 24913,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Gabriel Cardozo",
+          "position": "FW",
+          "strength": 46,
+          "salary": 26390,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "Germano",
+          "position": "FW",
+          "strength": 38,
+          "salary": 22615,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 18,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "botafogo_sp",
+      "name": "Botafogo-SP",
+      "division": "E",
+      "initial_money": 2748019,
+      "coach": {
+        "name": "Ricardo Alves",
+        "experience": 6,
+        "style": "Posse de Bola",
+        "salary": 8000
+      },
+      "players": [
+        {
+          "name": "Victor Souza",
+          "position": "GK",
+          "strength": 43,
+          "salary": 22688,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 5
+        },
+        {
+          "name": "Kauã Barbosa",
+          "position": "DF",
+          "strength": 45,
+          "salary": 24593,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Kauan Noveli",
+          "position": "DF",
+          "strength": 48,
+          "salary": 25774,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Penha",
+          "position": "DF",
+          "strength": 48,
+          "salary": 26681,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "Jonathan Lemos",
+          "position": "DF",
+          "strength": 38,
+          "salary": 23949,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 2
+        },
+        {
+          "name": "Ericson",
+          "position": "LB",
+          "strength": 41,
+          "salary": 23950,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Vilar",
+          "position": "RB",
+          "strength": 47,
+          "salary": 26539,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Gabriel Cruz",
+          "position": "MF",
+          "strength": 40,
+          "salary": 23835,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 27,
+          "happiness": 4
+        },
+        {
+          "name": "Ruan Pablo De Oliveira Romano",
+          "position": "MF",
+          "strength": 48,
+          "salary": 26661,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Leandro Maciel",
+          "position": "MF",
+          "strength": 42,
+          "salary": 24574,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "Everton Morelli",
+          "position": "MF",
+          "strength": 38,
+          "salary": 20925,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Iago Morais Da Silva",
+          "position": "FW",
+          "strength": 40,
+          "salary": 23237,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 33,
+          "happiness": 3
+        },
+        {
+          "name": "Kauã Dos Santos Freire",
+          "position": "FW",
+          "strength": 45,
+          "salary": 24918,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 2
+        },
+        {
+          "name": "Kelvin",
+          "position": "FW",
+          "strength": 43,
+          "salary": 22880,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 27,
+          "happiness": 3
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "amazonas",
+      "name": "Amazonas",
+      "division": "E",
+      "initial_money": 2729949,
+      "coach": {
+        "name": "Marcelo Silva",
+        "experience": 19,
+        "style": "Equilibrado",
+        "salary": 14500
+      },
+      "players": [
+        {
+          "name": "Marcão",
+          "position": "GK",
+          "strength": 46,
+          "salary": 25368,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Igo Gabriel",
+          "position": "DF",
+          "strength": 43,
+          "salary": 23975,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Ezequiel",
+          "position": "DF",
+          "strength": 41,
+          "salary": 22018,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Diogo Silva",
+          "position": "DF",
+          "strength": 43,
+          "salary": 25422,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Fabiano",
+          "position": "DF",
+          "strength": 42,
+          "salary": 24571,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Rafael Varane",
+          "position": "LB",
+          "strength": 45,
+          "salary": 24433,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Cauan",
+          "position": "RB",
+          "strength": 46,
+          "salary": 27253,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Rafael Tavares",
+          "position": "MF",
+          "strength": 47,
+          "salary": 24806,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Xavier",
+          "position": "MF",
+          "strength": 46,
+          "salary": 27573,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Ênio",
+          "position": "MF",
+          "strength": 40,
+          "salary": 22955,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Diego Torres",
+          "position": "MF",
+          "strength": 45,
+          "salary": 25153,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Luan Silva",
+          "position": "FW",
+          "strength": 48,
+          "salary": 27135,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 18,
+          "happiness": 3
+        },
+        {
+          "name": "Jô",
+          "position": "FW",
+          "strength": 40,
+          "salary": 24535,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 22,
+          "happiness": 5
+        },
+        {
+          "name": "Sassá",
+          "position": "FW",
+          "strength": 43,
+          "salary": 24241,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "vila_nova",
+      "name": "Vila Nova",
+      "division": "E",
+      "initial_money": 3008334,
+      "coach": {
+        "name": "Thiago Cardoso",
+        "experience": 19,
+        "style": "Equilibrado",
+        "salary": 14500
+      },
+      "players": [
+        {
+          "name": "Pedro Bispo Santos",
+          "position": "GK",
+          "strength": 47,
+          "salary": 25416,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Alex",
+          "position": "DF",
+          "strength": 42,
+          "salary": 23381,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 1
+        },
+        {
+          "name": "Gabriel Delfino",
+          "position": "DF",
+          "strength": 48,
+          "salary": 25765,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Kawê",
+          "position": "DF",
+          "strength": 41,
+          "salary": 22108,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Carlão",
+          "position": "DF",
+          "strength": 43,
+          "salary": 23481,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 5
+        },
+        {
+          "name": "Gil",
+          "position": "LB",
+          "strength": 42,
+          "salary": 24805,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 31,
+          "happiness": 2
+        },
+        {
+          "name": "Samuel Lucas De Oliveira Souza",
+          "position": "RB",
+          "strength": 40,
+          "salary": 21188,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "Breno",
+          "position": "MF",
+          "strength": 43,
+          "salary": 23454,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 27,
+          "happiness": 5
+        },
+        {
+          "name": "Guilherme Vieira",
+          "position": "MF",
+          "strength": 47,
+          "salary": 25814,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Miguel",
+          "position": "MF",
+          "strength": 42,
+          "salary": 25159,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 26,
+          "happiness": 4
+        },
+        {
+          "name": "Marllon Franklin Generoso Da Silva",
+          "position": "MF",
+          "strength": 39,
+          "salary": 22436,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Warley",
+          "position": "FW",
+          "strength": 45,
+          "salary": 26853,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "João Pedro",
+          "position": "FW",
+          "strength": 45,
+          "salary": 24178,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 32,
+          "happiness": 2
+        },
+        {
+          "name": "Davi Frota Nunes",
+          "position": "FW",
+          "strength": 39,
+          "salary": 23624,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 27,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "abc",
+      "name": "ABC",
+      "division": "E",
+      "initial_money": 2864314,
+      "coach": {
+        "name": "Felipe Souza",
+        "experience": 14,
+        "style": "Contra-Ataque",
+        "salary": 12000
+      },
+      "players": [
+        {
+          "name": "Michael",
+          "position": "GK",
+          "strength": 43,
+          "salary": 25137,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        },
+        {
+          "name": "Fabrício",
+          "position": "DF",
+          "strength": 44,
+          "salary": 26905,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Geovane",
+          "position": "DF",
+          "strength": 48,
+          "salary": 27084,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Jeferson Cavalcante Fernandes Filho",
+          "position": "DF",
+          "strength": 38,
+          "salary": 23333,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        },
+        {
+          "name": "Gustavo Daniel",
+          "position": "DF",
+          "strength": 46,
+          "salary": 27849,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 5
+        },
+        {
+          "name": "Habraão",
+          "position": "LB",
+          "strength": 47,
+          "salary": 24988,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 1
+        },
+        {
+          "name": "Stephannyo Afonso Lopes de Oliveira",
+          "position": "RB",
+          "strength": 39,
+          "salary": 23372,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 33,
+          "happiness": 4
+        },
+        {
+          "name": "Renan Bressan",
+          "position": "MF",
+          "strength": 43,
+          "salary": 25858,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        },
+        {
+          "name": "Walfrido",
+          "position": "MF",
+          "strength": 47,
+          "salary": 24883,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "Nathan",
+          "position": "MF",
+          "strength": 43,
+          "salary": 26091,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 3
+        },
+        {
+          "name": "Cauan",
+          "position": "MF",
+          "strength": 43,
+          "salary": 25534,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Anderson",
+          "position": "FW",
+          "strength": 44,
+          "salary": 23022,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        },
+        {
+          "name": "Mike",
+          "position": "FW",
+          "strength": 45,
+          "salary": 25858,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Gil Robson",
+          "position": "FW",
+          "strength": 47,
+          "salary": 26886,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "remo",
+      "name": "Remo",
+      "division": "F",
+      "initial_money": 1852022,
+      "coach": {
+        "name": "André Souza",
+        "experience": 19,
+        "style": "Defensivo",
+        "salary": 14500
+      },
+      "players": [
+        {
+          "name": "Marcelo Rangel",
+          "position": "GK",
+          "strength": 39,
+          "salary": 22986,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Júlio",
+          "position": "DF",
+          "strength": 37,
+          "salary": 22788,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 1
+        },
+        {
+          "name": "Wanderson",
+          "position": "DF",
+          "strength": 38,
+          "salary": 22763,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 27,
+          "happiness": 1
+        },
+        {
+          "name": "Rayan",
+          "position": "DF",
+          "strength": 38,
+          "salary": 23428,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Sillas",
+          "position": "DF",
+          "strength": 34,
+          "salary": 19886,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Rikelme",
+          "position": "LB",
+          "strength": 36,
+          "salary": 20379,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Pedro Castro",
+          "position": "RB",
+          "strength": 34,
+          "salary": 21403,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Paulinho Curuá",
+          "position": "MF",
+          "strength": 41,
+          "salary": 25192,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Adriano",
+          "position": "MF",
+          "strength": 38,
+          "salary": 22335,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 32,
+          "happiness": 4
+        },
+        {
+          "name": "Dodô",
+          "position": "MF",
+          "strength": 36,
+          "salary": 21391,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 28,
+          "happiness": 5
+        },
+        {
+          "name": "Ytalo",
+          "position": "MF",
+          "strength": 37,
+          "salary": 21759,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Pedro Rocha",
+          "position": "FW",
+          "strength": 42,
+          "salary": 22460,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 19,
+          "happiness": 4
+        },
+        {
+          "name": "Neto Pessoa",
+          "position": "FW",
+          "strength": 38,
+          "salary": 21257,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Ribamar",
+          "position": "FW",
+          "strength": 35,
+          "salary": 21588,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 2
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "paysandu",
+      "name": "Paysandu",
+      "division": "F",
+      "initial_money": 1033565,
+      "coach": {
+        "name": "Daniel Pereira",
+        "experience": 9,
+        "style": "Ofensivo",
+        "salary": 9500
+      },
+      "players": [
+        {
+          "name": "Gabriel Mesquita",
+          "position": "GK",
+          "strength": 41,
+          "salary": 23306,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Keffel",
+          "position": "DF",
+          "strength": 37,
+          "salary": 22095,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Edílson José Da Silva Júnior",
+          "position": "DF",
+          "strength": 33,
+          "salary": 19720,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Yefferson Quintana",
+          "position": "DF",
+          "strength": 33,
+          "salary": 20995,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 29,
+          "happiness": 4
+        },
+        {
+          "name": "Joaquín Novillo",
+          "position": "DF",
+          "strength": 34,
+          "salary": 19598,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Thalisson Gabriel",
+          "position": "LB",
+          "strength": 39,
+          "salary": 24360,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 24,
+          "happiness": 2
+        },
+        {
+          "name": "Iarley",
+          "position": "RB",
+          "strength": 33,
+          "salary": 18817,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Kaua Hinkel",
+          "position": "MF",
+          "strength": 42,
+          "salary": 23806,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "André",
+          "position": "MF",
+          "strength": 35,
+          "salary": 20706,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        },
+        {
+          "name": "Ronaldo",
+          "position": "MF",
+          "strength": 35,
+          "salary": 19407,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Henrique Salomoni",
+          "position": "MF",
+          "strength": 41,
+          "salary": 24491,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Diogo",
+          "position": "FW",
+          "strength": 38,
+          "salary": 22222,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Maurício Garcez",
+          "position": "FW",
+          "strength": 43,
+          "salary": 25352,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Marlon",
+          "position": "FW",
+          "strength": 37,
+          "salary": 21743,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 29,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "csa",
+      "name": "CSA",
+      "division": "F",
+      "initial_money": 1208463,
+      "coach": {
+        "name": "João Oliveira",
+        "experience": 10,
+        "style": "Ofensivo",
+        "salary": 10000
+      },
+      "players": [
+        {
+          "name": "Alexandre Cajuru",
+          "position": "GK",
+          "strength": 35,
+          "salary": 20418,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 3
+        },
+        {
+          "name": "Warley",
+          "position": "DF",
+          "strength": 38,
+          "salary": 23243,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 25,
+          "happiness": 3
+        },
+        {
+          "name": "Alan",
+          "position": "DF",
+          "strength": 35,
+          "salary": 21575,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Luciano Castan",
+          "position": "DF",
+          "strength": 39,
+          "salary": 21112,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 2
+        },
+        {
+          "name": "Naldo",
+          "position": "DF",
+          "strength": 33,
+          "salary": 21164,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Lucas Costa",
+          "position": "LB",
+          "strength": 35,
+          "salary": 21840,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Ronaldo Alves",
+          "position": "RB",
+          "strength": 38,
+          "salary": 21207,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Amaral",
+          "position": "MF",
+          "strength": 36,
+          "salary": 20499,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Carlinhos",
+          "position": "MF",
+          "strength": 33,
+          "salary": 19981,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "João Vitor",
+          "position": "MF",
+          "strength": 41,
+          "salary": 24064,
+          "personality": "Polêmico",
+          "is_special": true,
+          "age": 18,
+          "happiness": 1
+        },
+        {
+          "name": "Dawhan",
+          "position": "MF",
+          "strength": 39,
+          "salary": 21313,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 5
+        },
+        {
+          "name": "Bruno Alves",
+          "position": "FW",
+          "strength": 34,
+          "salary": 19534,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 3
+        },
+        {
+          "name": "Jarro Pedroso",
+          "position": "FW",
+          "strength": 42,
+          "salary": 25459,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 5
+        },
+        {
+          "name": "Safira",
+          "position": "FW",
+          "strength": 39,
+          "salary": 21921,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 30,
+          "happiness": 5
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "crb",
+      "name": "CRB",
+      "division": "F",
+      "initial_money": 1130590,
+      "coach": {
+        "name": "Paulo Pereira",
+        "experience": 14,
+        "style": "Defensivo",
+        "salary": 12000
+      },
+      "players": [
+        {
+          "name": "Cândido",
+          "position": "GK",
+          "strength": 37,
+          "salary": 21668,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 3
+        },
+        {
+          "name": "Darlisson",
+          "position": "DF",
+          "strength": 40,
+          "salary": 22413,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Anderson",
+          "position": "DF",
+          "strength": 35,
+          "salary": 19759,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 1
+        },
+        {
+          "name": "Cauã Ávila",
+          "position": "DF",
+          "strength": 38,
+          "salary": 23891,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 5
+        },
+        {
+          "name": "Heitor Brissantt",
+          "position": "DF",
+          "strength": 40,
+          "salary": 21502,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 23,
+          "happiness": 3
+        },
+        {
+          "name": "Kevin",
+          "position": "LB",
+          "strength": 33,
+          "salary": 20160,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Reverson",
+          "position": "RB",
+          "strength": 37,
+          "salary": 22585,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 32,
+          "happiness": 5
+        },
+        {
+          "name": "Lucas Kallyel",
+          "position": "MF",
+          "strength": 42,
+          "salary": 23032,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Lucas Pinheiro",
+          "position": "MF",
+          "strength": 41,
+          "salary": 23137,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Rian",
+          "position": "MF",
+          "strength": 33,
+          "salary": 20814,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Crystopher",
+          "position": "MF",
+          "strength": 39,
+          "salary": 21628,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 3
+        },
+        {
+          "name": "Igor Catatau",
+          "position": "FW",
+          "strength": 34,
+          "salary": 20450,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Saymom",
+          "position": "FW",
+          "strength": 33,
+          "salary": 19755,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Rodrigo Jesse",
+          "position": "FW",
+          "strength": 43,
+          "salary": 24721,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 3
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "figueirense",
+      "name": "Figueirense",
+      "division": "F",
+      "initial_money": 1798982,
+      "coach": {
+        "name": "Diego Araújo",
+        "experience": 16,
+        "style": "Ofensivo",
+        "salary": 13000
+      },
+      "players": [
+        {
+          "name": "Ruan Carneiro",
+          "position": "GK",
+          "strength": 37,
+          "salary": 19608,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Perri",
+          "position": "DF",
+          "strength": 35,
+          "salary": 20085,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 2
+        },
+        {
+          "name": "Guilherme Teixeira",
+          "position": "DF",
+          "strength": 43,
+          "salary": 25870,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 3
+        },
+        {
+          "name": "Maurício Ramos",
+          "position": "DF",
+          "strength": 37,
+          "salary": 23170,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 2
+        },
+        {
+          "name": "Léo Rigo",
+          "position": "DF",
+          "strength": 36,
+          "salary": 20586,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 34,
+          "happiness": 1
+        },
+        {
+          "name": "Kauã",
+          "position": "LB",
+          "strength": 41,
+          "salary": 23623,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 1
+        },
+        {
+          "name": "Dudu",
+          "position": "RB",
+          "strength": 39,
+          "salary": 23102,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 27,
+          "happiness": 3
+        },
+        {
+          "name": "Jeferson",
+          "position": "MF",
+          "strength": 43,
+          "salary": 25987,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 4
+        },
+        {
+          "name": "Serginho",
+          "position": "MF",
+          "strength": 35,
+          "salary": 18710,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 1
+        },
+        {
+          "name": "Camilo",
+          "position": "MF",
+          "strength": 40,
+          "salary": 24813,
+          "personality": "Pacificador",
+          "is_special": true,
+          "age": 23,
+          "happiness": 5
+        },
+        {
+          "name": "Marcelinho",
+          "position": "MF",
+          "strength": 37,
+          "salary": 21853,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 20,
+          "happiness": 2
+        },
+        {
+          "name": "Nicolas",
+          "position": "FW",
+          "strength": 38,
+          "salary": 23184,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 2
+        },
+        {
+          "name": "Gustavo França",
+          "position": "FW",
+          "strength": 36,
+          "salary": 19760,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Alisson",
+          "position": "FW",
+          "strength": 40,
+          "salary": 21634,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 34,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "londrina",
+      "name": "Londrina",
+      "division": "F",
+      "initial_money": 1042004,
+      "coach": {
+        "name": "Ricardo Alves",
+        "experience": 17,
+        "style": "Posse de Bola",
+        "salary": 13500
+      },
+      "players": [
+        {
+          "name": "Luan",
+          "position": "GK",
+          "strength": 43,
+          "salary": 25566,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Nino Paraíba",
+          "position": "DF",
+          "strength": 35,
+          "salary": 21310,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 2
+        },
+        {
+          "name": "Weverton",
+          "position": "DF",
+          "strength": 35,
+          "salary": 19881,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 3
+        },
+        {
+          "name": "Wallace Reis",
+          "position": "DF",
+          "strength": 36,
+          "salary": 21953,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "André Dhominique",
+          "position": "DF",
+          "strength": 36,
+          "salary": 21183,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Gabriel Lacerda",
+          "position": "LB",
+          "strength": 33,
+          "salary": 19076,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 23,
+          "happiness": 3
+        },
+        {
+          "name": "Artur",
+          "position": "RB",
+          "strength": 35,
+          "salary": 21998,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 2
+        },
+        {
+          "name": "Geovane Santana Meurer",
+          "position": "MF",
+          "strength": 36,
+          "salary": 19681,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 34,
+          "happiness": 1
+        },
+        {
+          "name": "Fellipe Resende",
+          "position": "MF",
+          "strength": 35,
+          "salary": 20576,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 4
+        },
+        {
+          "name": "Tarik",
+          "position": "MF",
+          "strength": 39,
+          "salary": 24067,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "Lucas Marques",
+          "position": "MF",
+          "strength": 36,
+          "salary": 20517,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 33,
+          "happiness": 5
+        },
+        {
+          "name": "Herbert Mateus Almeida De Oliveira",
+          "position": "FW",
+          "strength": 39,
+          "salary": 22008,
+          "personality": "Criativo",
+          "is_special": true,
+          "age": 22,
+          "happiness": 4
+        },
+        {
+          "name": "Athyrson",
+          "position": "FW",
+          "strength": 33,
+          "salary": 20653,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 35,
+          "happiness": 2
+        },
+        {
+          "name": "João Pedro",
+          "position": "FW",
+          "strength": 38,
+          "salary": 22117,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 25,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "tombense",
+      "name": "Tombense",
+      "division": "F",
+      "initial_money": 1484397,
+      "coach": {
+        "name": "Ricardo Rodrigues",
+        "experience": 13,
+        "style": "Contra-Ataque",
+        "salary": 11500
+      },
+      "players": [
+        {
+          "name": "Matheus",
+          "position": "GK",
+          "strength": 42,
+          "salary": 24278,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 21,
+          "happiness": 3
+        },
+        {
+          "name": "Roger Carvalho",
+          "position": "DF",
+          "strength": 42,
+          "salary": 22000,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Auro",
+          "position": "DF",
+          "strength": 43,
+          "salary": 25218,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 21,
+          "happiness": 4
+        },
+        {
+          "name": "Rony",
+          "position": "DF",
+          "strength": 35,
+          "salary": 19539,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 33,
+          "happiness": 1
+        },
+        {
+          "name": "Wesley Augusto Henn Marth",
+          "position": "DF",
+          "strength": 33,
+          "salary": 21181,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 18,
+          "happiness": 2
+        },
+        {
+          "name": "Gustavo Xavier",
+          "position": "LB",
+          "strength": 43,
+          "salary": 26362,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 29,
+          "happiness": 3
+        },
+        {
+          "name": "Diego Ferreira",
+          "position": "RB",
+          "strength": 38,
+          "salary": 23811,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 4
+        },
+        {
+          "name": "Cleiton Da Conceicao Araujo",
+          "position": "MF",
+          "strength": 35,
+          "salary": 20152,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 20,
+          "happiness": 5
+        },
+        {
+          "name": "Pedro Oliveira",
+          "position": "MF",
+          "strength": 43,
+          "salary": 26323,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 23,
+          "happiness": 5
+        },
+        {
+          "name": "Wanderson",
+          "position": "MF",
+          "strength": 35,
+          "salary": 21132,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 24,
+          "happiness": 5
+        },
+        {
+          "name": "João Vitor",
+          "position": "MF",
+          "strength": 42,
+          "salary": 22426,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 26,
+          "happiness": 3
+        },
+        {
+          "name": "Jefferson Renan",
+          "position": "FW",
+          "strength": 41,
+          "salary": 21641,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 30,
+          "happiness": 4
+        },
+        {
+          "name": "Ronald",
+          "position": "FW",
+          "strength": 40,
+          "salary": 23379,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 5
+        },
+        {
+          "name": "Felipe Rocha",
+          "position": "FW",
+          "strength": 41,
+          "salary": 23464,
+          "personality": "Trabalhador",
+          "is_special": true,
+          "age": 30,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    },
+    {
+      "id": "ferroviaria",
+      "name": "Ferroviária",
+      "division": "F",
+      "initial_money": 1694916,
+      "coach": {
+        "name": "Ricardo Mendes",
+        "experience": 17,
+        "style": "Ofensivo",
+        "salary": 13500
+      },
+      "players": [
+        {
+          "name": "Saulo",
+          "position": "GK",
+          "strength": 34,
+          "salary": 21018,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 19,
+          "happiness": 3
+        },
+        {
+          "name": "Jean",
+          "position": "DF",
+          "strength": 33,
+          "salary": 19548,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 32,
+          "happiness": 1
+        },
+        {
+          "name": "Carlão",
+          "position": "DF",
+          "strength": 37,
+          "salary": 22852,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 35,
+          "happiness": 4
+        },
+        {
+          "name": "Wellington",
+          "position": "DF",
+          "strength": 43,
+          "salary": 23625,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 19,
+          "happiness": 1
+        },
+        {
+          "name": "Mauri",
+          "position": "DF",
+          "strength": 42,
+          "salary": 25089,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 21,
+          "happiness": 1
+        },
+        {
+          "name": "Igor Fernandes",
+          "position": "LB",
+          "strength": 34,
+          "salary": 20909,
+          "personality": "Líder",
+          "is_special": true,
+          "age": 23,
+          "happiness": 1
+        },
+        {
+          "name": "Juninho",
+          "position": "RB",
+          "strength": 34,
+          "salary": 21701,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 28,
+          "happiness": 2
+        },
+        {
+          "name": "Rafinha",
+          "position": "MF",
+          "strength": 38,
+          "salary": 20866,
+          "personality": "Trabalhador",
+          "is_special": false,
+          "age": 31,
+          "happiness": 3
+        },
+        {
+          "name": "Ricardinho",
+          "position": "MF",
+          "strength": 41,
+          "salary": 23261,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 28,
+          "happiness": 4
+        },
+        {
+          "name": "Marechal",
+          "position": "MF",
+          "strength": 36,
+          "salary": 22884,
+          "personality": "Líder",
+          "is_special": false,
+          "age": 21,
+          "happiness": 2
+        },
+        {
+          "name": "Thomaz",
+          "position": "MF",
+          "strength": 39,
+          "salary": 23981,
+          "personality": "Pacificador",
+          "is_special": false,
+          "age": 27,
+          "happiness": 1
+        },
+        {
+          "name": "Victor Hugo",
+          "position": "FW",
+          "strength": 38,
+          "salary": 22096,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 27,
+          "happiness": 2
+        },
+        {
+          "name": "Vitor Barreto",
+          "position": "FW",
+          "strength": 34,
+          "salary": 18815,
+          "personality": "Criativo",
+          "is_special": false,
+          "age": 31,
+          "happiness": 4
+        },
+        {
+          "name": "Victor Andrade",
+          "position": "FW",
+          "strength": 35,
+          "salary": 20118,
+          "personality": "Polêmico",
+          "is_special": false,
+          "age": 19,
+          "happiness": 4
+        }
+      ],
+      "stadium_level": 1,
+      "training_level": 1
+    }
+  ],
+  "season": 2026
+}

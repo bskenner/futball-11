@@ -1,3 +1,6 @@
-{ pkgs }: {
-  deps = [ ];
+{pkgs}: {
+  deps = [
+    pkgs.postgresql
+    pkgs.openssl
+  ];
 }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120px" height="120px" viewBox="0 0 120 120" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Gerente 6</title>
+    <g stroke="none" fill="none">
+        <!-- Fundo -->
+        <rect fill="#112211" x="0" y="0" width="120" height="120"></rect>
+        
+        <!-- Rosto -->
+        <rect fill="#EEDDCC" x="40" y="35" width="40" height="45"></rect>
+        
+        <!-- Cabelo -->
+        <rect fill="#DDDDDD" x="35" y="20" width="50" height="20"></rect>
+        <rect fill="#DDDDDD" x="35" y="35" width="5" height="15"></rect>
+        <rect fill="#DDDDDD" x="80" y="35" width="5" height="15"></rect>
+        
+        <!-- Óculos -->
+        <rect fill="#000000" x="40" y="45" width="15" height="10"></rect>
+        <rect fill="#000000" x="65" y="45" width="15" height="10"></rect>
+        <rect fill="#000000" x="55" y="48" width="10" height="4"></rect>
+        
+        <!-- Vidro dos óculos -->
+        <rect fill="#AADDFF" x="42" y="47" width="11" height="6"></rect>
+        <rect fill="#AADDFF" x="67" y="47" width="11" height="6"></rect>
+        
+        <!-- Boca -->
+        <rect fill="#990000" x="50" y="65" width="20" height="3"></rect>
+        
+        <!-- Agasalho de treinador -->
+        <rect fill="#00AA00" x="35" y="80" width="50" height="35"></rect>
+        <rect fill="#FFFFFF" x="35" y="80" width="50" height="5"></rect>
+        
+        <!-- Bolsos -->
+        <rect fill="#008800" x="40" y="90" width="10" height="10"></rect>
+        <rect fill="#008800" x="70" y="90" width="10" height="10"></rect>
+        
+        <!-- Zíper -->
+        <rect fill="#AAAAAA" x="59" y="85" width="2" height="30"></rect>
+    </g>
+</svg>

@@ -1,0 +1,157 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <!-- Scoreboard -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="text-center">Resultado da Partida</h3>
+            </div>
+            <div class="card-body">
+                <div class="scoreboard">
+                    <div class="row text-center mb-3">
+                        <div class="col team-name {% if result.home_team == game_state.current_team.name %}current-team{% endif %}">
+                            {{ result.home_team }}
+                        </div>
+                        <div class="col-auto" style="color: var(--retro-yellow); font-size: 2rem; padding: 0 20px;">
+                            vs
+                        </div>
+                        <div class="col team-name {% if result.away_team == game_state.current_team.name %}current-team{% endif %}">
+                            {{ result.away_team }}
+                        </div>
+                    </div>
+                    <div class="row text-center mb-3">
+                        <div class="col">
+                            <span class="match-score">{{ result.score[0] }}</span>
+                        </div>
+                        <div class="col-auto" style="color: var(--retro-light-green); font-size: 1.5rem; padding: 0 15px;">
+                            X
+                        </div>
+                        <div class="col">
+                            <span class="match-score">{{ result.score[1] }}</span>
+                        </div>
+                    </div>
+                    {% if result.home_team == game_state.current_team.name %}
+                        {% if result.score[0] > result.score[1] %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-green); font-size: 1.3rem; font-weight: bold;">
+                                    ✓ VITÓRIA!
+                                </span>
+                            </div>
+                        {% elif result.score[0] == result.score[1] %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-yellow); font-size: 1.3rem; font-weight: bold;">
+                                    = EMPATE
+                                </span>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-red); font-size: 1.3rem; font-weight: bold;">
+                                    ✗ DERROTA
+                                </span>
+                            </div>
+                        {% endif %}
+                    {% elif result.away_team == game_state.current_team.name %}
+                        {% if result.score[1] > result.score[0] %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-green); font-size: 1.3rem; font-weight: bold;">
+                                    ✓ VITÓRIA!
+                                </span>
+                            </div>
+                        {% elif result.score[0] == result.score[1] %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-yellow); font-size: 1.3rem; font-weight: bold;">
+                                    = EMPATE
+                                </span>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <span style="color: var(--retro-red); font-size: 1.3rem; font-weight: bold;">
+                                    ✗ DERROTA
+                                </span>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Match Events -->
+        {% if result.events and result.events|length > 0 %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Principais Eventos</h4>
+            </div>
+            <div class="card-body">
+                <div class="match-log">
+                    {% for event in result.events %}
+                        <div class="match-event {{ event.type }}">
+                            <span class="minute"><strong>{{ event.minute }}'</strong></span>
+                            <span class="description">{{ event.description }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if result.player_development and result.player_development|length > 0 %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Evolução do Elenco</h4>
+            </div>
+            <div class="card-body">
+                {% for change in result.player_development %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ change.name }}</span>
+                    <span class="text-success">Força +{{ change.delta }} ({{ change.strength }})</span>
+                </div>
+                {% endfor %}
+                <small class="text-muted">A evolução considera idade, jogos disputados e nível do centro de treinamento.</small>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Other Division Results -->
+        {% if result.current_round_results and result.current_round_results|length > 0 %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Outros Resultados da Série {{ game_state.current_team.division }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Casa</th>
+                                <th>Placar</th>
+                                <th>Visitante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for match in result.current_round_results %}
+                                {% if match.home_team != result.home_team and match.away_team != result.away_team %}
+                                <tr>
+                                    <td>{{ match.home_team }}</td>
+                                    <td>{{ match.score[0] }} x {{ match.score[1] }}</td>
+                                    <td>{{ match.away_team }}</td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Continue Button -->
+        <div class="text-center mb-4">
+            <a href="{{ url_for('game_view') }}" class="btn btn-primary btn-lg">
+                ► CONTINUAR PARA O DASHBOARD
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

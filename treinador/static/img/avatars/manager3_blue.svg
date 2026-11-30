@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fundo do avatar -->
+  <rect width="100" height="100" rx="8" fill="#1e3a6e"/>
+  
+  <!-- Cabeça -->
+  <circle cx="50" cy="35" r="20" fill="#f9d9b9"/>
+  
+  <!-- Cabelo - Calvo com laterais -->
+  <path d="M 30 35 Q 35 45 50 45 Q 65 45 70 35" stroke="#333" stroke-width="3" fill="none"/>
+  <path d="M 30 35 L 30 25 M 70 35 L 70 25" stroke="#333" stroke-width="3" fill="none"/>
+  
+  <!-- Olhos -->
+  <circle cx="42" cy="32" r="3" fill="#333"/>
+  <circle cx="58" cy="32" r="3" fill="#333"/>
+  
+  <!-- Sobrancelhas -->
+  <path d="M 38 28 Q 42 26 46 28" stroke="#333" stroke-width="1.5" fill="none"/>
+  <path d="M 54 28 Q 58 26 62 28" stroke="#333" stroke-width="1.5" fill="none"/>
+  
+  <!-- Bigode -->
+  <path d="M 42 42 Q 50 45 58 42" stroke="#333" stroke-width="2" fill="none"/>
+  
+  <!-- Corpo -->
+  <rect x="35" y="55" width="30" height="35" fill="#3a5a7e"/>
+  
+  <!-- Colarinho -->
+  <path d="M 35 55 L 45 65 L 55 65 L 65 55" fill="#fff"/>
+  
+  <!-- Braços -->
+  <rect x="25" y="55" width="10" height="25" fill="#3a5a7e"/>
+  <rect x="65" y="55" width="10" height="25" fill="#3a5a7e"/>
+  
+  <!-- Lenço no bolso -->
+  <path d="M 60 62 L 63 59 L 60 56 L 57 59 Z" fill="#fff"/>
+</svg>

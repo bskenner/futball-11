@@ -1,0 +1,214 @@
+{
+  "teams": [
+    {
+      "id": "mirassol",
+      "name": "Mirassol FC",
+      "division": "F",
+      "initial_money": 2000000,
+      "coach": {
+        "name": "Mozart Santos",
+        "experience": 5,
+        "style": "Equilibrado",
+        "salary": 30000
+      },
+      "players": [
+        {"name": "Alex Muralha", "strength": 28, "personality": "Líder", "is_special": false, "salary": 45000, "position": "Goleiro"},
+        {"name": "Zeca Martins", "strength": 27, "personality": "Equilibrado", "is_special": false, "salary": 40000, "position": "Zagueiro"},
+        {"name": "Luiz Otávio", "strength": 26, "personality": "Líder", "is_special": false, "salary": 38000, "position": "Zagueiro"},
+        {"name": "Gabriel Santana", "strength": 25, "personality": "Veloz", "is_special": false, "salary": 35000, "position": "Zagueiro"},
+        {"name": "Warley", "strength": 24, "personality": "Técnico", "is_special": false, "salary": 32000, "position": "Zagueiro"},
+        {"name": "Danielzinho", "strength": 29, "personality": "Técnico", "is_special": true, "salary": 48000, "position": "Meio Campo"},
+        {"name": "Neto Moura", "strength": 27, "personality": "Equilibrado", "is_special": false, "salary": 42000, "position": "Meio Campo"},
+        {"name": "Gabriel Silva", "strength": 26, "personality": "Veloz", "is_special": false, "salary": 39000, "position": "Meio Campo"},
+        {"name": "Chico Kim", "strength": 25, "personality": "Técnico", "is_special": false, "salary": 36000, "position": "Meio Campo"},
+        {"name": "Dellatorre", "strength": 30, "personality": "Agressivo", "is_special": true, "salary": 50000, "position": "Atacante"},
+        {"name": "Fernandinho", "strength": 28, "personality": "Veloz", "is_special": false, "salary": 44000, "position": "Atacante"},
+        {"name": "Iury Castilho", "strength": 27, "personality": "Agressivo", "is_special": false, "salary": 41000, "position": "Atacante"},
+        {"name": "Rodrigo Andrade", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 37000, "position": "Atacante"},
+        {"name": "Lucas Ramon", "strength": 24, "personality": "Veloz", "is_special": false, "salary": 33000, "position": "Meio Campo"},
+        {"name": "João Victor", "strength": 23, "personality": "Equilibrado", "is_special": false, "salary": 30000, "position": "Goleiro"},
+        {"name": "Marcelo", "strength": 22, "personality": "Líder", "is_special": false, "salary": 28000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "ceara",
+      "name": "Ceará SC",
+      "division": "F",
+      "initial_money": 2500000,
+      "coach": {
+        "name": "Léo Condé",
+        "experience": 6,
+        "style": "Defensivo",
+        "salary": 40000
+      },
+      "players": [
+        {"name": "Richard", "strength": 29, "personality": "Líder", "is_special": false, "salary": 47000, "position": "Goleiro"},
+        {"name": "Matheus Felipe", "strength": 28, "personality": "Líder", "is_special": false, "salary": 43000, "position": "Zagueiro"},
+        {"name": "David Ricardo", "strength": 27, "personality": "Equilibrado", "is_special": false, "salary": 41000, "position": "Zagueiro"},
+        {"name": "Rafael Ramos", "strength": 26, "personality": "Veloz", "is_special": false, "salary": 38000, "position": "Zagueiro"},
+        {"name": "Matheus Bahia", "strength": 25, "personality": "Equilibrado", "is_special": false, "salary": 36000, "position": "Zagueiro"},
+        {"name": "Richardson", "strength": 30, "personality": "Técnico", "is_special": true, "salary": 52000, "position": "Meio Campo"},
+        {"name": "Lourenço", "strength": 28, "personality": "Líder", "is_special": false, "salary": 45000, "position": "Meio Campo"},
+        {"name": "Lucas Mugni", "strength": 27, "personality": "Técnico", "is_special": false, "salary": 42000, "position": "Meio Campo"},
+        {"name": "Recalde", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 39000, "position": "Meio Campo"},
+        {"name": "Saulo Mineiro", "strength": 31, "personality": "Agressivo", "is_special": true, "salary": 55000, "position": "Atacante"},
+        {"name": "Erick Pulga", "strength": 29, "personality": "Veloz", "is_special": false, "salary": 48000, "position": "Atacante"},
+        {"name": "Aylon", "strength": 28, "personality": "Agressivo", "is_special": false, "salary": 44000, "position": "Atacante"},
+        {"name": "Jorge Recalde", "strength": 27, "personality": "Veloz", "is_special": false, "salary": 40000, "position": "Atacante"},
+        {"name": "Talisson", "strength": 25, "personality": "Equilibrado", "is_special": false, "salary": 35000, "position": "Meio Campo"},
+        {"name": "Fernando Miguel", "strength": 24, "personality": "Líder", "is_special": false, "salary": 32000, "position": "Goleiro"},
+        {"name": "Ramon", "strength": 23, "personality": "Equilibrado", "is_special": false, "salary": 29000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "juventude",
+      "name": "Juventude",
+      "division": "F",
+      "initial_money": 3000000,
+      "coach": {
+        "name": "Fábio Matias",
+        "experience": 6,
+        "style": "Equilibrado",
+        "salary": 50000
+      },
+      "players": [
+        {"name": "Gabriel Vasconcelos", "strength": 30, "personality": "Líder", "is_special": false, "salary": 50000, "position": "Goleiro"},
+        {"name": "Danilo Boza", "strength": 29, "personality": "Líder", "is_special": false, "salary": 47000, "position": "Zagueiro"},
+        {"name": "Zé Marcos", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 44000, "position": "Zagueiro"},
+        {"name": "Alan Ruschel", "strength": 27, "personality": "Veloz", "is_special": false, "salary": 41000, "position": "Zagueiro"},
+        {"name": "João Lucas", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 38000, "position": "Zagueiro"},
+        {"name": "Jadson", "strength": 31, "personality": "Técnico", "is_special": true, "salary": 54000, "position": "Meio Campo"},
+        {"name": "Jean Carlos", "strength": 29, "personality": "Técnico", "is_special": false, "salary": 48000, "position": "Meio Campo"},
+        {"name": "Nenê", "strength": 28, "personality": "Líder", "is_special": false, "salary": 45000, "position": "Meio Campo"},
+        {"name": "Luis Mandaca", "strength": 27, "personality": "Veloz", "is_special": false, "salary": 42000, "position": "Meio Campo"},
+        {"name": "Gilberto", "strength": 32, "personality": "Agressivo", "is_special": true, "salary": 58000, "position": "Atacante"},
+        {"name": "Lucas Barbosa", "strength": 30, "personality": "Veloz", "is_special": false, "salary": 51000, "position": "Atacante"},
+        {"name": "Edson Carioca", "strength": 29, "personality": "Agressivo", "is_special": false, "salary": 47000, "position": "Atacante"},
+        {"name": "Marcelinho", "strength": 28, "personality": "Veloz", "is_special": false, "salary": 43000, "position": "Atacante"},
+        {"name": "Dudu Vieira", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 37000, "position": "Meio Campo"},
+        {"name": "Mateus Claus", "strength": 25, "personality": "Líder", "is_special": false, "salary": 34000, "position": "Goleiro"},
+        {"name": "Rodrigo Sam", "strength": 24, "personality": "Equilibrado", "is_special": false, "salary": 31000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "sport",
+      "name": "Sport Recife",
+      "division": "F",
+      "initial_money": 3500000,
+      "coach": {
+        "name": "Daniel Paulista",
+        "experience": 7,
+        "style": "Ofensivo",
+        "salary": 60000
+      },
+      "players": [
+        {"name": "Caíque França", "strength": 31, "personality": "Líder", "is_special": false, "salary": 53000, "position": "Goleiro"},
+        {"name": "Rafael Thyere", "strength": 30, "personality": "Líder", "is_special": false, "salary": 50000, "position": "Zagueiro"},
+        {"name": "Chico", "strength": 29, "personality": "Equilibrado", "is_special": false, "salary": 47000, "position": "Zagueiro"},
+        {"name": "Allyson", "strength": 28, "personality": "Veloz", "is_special": false, "salary": 44000, "position": "Zagueiro"},
+        {"name": "Dalbert", "strength": 27, "personality": "Equilibrado", "is_special": false, "salary": 41000, "position": "Zagueiro"},
+        {"name": "Sérgio Oliveira", "strength": 33, "personality": "Técnico", "is_special": true, "salary": 60000, "position": "Meio Campo"},
+        {"name": "Fabricio Domínguez", "strength": 31, "personality": "Técnico", "is_special": false, "salary": 53000, "position": "Meio Campo"},
+        {"name": "Lucas Lima", "strength": 30, "personality": "Líder", "is_special": false, "salary": 50000, "position": "Meio Campo"},
+        {"name": "Felipe", "strength": 29, "personality": "Equilibrado", "is_special": false, "salary": 47000, "position": "Meio Campo"},
+        {"name": "Gonçalo Paciência", "strength": 34, "personality": "Agressivo", "is_special": true, "salary": 62000, "position": "Atacante"},
+        {"name": "Gustavo Coutinho", "strength": 32, "personality": "Veloz", "is_special": false, "salary": 55000, "position": "Atacante"},
+        {"name": "Zé Roberto", "strength": 31, "personality": "Agressivo", "is_special": false, "salary": 52000, "position": "Atacante"},
+        {"name": "Lenny Lobato", "strength": 30, "personality": "Veloz", "is_special": false, "salary": 49000, "position": "Atacante"},
+        {"name": "Pedro Augusto", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 43000, "position": "Meio Campo"},
+        {"name": "Denis", "strength": 27, "personality": "Líder", "is_special": false, "salary": 40000, "position": "Goleiro"},
+        {"name": "Luciano Castán", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 37000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "vitoria",
+      "name": "Vitória",
+      "division": "F",
+      "initial_money": 3200000,
+      "coach": {
+        "name": "Thiago Carpini",
+        "experience": 6,
+        "style": "Equilibrado",
+        "salary": 45000
+      },
+      "players": [
+        {"name": "Lucas Arcanjo", "strength": 30, "personality": "Líder", "is_special": false, "salary": 51000, "position": "Goleiro"},
+        {"name": "Wagner Leonardo", "strength": 29, "personality": "Líder", "is_special": false, "salary": 48000, "position": "Zagueiro"},
+        {"name": "Neris", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 45000, "position": "Zagueiro"},
+        {"name": "Willean Lepo", "strength": 27, "personality": "Veloz", "is_special": false, "salary": 42000, "position": "Zagueiro"},
+        {"name": "Lucas Esteves", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 39000, "position": "Zagueiro"},
+        {"name": "Willian Oliveira", "strength": 31, "personality": "Técnico", "is_special": true, "salary": 55000, "position": "Meio Campo"},
+        {"name": "Matheusinho", "strength": 29, "personality": "Veloz", "is_special": false, "salary": 49000, "position": "Meio Campo"},
+        {"name": "Caio Vinícius", "strength": 28, "personality": "Técnico", "is_special": false, "salary": 46000, "position": "Meio Campo"},
+        {"name": "Osvaldo", "strength": 27, "personality": "Equilibrado", "is_special": false, "salary": 43000, "position": "Meio Campo"},
+        {"name": "Alerrandro", "strength": 32, "personality": "Agressivo", "is_special": true, "salary": 58000, "position": "Atacante"},
+        {"name": "Janderson", "strength": 30, "personality": "Veloz", "is_special": false, "salary": 52000, "position": "Atacante"},
+        {"name": "Zé Hugo", "strength": 29, "personality": "Agressivo", "is_special": false, "salary": 49000, "position": "Atacante"},
+        {"name": "Luís Miguel", "strength": 28, "personality": "Veloz", "is_special": false, "salary": 46000, "position": "Atacante"},
+        {"name": "Luan Silva", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 40000, "position": "Meio Campo"},
+        {"name": "Muriel", "strength": 25, "personality": "Líder", "is_special": false, "salary": 37000, "position": "Goleiro"},
+        {"name": "Edu", "strength": 24, "personality": "Equilibrado", "is_special": false, "salary": 34000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "bragantino",
+      "name": "Red Bull Bragantino",
+      "division": "F",
+      "initial_money": 4000000,
+      "coach": {
+        "name": "Fernando Seabra",
+        "experience": 7,
+        "style": "Ofensivo",
+        "salary": 70000
+      },
+      "players": [
+        {"name": "Cleiton", "strength": 32, "personality": "Líder", "is_special": false, "salary": 56000, "position": "Goleiro"},
+        {"name": "Eduardo Santos", "strength": 31, "personality": "Líder", "is_special": false, "salary": 53000, "position": "Zagueiro"},
+        {"name": "Douglas Mendes", "strength": 30, "personality": "Equilibrado", "is_special": false, "salary": 50000, "position": "Zagueiro"},
+        {"name": "Luan Cândido", "strength": 29, "personality": "Veloz", "is_special": false, "salary": 47000, "position": "Zagueiro"},
+        {"name": "Jadsom", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 44000, "position": "Zagueiro"},
+        {"name": "Ramires", "strength": 33, "personality": "Técnico", "is_special": true, "salary": 62000, "position": "Meio Campo"},
+        {"name": "Eric Ramires", "strength": 31, "personality": "Técnico", "is_special": false, "salary": 55000, "position": "Meio Campo"},
+        {"name": "Lucas Evangelista", "strength": 30, "personality": "Líder", "is_special": false, "salary": 52000, "position": "Meio Campo"},
+        {"name": "Lincoln", "strength": 29, "personality": "Veloz", "is_special": false, "salary": 49000, "position": "Meio Campo"},
+        {"name": "Eduardo Sasha", "strength": 34, "personality": "Agressivo", "is_special": true, "salary": 64000, "position": "Atacante"},
+        {"name": "Vitinho", "strength": 32, "personality": "Veloz", "is_special": false, "salary": 57000, "position": "Atacante"},
+        {"name": "Henry Mosquera", "strength": 31, "personality": "Agressivo", "is_special": false, "salary": 54000, "position": "Atacante"},
+        {"name": "Jhon Jhon", "strength": 30, "personality": "Veloz", "is_special": false, "salary": 51000, "position": "Atacante"},
+        {"name": "Raul", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 45000, "position": "Meio Campo"},
+        {"name": "Lucão", "strength": 27, "personality": "Líder", "is_special": false, "salary": 42000, "position": "Goleiro"},
+        {"name": "Nathan Mendes", "strength": 26, "personality": "Equilibrado", "is_special": false, "salary": 39000, "position": "Zagueiro"}
+      ]
+    },
+    {
+      "id": "fortaleza",
+      "name": "Fortaleza EC",
+      "division": "F",
+      "initial_money": 4500000,
+      "coach": {
+        "name": "Juan Pablo Vojvoda",
+        "experience": 8,
+        "style": "Defensivo",
+        "salary": 85000
+      },
+      "players": [
+        {"name": "João Ricardo", "strength": 34, "personality": "Líder", "is_special": true, "salary": 62000, "position": "Goleiro"},
+        {"name": "Titi", "strength": 33, "personality": "Líder", "is_special": false, "salary": 58000, "position": "Zagueiro"},
+        {"name": "Brítez", "strength": 32, "personality": "Equilibrado", "is_special": false, "salary": 55000, "position": "Zagueiro"},
+        {"name": "Tinga", "strength": 31, "personality": "Veloz", "is_special": false, "salary": 52000, "position": "Zagueiro"},
+        {"name": "Bruno Pacheco", "strength": 30, "personality": "Equilibrado", "is_special": false, "salary": 49000, "position": "Zagueiro"},
+        {"name": "Hércules", "strength": 35, "personality": "Técnico", "is_special": true, "salary": 68000, "position": "Meio Campo"},
+        {"name": "Lucas Sasha", "strength": 33, "personality": "Técnico", "is_special": false, "salary": 59000, "position": "Meio Campo"},
+        {"name": "Pochettino", "strength": 32, "personality": "Líder", "is_special": false, "salary": 56000, "position": "Meio Campo"},
+        {"name": "Calebe", "strength": 31, "personality": "Veloz", "is_special": false, "salary": 53000, "position": "Meio Campo"},
+        {"name": "Juan Lucero", "strength": 36, "personality": "Agressivo", "is_special": true, "salary": 70000, "position": "Atacante"},
+        {"name": "Moisés", "strength": 34, "personality": "Veloz", "is_special": false, "salary": 61000, "position": "Atacante"},
+        {"name": "Marinho", "strength": 33, "personality": "Agressivo", "is_special": false, "salary": 58000, "position": "Atacante"},
+        {"name": "Renato Kayzer", "strength": 32, "personality": "Veloz", "is_special": false, "salary": 55000, "position": "Atacante"},
+        {"name": "Zé Welison", "strength": 30, "personality": "Equilibrado", "is_special": false, "salary": 50000, "position": "Meio Campo"},
+        {"name": "Fernando Miguel", "strength": 29, "personality": "Líder", "is_special": false, "salary": 47000, "position": "Goleiro"},
+        {"name": "Cardona", "strength": 28, "personality": "Equilibrado", "is_special": false, "salary": 44000, "position": "Zagueiro"}
+      ]
+    }
+  ]
+}

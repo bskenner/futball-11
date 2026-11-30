@@ -1,0 +1,145 @@
+{% extends 'layout.html' %}
+
+{% block title %}Estatísticas dos Jogadores - {{ game_state.current_team.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Estatísticas dos Jogadores</h1>
+                <a href="{{ url_for('game_view') }}" class="btn btn-secondary">Voltar</a>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">{{ game_state.current_team.name }} - Temporada {{ game_state.seasons_played }}</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if stats %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Jogador</th>
+                                        <th>Posição</th>
+                                        <th>Força</th>
+                                        <th>Idade</th>
+                                        <th>Felicidade</th>
+                                        <th>Confiança</th>
+                                        <th>Jogos</th>
+                                        <th>Gols</th>
+                                        <th>Assistências</th>
+                                        <th>Cartões Amarelos</th>
+                                        <th>Cartões Vermelhos</th>
+                                        <th>Tempo no Clube</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for player_name, player in stats.items() %}
+                                        <tr>
+                                            <td class="fw-bold">{{ player.name }}</td>
+                                            <td>
+                                                {% if player.position == "Goleiro" %}
+                                                    <span class="badge bg-primary">{{ player.position }}</span>
+                                                {% elif player.position == "Zagueiro" %}
+                                                    <span class="badge bg-success">{{ player.position }}</span>
+                                                {% elif player.position == "Meio Campo" %}
+                                                    <span class="badge bg-warning text-dark">{{ player.position }}</span>
+                                                {% elif player.position == "Atacante" %}
+                                                    <span class="badge bg-danger">{{ player.position }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ player.position }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ player.strength }}</td>
+                                            <td>{{ player.age }} anos</td>
+                                            <td aria-label="Felicidade {{ player.happiness }} de 5">{{ "★" * player.happiness }}<span class="text-muted">{{ "☆" * (5 - player.happiness) }}</span></td>
+                                            <td>{{ player.coach_trust }}/10</td>
+                                            <td>{{ player.matches_played }}</td>
+                                            <td>{{ player.goals }}</td>
+                                            <td>{{ player.assists }}</td>
+                                            <td>{{ player.yellow_cards }}</td>
+                                            <td>{{ player.red_cards }}</td>
+                                            <td>{{ player.time_at_club }} jogos</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info m-3">
+                            Nenhuma estatística disponível ainda.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção de Artilheiros e Assistentes -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Artilheiros</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jogador</th>
+                                    <th>Gols</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% set top_scorers = stats.values()|sort(attribute='goals')|reverse|list %}
+                                {% for player in top_scorers[:5] %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ player.name }}</td>
+                                        <td class="fw-bold">{{ player.goals }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Garçons</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Jogador</th>
+                                    <th>Assistências</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% set top_assisters = stats.values()|sort(attribute='assists')|reverse|list %}
+                                {% for player in top_assisters[:5] %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ player.name }}</td>
+                                        <td class="fw-bold">{{ player.assists }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

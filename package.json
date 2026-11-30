@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "vite"
+    "start": "bash scripts/start.sh",
+    "server": "python server.py",
+    "test:treinador": "cd treinador && python -m unittest discover -s tests -p 'test_*.py' -q"
   },
   "devDependencies": {
     "vite": "^8.3.0"
   },
-  "description": "Futball 11 — browser soccer game: Modo Jogador (play the match) and Modo Treinador (manage the team)",
+  "description": "Futball 11 — Modo Jogador (3D) + Modo Treinador (BEFOOT)",
   "dependencies": {
     "three": "^0.170.0"
   }

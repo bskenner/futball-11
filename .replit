@@ -1,18 +1,19 @@
-# Futball 11 — Replit config (Vite dev server)
-modules = ["nodejs-24", "web"]
-run = "npm install && npm run dev"
+# Futball 11 — Modo Jogador (Vite/Three.js) + Modo Treinador (BEFOOT/Flask)
+# Um único servidor Flask na porta 5000 serve tudo.
+modules = ["python-3.11", "nodejs-24"]
+run = "bash scripts/start.sh"
 
 [nix]
 channel = "stable-24_05"
 
 [[ports]]
-localPort = 5173
+localPort = 5000
 externalPort = 80
 
 [deployment]
-deploymentTarget = "static"
-build = ["sh", "-c", "npm install && npm run build"]
-publicDir = "dist"
+deploymentTarget = "autoscale"
+build = ["bash", "-c", "npm install --no-audit --no-fund && npm run build && python -m pip install --disable-pip-version-check -r requirements.txt"]
+run = ["gunicorn", "--bind", "0.0.0.0:5000", "server:application"]
 
 [workflows]
 runButton = "Futball 11"
@@ -23,5 +24,9 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm install && npm run dev"
-waitForPort = 5173
+args = "bash scripts/start.sh"
+waitForPort = 5000
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 300000

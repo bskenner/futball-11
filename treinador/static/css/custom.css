@@ -1,0 +1,883 @@
+/* Estilo retrô dos anos 90 - Predominância verde */
+
+:root {
+    --retro-green: #00aa00;
+    --retro-dark-green: #008800;
+    --retro-light-green: #00dd00;
+    --retro-yellow: #ffdd00;
+    --retro-red: #dd0000;
+    --retro-blue: #0000aa;
+    --retro-white: #eeeeee;
+    --retro-bg: #001100;
+    --retro-bg-light: #002200;
+}
+
+/* Estilo geral */
+body, html {
+    font-family: 'VT323', monospace;
+    background-color: var(--retro-bg);
+    color: var(--retro-green);
+    letter-spacing: 0.5px;
+}
+
+.retro-body {
+    background-color: var(--retro-bg);
+    padding: 0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.retro-screen {
+    position: relative;
+    background-color: var(--retro-bg);
+    min-height: 100vh;
+    overflow: hidden;
+    border: 15px solid #333;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 170, 0, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.7);
+}
+
+/* Efeito de scanline */
+.scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, 
+        rgba(0, 0, 0, 0) 50%, 
+        rgba(0, 0, 0, 0.1) 50%);
+    background-size: 100% 4px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.3;
+}
+
+/* Cabeçalho retrô */
+.retro-header {
+    background-color: var(--retro-dark-green);
+    padding: 10px 0;
+    border-bottom: 4px solid var(--retro-yellow);
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--retro-white);
+}
+
+.header-menu {
+    display: flex;
+    gap: 15px;
+}
+
+.menu-link {
+    color: var(--retro-white);
+    text-decoration: none;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    background-color: var(--retro-green);
+    border: 2px solid var(--retro-yellow);
+    text-shadow: 1px 1px 0 #000;
+    transition: all 0.2s;
+}
+
+.menu-link:hover {
+    color: var(--retro-yellow);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 0 var(--retro-yellow);
+}
+
+/* Rodapé retrô */
+.retro-footer {
+    background-color: var(--retro-dark-green);
+    padding: 8px 0;
+    text-align: center;
+    border-top: 4px solid var(--retro-yellow);
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    color: var(--retro-white);
+    font-size: 1.2rem;
+    text-shadow: 1px 1px 0 #000;
+}
+
+/* Efeito de piscar */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.blink {
+    animation: blink 1.5s linear infinite;
+}
+
+/* Cards */
+.card {
+    background-color: var(--retro-bg-light);
+    border: 2px solid var(--retro-green);
+    margin-bottom: 1.5rem;
+    box-shadow: 4px 4px 0 var(--retro-dark-green);
+}
+
+.card-header {
+    background-color: var(--retro-dark-green);
+    color: var(--retro-white);
+    border-bottom: 2px solid var(--retro-yellow);
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.card-body {
+    color: var(--retro-light-green);
+    padding: 15px;
+}
+
+/* Tabelas */
+.table {
+    background-color: var(--retro-bg-light);
+    color: var(--retro-light-green);
+    border: 1px solid var(--retro-green);
+}
+
+.table thead th {
+    background-color: var(--retro-dark-green);
+    color: var(--retro-white);
+    border-bottom: 2px solid var(--retro-yellow);
+    text-shadow: 1px 1px 0 #000;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 170, 0, 0.2);
+}
+
+.table-primary {
+    background-color: rgba(0, 0, 170, 0.3) !important;
+    color: var(--retro-white) !important;
+}
+
+/* Tabela retrô estilo MS-DOS */
+.retro-table-container {
+    border: 2px double var(--retro-yellow);
+    padding: 2px;
+    background-color: var(--retro-bg);
+    font-family: 'VT323', monospace;
+}
+
+.retro-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+}
+
+.retro-table th, 
+.retro-table td {
+    padding: 5px 10px;
+    text-align: center;
+    border: 1px solid var(--retro-green);
+}
+
+.retro-table th {
+    background-color: var(--retro-dark-green);
+    color: var(--retro-yellow);
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.retro-table tr:nth-child(even) {
+    background-color: rgba(0, 80, 0, 0.2);
+}
+
+.retro-table tr:hover {
+    background-color: rgba(0, 170, 0, 0.3);
+}
+
+.retro-table tr:first-child {
+    position: sticky;
+    top: 0;
+}
+
+/* Botões */
+.btn {
+    font-family: 'VT323', monospace;
+    text-transform: uppercase;
+    font-weight: bold;
+    border: 2px solid;
+    box-shadow: 3px 3px 0 #000;
+    font-size: 1.2rem;
+}
+
+.btn:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 #000;
+}
+
+.btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+
+.btn-primary {
+    background-color: var(--retro-blue);
+    border-color: #0000ff;
+    color: var(--retro-white);
+}
+
+.btn-success {
+    background-color: var(--retro-green);
+    border-color: #00ff00;
+}
+
+.btn-danger {
+    background-color: var(--retro-red);
+    border-color: #ff0000;
+}
+
+.btn-warning {
+    background-color: var(--retro-yellow);
+    border-color: #ffff00;
+    color: #000;
+}
+
+.btn-info {
+    background-color: #00cccc;
+    border-color: #00ffff;
+}
+
+.btn-lg {
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+}
+
+/* Classes específicas para a simulação de partida */
+.match-log {
+    height: 300px;
+    overflow-y: auto;
+    border: 2px solid var(--retro-green);
+    background-color: var(--retro-bg);
+    color: var(--retro-light-green);
+    font-family: 'VT323', monospace;
+    padding: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 170, 0, 0.5);
+}
+
+.match-event {
+    margin-bottom: 8px;
+    padding: 5px;
+    border-radius: 0;
+    border-left: 4px solid;
+}
+
+.match-event.goal {
+    background-color: rgba(0, 170, 0, 0.3);
+    border-left-color: var(--retro-green);
+}
+
+.match-event.yellow-card {
+    background-color: rgba(255, 221, 0, 0.3);
+    border-left-color: var(--retro-yellow);
+}
+
+.match-event.red-card {
+    background-color: rgba(221, 0, 0, 0.3);
+    border-left-color: var(--retro-red);
+}
+
+.match-event.chance {
+    background-color: rgba(0, 204, 204, 0.2);
+    border-left-color: #00cccc;
+}
+
+.match-event.foul {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-left-color: var(--retro-white);
+}
+
+.match-event.whistle {
+    background-color: rgba(0, 0, 170, 0.3);
+    border-left-color: var(--retro-blue);
+}
+
+.match-event .minute {
+    font-weight: bold;
+    margin-right: 10px;
+    color: var(--retro-white);
+}
+
+/* Ajustes para o layout */
+main {
+    margin-bottom: 60px;
+}
+
+/* Cursor customizado */
+* {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%2300aa00' d='M8 0l2 4h2v2l2 2v4h-4l-2 2v2h-2l-2-2h-2v-4l2-2v-2h2l2-4z'/%3E%3C/svg%3E"), auto;
+}
+
+/* Scrollbar estilizada */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--retro-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--retro-dark-green);
+    border: 1px solid var(--retro-yellow);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--retro-green);
+}
+
+/* Estrela retrô */
+.retro-star {
+    color: var(--retro-yellow);
+    font-size: 1.4rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    vertical-align: middle;
+    animation: pulse 1.5s infinite alternate;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+/* Placar da partida */
+.match-score {
+    font-family: 'VT323', monospace;
+    font-size: 4rem;
+    color: var(--retro-light-green);
+    text-shadow: 2px 2px 0 #000;
+    background-color: var(--retro-bg-light);
+    border: 3px solid var(--retro-green);
+    border-radius: 5px;
+    padding: 5px 15px;
+    margin: 0 auto;
+    display: inline-block;
+}
+
+.scoreboard {
+    background-color: var(--retro-bg);
+    border: 2px solid var(--retro-yellow);
+    padding: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.team-name {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--retro-white);
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 #000;
+    letter-spacing: 1px;
+}
+
+.current-team {
+    font-weight: bold;
+    color: var(--retro-yellow);
+}
+
+/* Timer da partida */
+.retro-timer {
+    display: inline-block;
+    background-color: var(--retro-dark-green);
+    border: 2px solid var(--retro-yellow);
+    border-radius: 5px;
+    padding: 5px 15px;
+    margin: 10px auto;
+    text-align: center;
+}
+
+.timer-label {
+    display: block;
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: var(--retro-yellow);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.timer-value {
+    font-family: 'VT323', monospace;
+    font-size: 2.5rem;
+    color: var(--retro-white);
+    text-shadow: 1px 1px 0 #000;
+}
+
+.match-phase {
+    color: var(--retro-yellow);
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+}
+
+/* Estilo da página inicial */
+.retro-intro {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.retro-title {
+    font-family: 'VT323', monospace;
+    font-size: 3.5rem;
+    color: var(--retro-green);
+    text-shadow: 3px 3px 0 #000;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.retro-team-name {
+    font-family: 'VT323', monospace;
+    color: var(--retro-yellow);
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 #000;
+    margin: 0;
+}
+
+.retro-subtitle {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--retro-yellow);
+    letter-spacing: 1px;
+}
+
+.retro-intro-text {
+    background-color: var(--retro-bg-light);
+    border: 1px solid var(--retro-green);
+    padding: 15px;
+    margin-bottom: 20px;
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    color: var(--retro-white);
+    text-align: center;
+    line-height: 1.4;
+}
+
+.retro-select-container {
+    background-color: var(--retro-bg-light);
+    border: 2px solid var(--retro-green);
+    padding: 15px;
+    text-align: center;
+}
+
+.retro-label {
+    display: block;
+    font-family: 'VT323', monospace;
+    font-size: 1.4rem;
+    color: var(--retro-yellow);
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.retro-select {
+    width: 100%;
+    padding: 10px;
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    background-color: var(--retro-bg);
+    color: var(--retro-light-green);
+    border: 2px solid var(--retro-green);
+    text-align: center;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%2300aa00' d='M7 10l5 5 5-5H7z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+}
+
+.retro-select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--retro-yellow);
+}
+
+.retro-button {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    padding: 10px 30px;
+    letter-spacing: 2px;
+}
+
+.retro-footer-info {
+    margin-top: 30px;
+    text-align: center;
+    padding: 15px;
+    background-color: var(--retro-bg-light);
+    border: 1px solid var(--retro-green);
+}
+
+.typing-text {
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    color: var(--retro-light-green);
+    border-right: 0.15em solid var(--retro-green);
+    white-space: nowrap;
+    overflow: hidden;
+    margin: 0 auto;
+    letter-spacing: 1px;
+    animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+}
+
+@keyframes typing {
+    from { width: 0 }
+    to { width: 100% }
+}
+
+@keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: var(--retro-green); }
+}
+
+/* Controles de velocidade e outras funcionalidades da partida */
+.retro-sound-controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    background-color: var(--retro-bg-light);
+    border: 2px solid var(--retro-green);
+    border-radius: 5px;
+    padding: 8px;
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.4);
+}
+
+.retro-sound-btn {
+    background-color: var(--retro-bg);
+    color: var(--retro-light-green);
+    border: 2px solid var(--retro-green);
+    font-family: 'VT323', monospace;
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.2s;
+}
+
+.retro-sound-btn:hover {
+    background-color: var(--retro-green);
+    color: var(--retro-bg);
+}
+
+.retro-sound-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0px 0px 0px rgba(0, 0, 0, 0.4);
+}
+
+/* Controles de velocidade da simulação */
+.speed-controls {
+    margin: 15px 0;
+}
+
+.speed-controls .btn-group {
+    border: 2px solid var(--retro-green);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.speed-controls .btn {
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    padding: 8px 15px;
+    background-color: var(--retro-bg);
+    color: var(--retro-light-green);
+    border: 1px solid var(--retro-green);
+    transition: all 0.2s;
+}
+
+.speed-controls .btn:hover {
+    background-color: var(--retro-bg-light);
+    transform: none;
+    box-shadow: none;
+}
+
+.speed-controls .btn.active {
+    background-color: var(--retro-green);
+    color: var(--retro-bg);
+    font-weight: bold;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Painel de substituições no intervalo */
+.substitution-panel {
+    background-color: var(--retro-bg-light);
+    border: 2px solid var(--retro-blue);
+    box-shadow: 0 0 15px rgba(0, 0, 170, 0.5);
+    padding: 15px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease-in-out;
+}
+
+.substitution-panel-title {
+    color: var(--retro-yellow);
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.substitution-row {
+    align-items: center;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+    margin-bottom: 10px;
+}
+
+.substitution-row label {
+    color: var(--retro-yellow);
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.substitution-row .retro-select {
+    min-width: 0;
+    width: 100%;
+}
+
+.substitution-arrow {
+    color: var(--retro-light-green);
+    font-size: 1.4rem;
+}
+
+@media (max-width: 576px) {
+    .substitution-row {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .substitution-arrow {
+        display: none;
+    }
+}
+
+.substitution-panel .card-header {
+    background-color: var(--retro-blue);
+    color: var(--retro-white);
+    border-bottom: 2px solid var(--retro-yellow);
+}
+
+/* Estilo para eventos de acréscimos */
+.match-event.stoppage-time {
+    background-color: rgba(255, 221, 0, 0.2);
+    border-left-color: var(--retro-blue);
+}
+
+/* Animação para gols */
+@keyframes goal-celebration {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.match-event.goal {
+    animation: goal-celebration 0.5s ease-in-out;
+}
+
+/* Estilo para substituições */
+.match-event.substitution-option {
+    background-color: rgba(0, 170, 170, 0.3);
+    border-left-color: #00aaaa;
+}
+
+/* Avatar retro para perfil de gerente */
+.manager-avatar-container {
+    background-color: var(--retro-bg-light);
+    border: 2px solid var(--retro-green);
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.manager-avatar {
+    width: 120px;
+    height: 120px;
+    image-rendering: pixelated;
+    border: 3px solid var(--retro-light-green);
+    background-color: var(--retro-bg);
+    margin: 0 auto 15px;
+    display: block;
+}
+
+.manager-avatar-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.avatar-option {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--retro-light-green);
+    cursor: pointer;
+    image-rendering: pixelated;
+    transition: all 0.2s;
+}
+
+.avatar-option:hover {
+    border-color: var(--retro-yellow);
+    transform: scale(1.1);
+}
+
+.avatar-option.selected {
+    border: 3px solid var(--retro-yellow);
+    box-shadow: 0 0 8px var(--retro-yellow);
+}
+
+.manager-customization {
+    margin-top: 20px;
+}
+
+.manager-name-input {
+    background-color: var(--retro-bg);
+    color: var(--retro-light-green);
+    border: 2px solid var(--retro-green);
+    padding: 8px 12px;
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    width: 100%;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.manager-name-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--retro-yellow);
+}
+
+.avatar-color-options {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+.color-option {
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--retro-bg);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.color-option:hover {
+    transform: scale(1.2);
+}
+
+.color-option.selected {
+    border: 2px solid white;
+    box-shadow: 0 0 5px white;
+}
+
+.manager-info {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    color: var(--retro-light-green);
+    text-align: center;
+    margin-top: 10px;
+}
+
+.manager-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: var(--retro-bg);
+    border: 1px solid var(--retro-green);
+}
+
+.manager-stat {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    color: var(--retro-yellow);
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--retro-light-green);
+}
+
+/* Barra de progresso de condição/stamina */
+.progress {
+    background-color: var(--retro-bg);
+    border: 1px solid var(--retro-green);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+    font-family: 'VT323', monospace;
+}
+
+/* Media queries para responsividade */
+@media (max-width: 767px) {
+    .header-title, .retro-title {
+        font-size: 2.2rem;
+    }
+    
+    .btn-lg, .retro-button {
+        font-size: 1.2rem;
+    }
+    
+    .retro-select, .retro-label {
+        font-size: 1.1rem;
+    }
+    
+    .typing-text {
+        font-size: 1.1rem;
+        white-space: normal;
+        animation: none;
+        border-right: none;
+    }
+    
+    .retro-sound-controls {
+        bottom: 10px;
+        right: 10px;
+    }
+    
+    .retro-sound-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 1.1rem;
+    }
+    
+    .manager-avatar {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .avatar-option {
+        width: 45px;
+        height: 45px;
+    }
+}

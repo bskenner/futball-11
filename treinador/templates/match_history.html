@@ -1,0 +1,193 @@
+{% extends 'layout.html' %}
+
+{% block title %}Histórico de Partidas - {{ game_state.current_team.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Histórico de Partidas</h1>
+                <a href="{{ url_for('game_view') }}" class="btn btn-secondary">Voltar</a>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">{{ game_state.current_team.name }} - Temporada {{ game_state.seasons_played }}</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if matches and matches|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Competição</th>
+                                        <th>Mandante</th>
+                                        <th>Placar</th>
+                                        <th>Visitante</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for match in matches %}
+                                        {% set is_home = match.home_team == game_state.current_team.name %}
+                                        {% set team_won = (is_home and match.score[0] > match.score[1]) or (not is_home and match.score[1] > match.score[0]) %}
+                                        {% set team_lost = (is_home and match.score[0] < match.score[1]) or (not is_home and match.score[1] < match.score[0]) %}
+                                        {% set is_draw = match.score[0] == match.score[1] %}
+                                        
+                                        <tr>
+                                            <td class="align-middle">
+                                                {{ match.date.strftime('%d/%m/%Y') if match.date else 'Data não disponível' }}
+                                            </td>
+                                            <td class="align-middle">Série {{ match.division }} - Rodada {{ match.round }}</td>
+                                            <td class="align-middle {{ 'fw-bold' if is_home else '' }}">{{ match.home_team }}</td>
+                                            <td class="align-middle">
+                                                <span class="badge bg-dark">{{ match.score[0] }} x {{ match.score[1] }}</span>
+                                            </td>
+                                            <td class="align-middle {{ 'fw-bold' if not is_home else '' }}">{{ match.away_team }}</td>
+                                            <td class="align-middle">
+                                                {% if team_won %}
+                                                    <span class="badge bg-success">Vitória</span>
+                                                {% elif team_lost %}
+                                                    <span class="badge bg-danger">Derrota</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Empate</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info m-3">
+                            Nenhuma partida disputada ainda.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if matches and matches|length > 0 and matches[0].events %}
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Última Partida - Detalhes</h5>
+                </div>
+                <div class="card-body">
+                    <h6>{{ matches[0].home_team }} {{ matches[0].score[0] }} x {{ matches[0].score[1] }} {{ matches[0].away_team }}</h6>
+
+                    {% if matches[0].player_stats %}
+                    <div class="mt-4">
+                        <h6>Contribuições dos Jogadores</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped mb-0" data-testid="match-player-contributions">
+                                <thead>
+                                    <tr>
+                                        <th>Jogador</th>
+                                        <th>Time</th>
+                                        <th>Posição</th>
+                                        <th>Gols</th>
+                                        <th>Assistências</th>
+                                        <th>Cartões Amarelos</th>
+                                        <th>Cartões Vermelhos</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for player in matches[0].player_stats.values()|sort(attribute='team') %}
+                                    <tr>
+                                        <td class="fw-bold" data-player-pid="{{ player.pid }}">{{ player.name }}</td>
+                                        <td>{{ player.team }}</td>
+                                        <td>{{ player.position }}</td>
+                                        <td>{{ player.get('goals', 0) }}</td>
+                                        <td>{{ player.get('assists', 0) }}</td>
+                                        <td>{{ player.get('yellow_cards', 0) }}</td>
+                                        <td>{{ player.get('red_cards', 0) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="timeline mt-4">
+                        {% for event in matches[0].events %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker">{{ event.minute }}'</div>
+                                <div class="timeline-content">
+                                    <p class="mb-0">
+                                        {% if "gol" in event.description|lower %}
+                                            <i class="fas fa-futbol text-success"></i>
+                                        {% elif "defesa" in event.description|lower %}
+                                            <i class="fas fa-hand-paper text-primary"></i>
+                                        {% elif "cartão amarelo" in event.description|lower %}
+                                            <i class="fas fa-square text-warning"></i>
+                                        {% elif "cartão vermelho" in event.description|lower %}
+                                            <i class="fas fa-square text-danger"></i>
+                                        {% elif "substituição" in event.description|lower %}
+                                            <i class="fas fa-exchange-alt text-info"></i>
+                                        {% elif "pênalti" in event.description|lower %}
+                                            <i class="fas fa-bullseye text-danger"></i>
+                                        {% elif "escanteio" in event.description|lower %}
+                                            <i class="fas fa-flag text-secondary"></i>
+                                        {% elif "falta" in event.description|lower %}
+                                            <i class="fas fa-whistle text-warning"></i>
+                                        {% else %}
+                                            <i class="fas fa-circle text-secondary"></i>
+                                        {% endif %}
+                                        {{ event.description }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    margin: 0 0 30px;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    margin-bottom: 15px;
+}
+
+.timeline-marker {
+    min-width: 40px;
+    font-weight: bold;
+    text-align: center;
+    background: #f8f9fa;
+    border-radius: 4px;
+    margin-right: 15px;
+    padding: 2px 5px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 8px 15px;
+    flex-grow: 1;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 2px;
+    background: #e9ecef;
+    height: 100%;
+}
+</style>
+{% endblock %}

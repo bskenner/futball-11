@@ -5,7 +5,6 @@ import { createMatch, updateMatch } from './game/match.js';
 import { clear } from './game/render.js';
 import { drawMatchHud, clearHud } from './game/hud.js';
 import { createTouchControls, isTouchDevice } from './game/touch.js';
-import { createCoachMode } from './coach/ui.js';
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -35,7 +34,7 @@ function setMode(mode) {
 }
 setMode('menu');
 
-/** @type {'title' | 'select' | 'match' | 'coach'} */
+/** @type {'title' | 'select' | 'match'} */
 let screen = 'title';
 let selectedIndex = 0;
 /** Main menu option: 0 = Modo Jogador, 1 = Modo Treinador */
@@ -46,14 +45,6 @@ let tap = null;
 const touch = createTouchControls(stage);
 const useTouch = isTouchDevice();
 touch.onMenu(() => backToTitle());
-
-const coachRoot = document.getElementById('coach');
-const coach = createCoachMode(coachRoot, {
-  onExit: () => {
-    screen = 'title';
-    stage.style.display = '';
-  },
-});
 
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.touch-controls')) return;
@@ -88,9 +79,8 @@ function startMode(i) {
     selectedIndex = 0;
     setMode('menu');
   } else {
-    screen = 'coach';
-    stage.style.display = 'none';
-    coach.show();
+    // Modo Treinador = BEFOOT (Flask), served by the same server at /treinador/
+    window.location.href = '/treinador/';
   }
 }
 let match = null;
@@ -268,7 +258,7 @@ function drawTitle(dt) {
   const optY = 522;
   const opts = [
     { title: 'MODO JOGADOR', sub: 'Você joga com o time em campo' },
-    { title: 'MODO TREINADOR', sub: 'Escale, mude a tática e substitua' },
+    { title: 'MODO TREINADOR', sub: 'BEFOOT: gerencie o clube (abre o simulador)' },
   ];
   if (consumeLeft() || consumeUp()) modeIndex = (modeIndex + 1) % 2;
   if (consumeRight() || consumeDown()) modeIndex = (modeIndex + 1) % 2;
@@ -424,9 +414,6 @@ function frame(now) {
     } else if (match.phase === 'fulltime' && (consumeEnter() || t)) {
       backToTitle();
     }
-  } else if (screen === 'coach') {
-    // DOM-driven; nothing to draw on the canvas
-    tap = null;
   }
 
   requestAnimationFrame(frame);

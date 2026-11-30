@@ -1,0 +1,199 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>{{ game_state.current_team.name }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h2 class="display-4">{{ media_stats.rating }}</h2>
+                    <p class="lead">{{ media_stats.rating_text }}</p>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ media_stats.rating }}%" 
+                             aria-valuenow="{{ media_stats.rating }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Satisfação da torcida</h5>
+                        <span class="badge text-bg-{{ media_stats.fan_status_class }}">
+                            {{ media_stats.fan_satisfaction }}%
+                        </span>
+                    </div>
+                    <p class="mb-2 mt-2">{{ media_stats.fan_status }}</p>
+                    <div class="progress" role="progressbar"
+                         aria-valuenow="{{ media_stats.fan_satisfaction }}"
+                         aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar bg-{{ media_stats.fan_status_class }}"
+                             style="width: {{ media_stats.fan_satisfaction }}%">
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        Moral: {{ media_stats.morale }}% · Felicidade média:
+                        {{ media_stats.average_happiness }}/5
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4>Tendências</h4>
+            </div>
+            <div class="card-body">
+                {% for trend in media_stats.trends %}
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <strong>{{ trend.label }}</strong>
+                        <div class="small text-muted">{{ trend.detail }}</div>
+                    </div>
+                    {% if trend.kind == 'positive' %}
+                    <span class="badge text-bg-success">Positiva</span>
+                    {% elif trend.kind == 'negative' %}
+                    <span class="badge text-bg-danger">Negativa</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Estável</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <div class="border-top pt-3">
+                    <h5>Campanha</h5>
+                    <div class="d-flex justify-content-between">
+                        <span>{{ media_stats.record.wins }} vitórias</span>
+                        <span>{{ media_stats.record.draws }} empates</span>
+                        <span>{{ media_stats.record.losses }} derrotas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4 class="mb-0">Mídia tradicional</h4>
+                <small class="text-muted">TV e rádio</small>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for source, label in [('tv', 'TV'), ('radio', 'Rádio')] %}
+                    <div class="col-md-6 mb-2">
+                        <h5>{{ label }}</h5>
+                        <div class="d-flex justify-content-between">
+                            <span>Positivas: {{ media_stats.sentiment_distribution[source].positive }}</span>
+                            <span>Negativas: {{ media_stats.sentiment_distribution[source].negative }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4 class="mb-0">Redes sociais</h4>
+                <small class="text-muted">Reação imediata dos torcedores</small>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span>Positivas: {{ media_stats.sentiment_distribution.social.positive }}</span>
+                    <span>Negativas: {{ media_stats.sentiment_distribution.social.negative }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4 class="mb-0">Últimas notícias</h4>
+            </div>
+            <div class="card-body">
+        <div class="nav nav-tabs mb-3" id="media-tabs" role="tablist">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tv" type="button">
+                📺 TV
+            </button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#radio" type="button">
+                📻 Rádio
+            </button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#social" type="button">
+                📱 Redes Sociais
+            </button>
+        </div>
+
+        <div class="tab-content">
+            {% for source in ['tv', 'radio', 'social'] %}
+            <div class="tab-pane fade {% if source == 'tv' %}show active{% endif %}" 
+                 id="{{ source }}">
+                {% for news in media_stats.recent_news %}
+                {% if news.source == source %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ news.title }}</h5>
+                        <p class="card-text">{{ news.content }}</p>
+                        <small class="text-muted">
+                            {{ news.timestamp.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% if not media_stats.recent_news|selectattr('source', 'equalto', source)|list %}
+                <p class="text-muted">Ainda não há notícias deste canal.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Especulações de transferências</h4>
+                {% if game_state.is_transfer_window_open() %}
+                <span class="badge text-bg-info">Janela aberta</span>
+                {% else %}
+                <span class="badge text-bg-secondary">Janela fechada</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if media_stats.transfer_rumors %}
+                    {% for rumor in media_stats.transfer_rumors %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between gap-2">
+                            <h5 class="mb-1">{{ rumor.headline }}</h5>
+                            <span class="badge text-bg-{% if rumor.confidence >= 65 %}success{% elif rumor.confidence >= 45 %}warning{% else %}secondary{% endif %}">
+                                {{ rumor.confidence_label }} ({{ rumor.confidence }}%)
+                            </span>
+                        </div>
+                        <div class="small text-muted">
+                            {{ rumor.player_position }} · atual: {{ rumor.current_team }}
+                        </div>
+                        <div class="small mt-1">
+                            Possíveis destinos:
+                            {{ rumor.possible_destinations|join(', ') }}
+                        </div>
+                        <div class="small text-muted">
+                            Taxa estimada: R$ {{ "{:,.0f}".format(rumor.transfer_fee).replace(',', '.') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% elif game_state.is_transfer_window_open() %}
+                    <p class="text-muted mb-0">Nenhum nome forte circula no mercado neste momento.</p>
+                {% else %}
+                    <p class="text-muted mb-0">A janela está fechada. As especulações voltam quando o mercado reabrir.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('game_view') }}" class="btn btn-secondary">Voltar</a>
+</div>
+{% endblock %}

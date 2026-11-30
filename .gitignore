@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python / BEFOOT runtime
+__pycache__/
+*.pyc
+.venv/
+.pythonlibs/
+flask_session/
+treinador/flask_session/
+*.db
+instance/
+
+# Replit internals
+.config/
+.agents/
+.upm/
+.cache/

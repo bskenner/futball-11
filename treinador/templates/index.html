@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="retro-intro">
+            <h1 class="retro-title blink">BEFOOT</h1>
+            <p class="retro-subtitle">Simulador de Futebol Brasileiro - Temporada 2026</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-center">Escolha seu Time</h2>
+            </div>
+            <div class="card-body">
+                <div class="retro-intro-text">
+                    <p>Bem-vindo ao BEFOOT, o simulador dos sonhos para os amantes do futebol brasileiro!
+                    Escolha um time da Série F e tente levá-lo ao topo do futebol nacional.</p>
+                </div>
+                
+                <form action="{{ url_for('start_game') }}" method="post">
+                    <div class="retro-select-container mb-4">
+                        <label for="team" class="retro-label">SELECIONE SEU TIME:</label>
+                        <select class="retro-select" name="team" id="team" required>
+                            <option value="">-- Escolha um clube --</option>
+                            {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.name }} (Série {{ team.division }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg retro-button">INICIAR CARREIRA</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="retro-footer-info">
+            <p class="typing-text">Pronto para o desafio? Selecione seu time e comece sua jornada rumo à glória!</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

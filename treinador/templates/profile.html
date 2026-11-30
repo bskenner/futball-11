@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="text-center">Perfil de Gerente</h2>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('save_profile') }}" method="post" id="profile-form">
+                    <div class="manager-avatar-container">
+                        <h3 class="retro-label">SEU AVATAR</h3>
+                        <img id="selected-avatar" src="{{ manager.avatar or '/static/img/avatars/manager1_green.svg' }}" alt="Avatar do Gerente" class="manager-avatar">
+                        
+                        <div class="manager-customization">
+                            <label for="manager-name" class="retro-label">NOME DO GERENTE</label>
+                            <input type="text" id="manager-name" name="manager_name" class="manager-name-input" value="{{ manager.name or 'Gerente' }}" required maxlength="20">
+                            
+                            <label class="retro-label">COR</label>
+                            <div class="avatar-color-options">
+                                <div class="color-option selected" style="background-color: #00aa00;" data-color="green" onclick="selectColor('green')"></div>
+                                <div class="color-option" style="background-color: #0000aa;" data-color="blue" onclick="selectColor('blue')"></div>
+                                <div class="color-option" style="background-color: #aa0000;" data-color="red" onclick="selectColor('red')"></div>
+                                <div class="color-option" style="background-color: #aaaa00;" data-color="yellow" onclick="selectColor('yellow')"></div>
+                                <div class="color-option" style="background-color: #aa00aa;" data-color="purple" onclick="selectColor('purple')"></div>
+                            </div>
+                            <input type="hidden" id="avatar-color" name="avatar_color" value="{{ manager.color or 'green' }}">
+                        </div>
+                        
+                        <h3 class="retro-label mt-4">ESCOLHA SEU ESTILO</h3>
+                        <div class="manager-avatar-options">
+                            <img src="/static/img/avatars/manager1_green.svg" alt="Gerente 1" class="avatar-option selected" data-avatar="manager1" onclick="selectAvatar('manager1')">
+                            <img src="/static/img/avatars/manager2_green.svg" alt="Gerente 2" class="avatar-option" data-avatar="manager2" onclick="selectAvatar('manager2')">
+                            <img src="/static/img/avatars/manager3_green.svg" alt="Gerente 3" class="avatar-option" data-avatar="manager3" onclick="selectAvatar('manager3')">
+                            <img src="/static/img/avatars/manager4_green.svg" alt="Gerente 4" class="avatar-option" data-avatar="manager4" onclick="selectAvatar('manager4')">
+                            <img src="/static/img/avatars/manager5_green.svg" alt="Gerente 5" class="avatar-option" data-avatar="manager5" onclick="selectAvatar('manager5')">
+                            <img src="/static/img/avatars/manager6_green.svg" alt="Gerente 6" class="avatar-option" data-avatar="manager6" onclick="selectAvatar('manager6')">
+                        </div>
+                        <input type="hidden" id="avatar-style" name="avatar_style" value="{{ manager.style or 'manager1' }}">
+                    </div>
+                    
+                    <div class="manager-stats">
+                        <div class="manager-stat">
+                            <div class="stat-value">{{ game_state.current_team.wins|default(0) }}</div>
+                            <div class="stat-label">Vitórias</div>
+                        </div>
+                        <div class="manager-stat">
+                            <div class="stat-value">{{ game_state.current_team.draws|default(0) }}</div>
+                            <div class="stat-label">Empates</div>
+                        </div>
+                        <div class="manager-stat">
+                            <div class="stat-value">{{ game_state.current_team.losses|default(0) }}</div>
+                            <div class="stat-label">Derrotas</div>
+                        </div>
+                        <div class="manager-stat">
+                            <div class="stat-value">{{ game_state.seasons_played|default(0) }}</div>
+                            <div class="stat-label">Temporadas</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg retro-button">SALVAR PERFIL</button>
+                        <a href="{{ url_for('game_view') }}" class="btn btn-secondary btn-lg retro-button ml-2">VOLTAR</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Função para selecionar avatar
+    function selectAvatar(avatarStyle) {
+        // Remove a classe selected de todas as opções
+        document.querySelectorAll('.avatar-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        
+        // Adiciona a classe selected ao avatar clicado
+        document.querySelector(`.avatar-option[data-avatar="${avatarStyle}"]`).classList.add('selected');
+        
+        // Atualiza o avatar selecionado e o campo oculto
+        const selectedColor = document.getElementById('avatar-color').value;
+        document.getElementById('selected-avatar').src = `/static/img/avatars/${avatarStyle}_${selectedColor}.svg`;
+        document.getElementById('avatar-style').value = avatarStyle;
+        
+        // Toca som de seleção
+        if (typeof GameSounds !== 'undefined') {
+            GameSounds.playMenuClick();
+        }
+    }
+    
+    // Função para selecionar cor
+    function selectColor(color) {
+        // Remove a classe selected de todas as cores
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        
+        // Adiciona a classe selected à cor clicada
+        document.querySelector(`.color-option[data-color="${color}"]`).classList.add('selected');
+        
+        // Atualiza o avatar com a nova cor
+        const selectedStyle = document.getElementById('avatar-style').value;
+        document.getElementById('selected-avatar').src = `/static/img/avatars/${selectedStyle}_${color}.svg`;
+        document.getElementById('avatar-color').value = color;
+        
+        // Toca som de seleção
+        if (typeof GameSounds !== 'undefined') {
+            GameSounds.playMenuClick();
+        }
+    }
+    
+    // Inicializa o formulário
+    document.addEventListener('DOMContentLoaded', function() {
+        // Seleciona a cor inicial
+        const initialColor = document.getElementById('avatar-color').value;
+        selectColor(initialColor);
+        
+        // Seleciona o estilo inicial
+        const initialStyle = document.getElementById('avatar-style').value;
+        selectAvatar(initialStyle);
+        
+        // Som ao enviar formulário
+        document.getElementById('profile-form').addEventListener('submit', function() {
+            if (typeof GameSounds !== 'undefined') {
+                GameSounds.playVictory();
+            }
+        });
+    });
+</script>
+{% endblock %}

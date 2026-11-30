@@ -1,0 +1,345 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <form action="{{ url_for('simulate_match') }}" method="POST">
+            <div class="mb-3">
+                <label for="tactic" class="retro-label">Escolha a Tática:</label>
+                <select name="tactic" id="tactic" class="retro-select">
+                    <option value="Equilibrado" {% if game_state.current_team.coach.style == "Equilibrado" %}selected{% endif %}>⚖️ Equilibrado (Balanceado)</option>
+                    <option value="Ofensivo" {% if game_state.current_team.coach.style == "Ofensivo" %}selected{% endif %}>⚔️ Ofensivo (+ Ataque, - Energia)</option>
+                    <option value="Defensivo" {% if game_state.current_team.coach.style == "Defensivo" %}selected{% endif %}>🛡️ Defensivo (+ Defesa, + Energia)</option>
+                </select>
+            </div>
+            <button class="btn btn-primary btn-lg w-100">Simular Próxima Partida</button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="retro-team-name">{{ game_state.current_team.name }}</h3>
+            </div>
+            <div class="card-body">
+                <p>Série {{ game_state.current_team.division }}</p>
+                <p>Dinheiro: R$ {{ "{:,.2f}".format(game_state.current_team.money) }}</p>
+                <p>Satisfação dos Fãs: {{ game_state.current_team.fan_satisfaction }}%</p>
+                <p>Moral do Time: {{ game_state.current_team.morale }}%</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4>Treinador</h4>
+            </div>
+            <div class="card-body">
+                <p>Nome: {{ game_state.current_team.coach.name }}</p>
+                <p>Experiência: {{ game_state.current_team.coach.experience }}/10</p>
+                <p>Estilo: {{ game_state.current_team.coach.style }}</p>
+                <p>Salário: R$ {{ "{:,.2f}".format(game_state.current_team.coach.salary) }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4>Gerenciamento</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('manage_team') }}" method="POST" class="mb-2">
+                    <input type="hidden" name="action" value="improve_stadium">
+                    <button class="btn btn-success w-100">Melhorar Estádio (Nível {{ game_state.current_team.stadium_level }})</button>
+                </form>
+                <form action="{{ url_for('manage_team') }}" method="POST" class="mb-2">
+                    <input type="hidden" name="action" value="improve_training">
+                    <button class="btn btn-info w-100">Melhorar CT (Nível {{ game_state.current_team.training_level }})</button>
+                </form>
+                <a href="{{ url_for('transfers') }}" class="btn btn-primary w-100 mb-2">Mercado de Transferências</a>
+                <a href="{{ url_for('divisions') }}" class="btn btn-success w-100 mb-2"><i class="fas fa-trophy"></i> Ver Todas as Divisões</a>
+                <a href="{{ url_for('media') }}" class="btn btn-warning w-100 mb-2">Cobertura da Mídia</a>
+                <a href="{{ url_for('match_history') }}" class="btn btn-info w-100 mb-2">Histórico de Partidas</a>
+                <a href="{{ url_for('player_stats') }}" class="btn btn-success w-100 mb-2">Estatísticas dos Jogadores</a>
+                <a href="{{ url_for('achievements') }}" class="btn btn-warning w-100 mb-2">Conquistas</a>
+                <a href="{{ url_for('profile') }}" class="btn btn-secondary w-100 mb-2">Perfil do Gerente</a>
+            </div>
+        </div>
+        
+        <!-- Conquistas Recentes -->
+        {% if game_state.manager.achievements %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4><i class="fas fa-trophy"></i> Conquistas Recentes</h4>
+            </div>
+            <div class="card-body">
+                {% for achievement in game_state.manager.achievements[-3:] %}
+                <div class="achievement-item mb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="achievement-name">{{ achievement.name }}</span>
+                        <span class="badge bg-warning text-dark">Nível {{ achievement.level }}</span>
+                    </div>
+                    <small class="text-muted">{{ achievement.description }}</small>
+                </div>
+                {% if not loop.last %}<hr class="my-2">{% endif %}
+                {% endfor %}
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('achievements') }}" class="btn btn-sm btn-outline-warning">Ver Todas</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4>Classificação - Série {{ game_state.current_team.division }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Pos</th>
+                                <th>Time</th>
+                                <th>P</th>
+                                <th>J</th>
+                                <th>V</th>
+                                <th>E</th>
+                                <th>D</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in game_state.division_teams[game_state.current_team.division]|sort(attribute='points', reverse=true) %}
+                            <tr {% if team.name == game_state.current_team.name %}class="table-primary"{% endif %}>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ team.name }}</td>
+                                <td>{{ team.points }}</td>
+                                <td>{{ team.matches_played }}</td>
+                                <td>{{ team.wins }}</td>
+                                <td>{{ team.draws }}</td>
+                                <td>{{ team.losses }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        {% if round_results and round_results|length > 0 %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4>Resultados de Outras Partidas</h4>
+            </div>
+            <div class="card-body">
+                {% for round_results_list in round_results %}
+                <h5 class="card-title">Rodada {{ game_state.current_round - loop.index }}</h5>
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Casa</th>
+                                <th>Placar</th>
+                                <th>Visitante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for match in round_results_list %}
+                            <tr>
+                                <td>{{ match.home_team }}</td>
+                                <td>{{ match.score[0] }} x {{ match.score[1] }}</td>
+                                <td>{{ match.away_team }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <hr>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SQUAD MANAGEMENT -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Formação e Escalação</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('update_lineup') }}" method="POST" class="mb-3">
+                    <div class="form-group mb-2">
+                        <label for="formation" class="form-label">Formação:</label>
+                        <select name="formation" id="formation" class="form-control">
+                            <option value="4-4-2" {% if game_state.current_team.formation == '4-4-2' %}selected{% endif %}>4-4-2</option>
+                            <option value="4-3-3" {% if game_state.current_team.formation == '4-3-3' %}selected{% endif %}>4-3-3</option>
+                            <option value="3-5-2" {% if game_state.current_team.formation == '3-5-2' %}selected{% endif %}>3-5-2</option>
+                            <option value="4-5-1" {% if game_state.current_team.formation == '4-5-1' %}selected{% endif %}>4-5-1</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-info w-100">Salvar Formação</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STARTING XI TABLE -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h4>Time Inicial (11 Titulares) - Formação {{ game_state.current_team.formation }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Posição</th>
+                                <th>Força</th>
+                                <th>Idade</th>
+                                <th>Felicidade</th>
+                                <th>Confiança</th>
+                                <th>Condição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set starters = game_state.current_team.players|selectattr('is_starter')|list %}
+                            {% if starters|length > 0 %}
+                                {% for player in starters|sort(attribute='position') %}
+                                <tr>
+                                    <td>{{ player.name }} {% if player.is_special %}<span class="retro-star">★</span>{% endif %}</td>
+                                    <td>{{ player.position }}</td>
+                                    <td>{{ player.strength }}/99</td>
+                                    <td>{{ player.age }} anos</td>
+                                    <td aria-label="Felicidade {{ player.happiness }} de 5">{{ "★" * player.happiness }}<span class="text-muted">{{ "☆" * (5 - player.happiness) }}</span></td>
+                                    <td>{{ player.coach_trust }}/10</td>
+                                    <td>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar {% if player.stamina > 70 %}bg-success{% elif player.stamina > 30 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ player.stamina }}%;">
+                                            </div>
+                                        </div>
+                                        <small class="{% if player.stamina > 70 %}text-success{% elif player.stamina > 30 %}text-warning{% else %}text-danger{% endif %}">{{ player.stamina }}%</small>
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('update_lineup') }}" method="POST" style="display:inline;">
+                                            <input type="hidden" name="player_pid" value="{{ player.pid }}">
+                                            <button type="submit" class="btn btn-sm btn-warning">⬇️ Banco</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="8" class="text-center text-muted">Sem jogadores titulares</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBSTITUTES TABLE -->
+        <div class="card">
+            <div class="card-header">
+                <h4>Banco de Reservas ({{ game_state.current_team.players|selectattr('is_starter', 'equalto', False)|list|length }} Jogadores)</h4>
+            </div>
+            <div class="card-body">
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Posição</th>
+                                <th>Força</th>
+                                <th>Idade</th>
+                                <th>Felicidade</th>
+                                <th>Confiança</th>
+                                <th>Condição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set subs = game_state.current_team.players|rejectattr('is_starter')|list %}
+                            {% if subs|length > 0 %}
+                                {% for player in subs|sort(attribute='position') %}
+                                <tr>
+                                    <td>{{ player.name }} {% if player.is_special %}<span class="retro-star">★</span>{% endif %}</td>
+                                    <td>{{ player.position }}</td>
+                                    <td>{{ player.strength }}/99</td>
+                                    <td>{{ player.age }} anos</td>
+                                    <td aria-label="Felicidade {{ player.happiness }} de 5">{{ "★" * player.happiness }}<span class="text-muted">{{ "☆" * (5 - player.happiness) }}</span></td>
+                                    <td>{{ player.coach_trust }}/10</td>
+                                    <td>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar {% if player.stamina > 70 %}bg-success{% elif player.stamina > 30 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ player.stamina }}%;">
+                                            </div>
+                                        </div>
+                                        <small class="{% if player.stamina > 70 %}text-success{% elif player.stamina > 30 %}text-warning{% else %}text-danger{% endif %}">{{ player.stamina }}%</small>
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('update_lineup') }}" method="POST" style="display:inline;">
+                                            <input type="hidden" name="player_pid" value="{{ player.pid }}">
+                                            <button type="submit" class="btn btn-sm btn-success" {% if (game_state.current_team.players|selectattr('is_starter')|list|length) >= 11 %}disabled{% endif %}>⬆️ Começar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="8" class="text-center text-muted">Todos os jogadores são titulares</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- YOUTH ACADEMY TABLE -->
+        <div class="card">
+            <div class="card-header">
+                <h4>Categoria de Base ({{ game_state.current_team.youth_players|length }} Jogadores)</h4>
+            </div>
+            <div class="card-body">
+                <div class="retro-table-container">
+                    <table class="table retro-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Posição</th>
+                                <th>Força</th>
+                                <th>Idade</th>
+                                <th>Felicidade</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player in game_state.current_team.youth_players|sort(attribute='position') %}
+                            <tr>
+                                <td>{{ player.name }}</td>
+                                <td>{{ player.position }}</td>
+                                <td>{{ player.strength }}/99</td>
+                                <td>{{ player.age }} anos</td>
+                                <td aria-label="Felicidade {{ player.happiness }} de 5">{{ "★" * player.happiness }}<span class="text-muted">{{ "☆" * (5 - player.happiness) }}</span></td>
+                                <td>
+                                    <form action="{{ url_for('promote_youth') }}" method="POST" style="display:inline;">
+                                        <input type="hidden" name="player_pid" value="{{ player.pid }}">
+                                        <button type="submit" class="btn btn-sm btn-info" {% if game_state.current_team.players|length >= 21 %}disabled{% endif %}>⬆️ Promover</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if game_state.current_team.players|length >= 21 %}
+                <small class="text-warning">Elenco principal cheio (21 jogadores). Venda ou dispense alguém para promover da base.</small>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <small class="text-muted">Todos os jogadores listados estão aptos para promoção ao elenco principal.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

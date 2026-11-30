@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>{{ game_state.current_team.name }}</h3>
+            </div>
+            <div class="card-body">
+                <p>Série {{ game_state.current_team.division }}</p>
+                <p>Dinheiro: R$ {{ "{:,.2f}".format(game_state.current_team.money) }}</p>
+                <div class="alert {% if 'aberta' in game_state.transfer_window_status %}alert-success{% else %}alert-warning{% endif %}">
+                    {{ game_state.transfer_window_status }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Mercado de Transferências</h4>
+            </div>
+            <div class="card-body">
+                {% if pending_transfer %}
+                <div class="alert alert-warning" role="alert">
+                    <h5 class="alert-heading">Confirmar contratação</h5>
+                    <p>
+                        Você está prestes a contratar
+                        <strong>{{ pending_transfer.player.name }}</strong>
+                        do {{ pending_transfer.from_team.name }}.
+                    </p>
+                    <p class="mb-3">
+                        Valor da transferência:
+                        <strong>R$ {{ "{:,.2f}".format(pending_transfer.fee) }}</strong>
+                        <br>
+                        Salário do primeiro ano:
+                        <strong>R$ {{ "{:,.2f}".format(game_state.current_team.calculate_first_year_salary(pending_transfer.player.salary)) }}</strong>
+                        <br>
+                        Custo total da contratação:
+                        <strong>R$ {{ "{:,.2f}".format(game_state.current_team.calculate_player_signing_cost(pending_transfer.player.salary, pending_transfer.fee)) }}</strong>
+                    </p>
+                    {% set pending_total_cost = game_state.current_team.calculate_player_signing_cost(pending_transfer.player.salary, pending_transfer.fee) %}
+                    {% if pending_total_cost > game_state.current_team.money %}
+                    <p class="text-danger mb-3">
+                        Dinheiro insuficiente: faltam
+                        <strong>R$ {{ "{:,.2f}".format(pending_total_cost - game_state.current_team.money) }}</strong>.
+                    </p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap gap-2">
+                        <form action="{{ url_for('make_transfer') }}" method="POST">
+                            <input type="hidden" name="action" value="confirm">
+                            <input type="hidden" name="player_pid" value="{{ pending_transfer.player.pid }}">
+                            <input type="hidden" name="from_team" value="{{ pending_transfer.from_team.name }}">
+                            <button type="submit" class="btn btn-warning"
+                                    {% if pending_total_cost > game_state.current_team.money %}disabled{% endif %}>
+                                Confirmar e pagar
+                            </button>
+                        </form>
+                        <a href="{{ url_for('transfers') }}" class="btn btn-secondary">
+                            Cancelar
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if squad_full %}
+                <div class="alert alert-warning">
+                    Elenco principal cheio (21 jogadores). Venda ou dispense alguém antes de contratar um novo jogador.
+                </div>
+                {% endif %}
+                {% if available_players %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Jogador</th>
+                                <th>Time Atual</th>
+                                <th>Posição</th>
+                                <th>Força</th>
+                                <th>Idade</th>
+                                <th>Felicidade</th>
+                                <th>Confiança</th>
+                                <th>Personalidade</th>
+                                <th>Salário Mensal</th>
+                                 <th>Salário do 1º ano</th>
+                                 <th>Valor da transferência</th>
+                                 <th>Custo total</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player, team, fee in available_players %}
+                             {% set first_year_salary = game_state.current_team.calculate_first_year_salary(player.salary) %}
+                             {% set total_signing_cost = game_state.current_team.calculate_player_signing_cost(player.salary, fee) %}
+                            <tr>
+                                <td>{{ player.name }} {% if player.is_special %}⭐{% endif %}</td>
+                                <td>{{ team.name }} ({{ team.division }})</td>
+                                <td>{{ player.position }}</td>
+                                <td>{{ player.strength }}/99</td>
+                                <td>{{ player.age }} anos</td>
+                                <td aria-label="Felicidade {{ player.happiness }} de 5">{{ "★" * player.happiness }}<span class="text-muted">{{ "☆" * (5 - player.happiness) }}</span></td>
+                                <td>{{ player.coach_trust }}/10</td>
+                                <td>{{ player.personality }}</td>
+                                <td>R$ {{ "{:,.2f}".format(player.salary) }}</td>
+                                 <td>R$ {{ "{:,.2f}".format(first_year_salary) }}</td>
+                                <td>R$ {{ "{:,.2f}".format(fee) }}</td>
+                                 <td>
+                                     <strong>R$ {{ "{:,.2f}".format(total_signing_cost) }}</strong>
+                                     {% if total_signing_cost > game_state.current_team.money %}
+                                     <div class="small text-danger">
+                                         Faltam R$ {{ "{:,.2f}".format(total_signing_cost - game_state.current_team.money) }}
+                                     </div>
+                                     {% endif %}
+                                 </td>
+                                <td>
+                                    {% if squad_full %}
+                                    <span class="text-warning">Elenco cheio</span>
+                                     {% elif total_signing_cost > game_state.current_team.money %}
+                                     <span class="text-danger">Dinheiro insuficiente</span>
+                                    {% else %}
+                                    <form action="{{ url_for('make_transfer') }}" method="POST">
+                                        <input type="hidden" name="action" value="review">
+                                        <input type="hidden" name="player_pid" value="{{ player.pid }}">
+                                        <input type="hidden" name="from_team" value="{{ team.name }}">
+                                        <input type="hidden" name="transfer_fee" value="{{ fee }}">
+                                         <button type="submit" class="btn btn-primary btn-sm">
+                                            Revisar contratação
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    Mercado de transferências fechado. Aguarde a próxima janela de transferências.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('game_view') }}" class="btn btn-secondary">Voltar</a>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Partida ao Vivo</h3>
+                <div class="text-center">
+                    <div class="retro-timer">
+                        <span class="timer-label">MINUTO</span>
+                        <span class="timer-value" id="current-minute">{{ initial_minute }}</span>
+                        <div class="match-phase" id="match-phase">
+                            {% if second_half %}2º TEMPO{% else %}1º TEMPO{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="scoreboard">
+                    <div class="row text-center mb-2">
+                        <div class="col team-name {% if result.home_team == game_state.current_team.name %}current-team{% endif %}">
+                            {{ result.home_team }}
+                        </div>
+                        <div class="col team-name {% if result.away_team == game_state.current_team.name %}current-team{% endif %}">
+                            {{ result.away_team }}
+                        </div>
+                    </div>
+                    <div class="row text-center mb-2">
+                        <div class="col">
+                            <span class="match-score" id="home-score">{{ initial_score[0] }}</span>
+                        </div>
+                        <div class="col">
+                            <span class="match-score" id="away-score">{{ initial_score[1] }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles de velocidade da partida -->
+                <div class="speed-controls text-center mb-3">
+                    <div class="btn-group">
+                        <button id="speed-normal" class="btn btn-outline-primary active">
+                            Normal <i class="fas fa-play"></i>
+                        </button>
+                        <button id="speed-fast" class="btn btn-outline-primary">
+                            Rápido <i class="fas fa-forward"></i>
+                        </button>
+                        <button id="speed-super" class="btn btn-outline-primary">
+                            Super Rápido <i class="fas fa-fast-forward"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="half-time-substitutions" class="substitution-panel mb-3 d-none">
+                    <div class="substitution-panel-title">INTERVALO</div>
+                    <p class="mb-3">
+                        O primeiro tempo terminou. Faça até 3 alterações ou continue
+                        sem mexer no time.
+                    </p>
+                    <form action="{{ url_for('finish_match') }}" method="POST" id="halftime-form">
+                        {% for substitution_number in range(3) %}
+                        <div class="substitution-row">
+                            <label for="sub-out-{{ substitution_number }}">Sai</label>
+                            <select class="retro-select" id="sub-out-{{ substitution_number }}" name="sub_out_pid">
+                                <option value="">-- jogador --</option>
+                                {% for player in game_state.current_team.players|selectattr('is_starter')|list %}
+                                <option value="{{ player.pid }}">{{ player.name }} ({{ player.position }})</option>
+                                {% endfor %}
+                            </select>
+                            <span class="substitution-arrow">➜</span>
+                            <label for="sub-in-{{ substitution_number }}">Entra</label>
+                            <select class="retro-select" id="sub-in-{{ substitution_number }}" name="sub_in_pid">
+                                <option value="">-- jogador --</option>
+                                {% for player in game_state.current_team.players|rejectattr('is_starter')|list %}
+                                <option value="{{ player.pid }}">{{ player.name }} ({{ player.position }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                        <div class="text-center mt-3">
+                            <button type="submit" name="decision" value="substitute" class="btn btn-info">
+                                FAZER ALTERAÇÕES E CONTINUAR
+                            </button>
+                            <button type="submit" name="decision" value="continue" class="btn btn-primary">
+                                CONTINUAR SEM MUDANÇAS
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="match-simulation-log"
+                     class="match-log"
+                     data-events='{{ result.events|tojson }}'
+                     data-start-index="{{ start_event_index }}"
+                     data-initial-home-score="{{ initial_score[0] }}"
+                     data-initial-away-score="{{ initial_score[1] }}">
+                    <!-- Os eventos aparecem conforme a partida avança -->
+                    {% for event in initial_events %}
+                    <div class="match-event {{ event.type }}">
+                        <span class="minute">{{ event.minute }}'</span>
+                        <span class="description">{{ event.description }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if result.referee_bias != 0 %}
+                <div class="mt-4">
+                    <p class="text-center">
+                        Influência do Árbitro: 
+                        {% if result.referee_bias > 0 %}
+                        <span class="text-success">Favorável (+{{ result.referee_bias }})</span>
+                        {% elif result.referee_bias < 0 %}
+                        <span class="text-danger">Desfavorável ({{ result.referee_bias }})</span>
+                        {% else %}
+                        <span class="text-info">Neutro</span>
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- As conquistas são exibidas apenas na área de gerenciamento de equipes -->
+
+                <div id="match-waiting-message" class="text-center mt-4 d-none">
+                    <span class="text-muted">Aguarde a decisão do intervalo para continuar...</span>
+                </div>
+                <div id="match-complete-action" class="text-center mt-4 d-none">
+                    <form action="{{ url_for('complete_match') }}" method="POST">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            VER RESULTADO FINAL
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

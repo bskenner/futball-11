@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futball 11 — Menu</title>
+  <link rel="icon" type="image/svg+xml" href="/portal/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #e8eef7;
+      background:
+        radial-gradient(ellipse at top, #1d4a2c 0%, transparent 60%),
+        linear-gradient(180deg, #0b1220 0%, #071018 100%);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    h1 { color: #ffe066; font-size: clamp(40px, 9vw, 84px); letter-spacing: 3px; text-shadow: 0 4px 0 #6b5a12; }
+    .sub { color: #9ab89a; margin: 8px 0 36px; font-size: 18px; text-align: center; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; width: min(860px, 100%); }
+    .mode {
+      display: block; text-decoration: none; color: inherit;
+      border-radius: 14px; padding: 28px 24px; min-height: 220px;
+      border: 2px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4);
+      transition: transform .12s, border-color .12s, background .12s;
+    }
+    .mode:hover, .mode:focus { transform: translateY(-3px); border-color: #ffe066; background: rgba(255,224,102,0.08); outline: none; }
+    .mode .ic { font-size: 44px; }
+    .mode h2 { font-size: 26px; margin: 10px 0 8px; color: #ffe066; }
+    .mode p { color: #c8d8c8; line-height: 1.45; }
+    .mode.coach { font-family: "VT323", monospace; border-color: rgba(51,255,102,0.35); background: rgba(0,30,10,0.55); }
+    .mode.coach h2 { color: #33ff66; font-size: 34px; }
+    .mode.coach p { color: #9fffb4; font-size: 20px; }
+    .mode.coach:hover, .mode.coach:focus { border-color: #33ff66; background: rgba(51,255,102,0.08); }
+    .go { display: inline-block; margin-top: 14px; font-weight: 700; }
+    footer { margin-top: 36px; color: #6a8a6a; font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>FUTBALL 11</h1>
+  <p class="sub">Escolha a modalidade</p>
+  <div class="modes">
+    <a class="mode" href="/jogador/" id="modo-jogador">
+      <div class="ic">⚽</div>
+      <h2>Modo Jogador</h2>
+      <p>Você joga com o time em campo: partida 11×11 em 3D, passe, chute, cruzamento e desarme. Teclado ou toque.</p>
+      <span class="go">Jogar ▶</span>
+    </a>
+    <a class="mode coach" href="/treinador/" id="modo-treinador">
+      <div class="ic">📋</div>
+      <h2>Modo Treinador · BEFOOT</h2>
+      <p>Você é o treinador: comece na Série F, escale o time, contrate, cuide das finanças e suba até a Série A.</p>
+      <span class="go">Comandar ▶</span>
+    </a>
+  </div>
+  <footer>Dica: dentro de cada modo há um caminho de volta para este menu.</footer>
+</body>
+</html>

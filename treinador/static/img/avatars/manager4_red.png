@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120px" height="120px" viewBox="0 0 120 120" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Gerente 4</title>
+    <g stroke="none" fill="none">
+        <!-- Fundo -->
+        <rect fill="#112211" x="0" y="0" width="120" height="120"></rect>
+        
+        <!-- Rosto -->
+        <rect fill="#EEDDCC" x="40" y="30" width="40" height="50"></rect>
+        
+        <!-- Cabelo/Boné -->
+        <rect fill="#00AA00" x="35" y="15" width="50" height="20"></rect>
+        <rect fill="#00AA00" x="30" y="25" width="60" height="10"></rect>
+        
+        <!-- Aba do boné -->
+        <rect fill="#008800" x="30" y="35" width="25" height="5"></rect>
+        
+        <!-- Olhos -->
+        <rect fill="#000000" x="45" y="45" width="10" height="5"></rect>
+        <rect fill="#000000" x="65" y="45" width="10" height="5"></rect>
+        
+        <!-- Boca -->
+        <rect fill="#990000" x="50" y="65" width="20" height="5"></rect>
+        
+        <!-- Jaqueta Esportiva -->
+        <rect fill="#00AA00" x="35" y="80" width="50" height="30"></rect>
+        
+        <!-- Listras na jaqueta -->
+        <rect fill="#FFFFFF" x="35" y="85" width="50" height="5"></rect>
+        <rect fill="#FFFFFF" x="35" y="95" width="50" height="5"></rect>
+        
+        <!-- Crachá/Emblema -->
+        <circle fill="#FFCC00" cx="45" cy="90" r="5"></circle>
+        <rect fill="#FFCC00" x="43" y="88" width="4" height="4"></rect>
+    </g>
+</svg>

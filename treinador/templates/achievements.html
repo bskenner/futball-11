@@ -1,0 +1,142 @@
+{% extends 'layout.html' %}
+
+{% block title %}Conquistas - BEFOOT{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-dark text-light mb-4 border-success">
+                <div class="card-header bg-success text-light d-flex justify-content-between align-items-center">
+                    <h3>
+                        <i class="fas fa-trophy"></i> Conquistas
+                    </h3>
+                    <a href="{{ url_for('game_view') }}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-dark border-success mb-3">
+                                <div class="card-header bg-success text-light">
+                                    <h4>Desbloqueadas ({{ achievements.unlocked|length }})</h4>
+                                </div>
+                                <div class="card-body">
+                                    {% if achievements.unlocked %}
+                                        <div class="row">
+                                            {% for achievement in achievements.unlocked %}
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="card bg-success text-light">
+                                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                                            <span>{{ achievement.name }}</span>
+                                                            <span class="badge bg-warning text-dark">Nível {{ achievement.level }}</span>
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <p class="card-text">{{ achievement.description }}</p>
+                                                            <p class="text-warning">
+                                                                <i class="fas fa-clock"></i> 
+                                                                Desbloqueado em: {{ achievement.unlock_date|default('Desconhecido') }}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-secondary">
+                                            <i class="fas fa-info-circle"></i> Você ainda não desbloqueou nenhuma conquista.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-dark border-secondary mb-3">
+                                <div class="card-header bg-secondary text-light">
+                                    <h4>Bloqueadas ({{ achievements.locked|length }})</h4>
+                                </div>
+                                <div class="card-body">
+                                    {% if achievements.locked %}
+                                        <div class="row">
+                                            {% for achievement in achievements.locked %}
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="card bg-secondary text-light opacity-75">
+                                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                                            <span>{{ achievement.name }}</span>
+                                                            <span class="badge bg-dark">Nível {{ achievement.level }}</span>
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <p class="card-text">{{ achievement.description }}</p>
+                                                            <p class="text-warning">
+                                                                <i class="fas fa-lock"></i> Bloqueado
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-success">
+                                            <i class="fas fa-check-circle"></i> Parabéns! Você desbloqueou todas as conquistas!
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-dark border-warning mt-3">
+                        <div class="card-header bg-warning text-dark">
+                            <h4>Estatísticas</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card bg-dark text-light">
+                                        <div class="card-body text-center">
+                                            <h5>Temporadas</h5>
+                                            <h2 class="text-warning">{{ game_state.manager.seasons }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card bg-dark text-light">
+                                        <div class="card-body text-center">
+                                            <h5>Promoções</h5>
+                                            <h2 class="text-success">{{ game_state.manager.promotions }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card bg-dark text-light">
+                                        <div class="card-body text-center">
+                                            <h5>Rebaixamentos</h5>
+                                            <h2 class="text-danger">{{ game_state.manager.relegations }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card bg-dark text-light">
+                                        <div class="card-body text-center">
+                                            <h5>Troféus</h5>
+                                            <h2 class="text-warning">{{ game_state.manager.trophies }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress mt-3" style="height: 25px;">
+                                {% set percentage = (achievements.unlocked|length / (achievements.unlocked|length + achievements.locked|length) * 100)|int %}
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ percentage }}%;" 
+                                     aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                    {{ percentage }}% Completado
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
