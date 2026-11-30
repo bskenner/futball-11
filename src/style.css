@@ -65,3 +65,74 @@ html, body {
 #stage.match-mode #game {
   pointer-events: none;
 }
+
+#app {
+  position: relative;
+}
+
+/* ── Touch controls (Modo Jogador) ── */
+.touch-controls {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-controls.visible { display: block; }
+.tc-stick {
+  position: absolute;
+  left: 4%;
+  bottom: 6%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  pointer-events: auto;
+  touch-action: none;
+}
+.tc-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(255, 224, 102, 0.75);
+}
+.tc-buttons {
+  position: absolute;
+  right: 3%;
+  bottom: 5%;
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 10px;
+  pointer-events: auto;
+}
+.tc-btn, .tc-menu {
+  font: 700 11px "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  border-radius: 50%;
+  width: 62px;
+  height: 62px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+.tc-btn.on { background: rgba(255, 224, 102, 0.8); color: #13231a; }
+.b-shoot { background: rgba(200, 50, 50, 0.6); }
+.b-pass { background: rgba(40, 140, 70, 0.6); }
+.tc-menu {
+  position: absolute;
+  top: 12%;
+  right: 2%;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  padding: 6px 10px;
+  pointer-events: auto;
+}

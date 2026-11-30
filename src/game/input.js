@@ -1,7 +1,9 @@
 const keys = new Set();
+const downAt = new Map();
 
 export function initInput() {
   window.addEventListener('keydown', (e) => {
+    if (!keys.has(e.code)) downAt.set(e.code, performance.now());
     keys.add(e.code);
     // Prevent page scroll on game keys
     if (
@@ -14,12 +16,33 @@ export function initInput() {
     }
   });
   window.addEventListener('keyup', (e) => {
-    keys.delete(e.code);
+    // Very quick taps could start and end between two frames and be missed;
+    // keep them "down" for at least ~2 frames.
+    const held = performance.now() - (downAt.get(e.code) || 0);
+    if (held < 40) {
+      const code = e.code;
+      setTimeout(() => keys.delete(code), 40 - held);
+    } else {
+      keys.delete(e.code);
+    }
   });
   window.addEventListener('blur', () => keys.clear());
 }
 
+/** Virtual (touch) keys — merged with the physical keyboard. */
+const virtualKeys = new Set();
+
+export function setVirtualKey(code, down) {
+  if (down) virtualKeys.add(code);
+  else virtualKeys.delete(code);
+}
+
+export function clearVirtualKeys() {
+  virtualKeys.clear();
+}
+
 export function isDown(code) {
+  if (virtualKeys.has(code)) return true;
   return keys.has(code);
 }
 

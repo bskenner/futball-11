@@ -4,6 +4,8 @@ import { initInput, isDown } from './game/input.js';
 import { createMatch, updateMatch } from './game/match.js';
 import { clear } from './game/render.js';
 import { drawMatchHud, clearHud } from './game/hud.js';
+import { createTouchControls, isTouchDevice } from './game/touch.js';
+import { createCoachMode } from './coach/ui.js';
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -33,9 +35,64 @@ function setMode(mode) {
 }
 setMode('menu');
 
-/** @type {'title' | 'select' | 'match'} */
+/** @type {'title' | 'select' | 'match' | 'coach'} */
 let screen = 'title';
 let selectedIndex = 0;
+/** Main menu option: 0 = Modo Jogador, 1 = Modo Treinador */
+let modeIndex = 0;
+/** Last tap/click on the stage, in canvas coordinates (consumed per frame). */
+let tap = null;
+
+const touch = createTouchControls(stage);
+const useTouch = isTouchDevice();
+touch.onMenu(() => backToTitle());
+
+const coachRoot = document.getElementById('coach');
+const coach = createCoachMode(coachRoot, {
+  onExit: () => {
+    screen = 'title';
+    stage.style.display = '';
+  },
+});
+
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.touch-controls')) return;
+  const r = canvas.getBoundingClientRect();
+  tap = {
+    x: ((e.clientX - r.left) / r.width) * canvas.width,
+    y: ((e.clientY - r.top) / r.height) * canvas.height,
+  };
+});
+
+function consumeTap() {
+  const t = tap;
+  tap = null;
+  return t;
+}
+
+function inRect(t, x, y, w, h) {
+  return t && t.x >= x && t.x <= x + w && t.y >= y && t.y <= y + h;
+}
+
+function backToTitle() {
+  screen = 'title';
+  match = null;
+  clearHud(ctx, canvas);
+  touch.show(false);
+  setMode('menu');
+}
+
+function startMode(i) {
+  if (i === 0) {
+    screen = 'select';
+    selectedIndex = 0;
+    setMode('menu');
+  } else {
+    screen = 'coach';
+    stage.style.display = 'none';
+    coach.show();
+  }
+}
 let match = null;
 let enterLatch = false;
 let titlePulse = 0;
@@ -204,23 +261,44 @@ function drawTitle(dt) {
   ctx.font = '12px Segoe UI, system-ui, sans-serif';
   ctx.fillText('K muda de função conforme o contexto', rightCol, colTop + 140);
 
-  ctx.textAlign = 'center';
-  const blink = Math.sin(titlePulse * 4) > 0 ? 1 : 0.35;
-  ctx.globalAlpha = blink;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 20px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Pressione ENTER para escolher o time', canvas.width / 2, 560);
-  ctx.globalAlpha = 1;
+  // Mode choice
+  const t = consumeTap();
+  const optW = 290;
+  const optH = 62;
+  const optY = 522;
+  const opts = [
+    { title: 'MODO JOGADOR', sub: 'Você joga com o time em campo' },
+    { title: 'MODO TREINADOR', sub: 'Escale, mude a tática e substitua' },
+  ];
+  if (consumeLeft() || consumeUp()) modeIndex = (modeIndex + 1) % 2;
+  if (consumeRight() || consumeDown()) modeIndex = (modeIndex + 1) % 2;
+  let chosen = consumeEnter() ? modeIndex : -1;
+  opts.forEach((o, i) => {
+    const x = canvas.width / 2 - optW - 12 + i * (optW + 24);
+    if (inRect(t, x, optY, optW, optH)) {
+      modeIndex = i;
+      chosen = i;
+    }
+    const on = i === modeIndex;
+    ctx.fillStyle = on ? 'rgba(255,224,102,0.22)' : 'rgba(0,0,0,0.45)';
+    ctx.fillRect(x, optY, optW, optH);
+    ctx.lineWidth = on ? 3 : 1;
+    ctx.strokeStyle = on ? '#ffe066' : 'rgba(255,255,255,0.25)';
+    ctx.strokeRect(x, optY, optW, optH);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = on ? '#ffe066' : '#ffffff';
+    ctx.font = 'bold 20px Segoe UI, system-ui, sans-serif';
+    ctx.fillText((on ? '▶ ' : '') + o.title, x + optW / 2, optY + 22);
+    ctx.fillStyle = '#c8d8c8';
+    ctx.font = '13px Segoe UI, system-ui, sans-serif';
+    ctx.fillText(o.sub, x + optW / 2, optY + 45);
+  });
 
   ctx.fillStyle = '#6a8a6a';
   ctx.font = '13px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('v1 · arte original · clubes fictícios', canvas.width / 2, 600);
+  ctx.fillText('← → escolher modo · Enter (ou toque) para começar · clubes fictícios', canvas.width / 2, 610);
 
-  if (consumeEnter()) {
-    screen = 'select';
-    selectedIndex = 0;
-    setMode('menu');
-  }
+  if (chosen >= 0) startMode(chosen);
 }
 
 function drawSelect() {
@@ -235,7 +313,7 @@ function drawSelect() {
 
   ctx.fillStyle = '#9ab89a';
   ctx.font = '14px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('← → navegar · Enter confirmar · adversário aleatório', canvas.width / 2, 90);
+  ctx.fillText('← → navegar · Enter (ou toque) confirmar · Esc voltar · adversário aleatório', canvas.width / 2, 90);
 
   const cols = 4;
   const cardW = 200;
@@ -249,11 +327,27 @@ function drawSelect() {
   if (consumeUp()) selectedIndex = (selectedIndex + TEAMS.length - cols) % TEAMS.length;
   if (consumeDown()) selectedIndex = (selectedIndex + cols) % TEAMS.length;
 
+  const t = consumeTap();
+  let tapped = false;
+  if (inRect(t, 20, 20, 110, 40) || isDown('Escape')) {
+    screen = 'title';
+    return;
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(20, 20, 110, 40);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('← Voltar', 75, 41);
+
   TEAMS.forEach((team, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
     const x = startX + col * (cardW + gap);
     const y = startY + row * (cardH + gap);
+    if (inRect(t, x, y, cardW, cardH)) {
+      tapped = true;
+      selectedIndex = i;
+    }
     const selected = i === selectedIndex;
 
     ctx.fillStyle = selected ? 'rgba(255,224,102,0.15)' : 'rgba(0,0,0,0.35)';
@@ -284,13 +378,14 @@ function drawSelect() {
     ctx.fillText(team.short, x + cardW / 2, y + 120);
   });
 
-  if (consumeEnter()) {
+  if (consumeEnter() || tapped) {
     const home = TEAMS[selectedIndex];
     const away = pickAwayTeam(home);
     match = createMatch(home, away);
     screen = 'match';
     setMode('match');
     ensureMatch3d();
+    touch.show(useTouch);
   }
 }
 
@@ -323,12 +418,15 @@ function frame(now) {
       match3d.render(match);
       drawMatchHud(ctx, canvas, match, match.ball.x);
     }
-    if (match.phase === 'fulltime' && consumeEnter()) {
-      screen = 'title';
-      match = null;
-      clearHud(ctx, canvas);
-      setMode('menu');
+    const t = consumeTap();
+    if (isDown('Escape')) {
+      backToTitle();
+    } else if (match.phase === 'fulltime' && (consumeEnter() || t)) {
+      backToTitle();
     }
+  } else if (screen === 'coach') {
+    // DOM-driven; nothing to draw on the canvas
+    tap = null;
   }
 
   requestAnimationFrame(frame);

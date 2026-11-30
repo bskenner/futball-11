@@ -392,6 +392,6 @@ export function drawMatchHud(ctx, canvas, match, camX) {
     ctx.fillText(result, canvas.width / 2, canvas.height / 2 + 50);
     ctx.fillStyle = '#c8d6c8';
     ctx.font = '16px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('Pressione Enter para voltar ao título', canvas.width / 2, canvas.height / 2 + 90);
+    ctx.fillText('Enter (ou toque) para voltar ao menu', canvas.width / 2, canvas.height / 2 + 90);
   }
 }

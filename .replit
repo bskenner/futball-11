@@ -1,0 +1,27 @@
+# Futball 11 — Replit config (Vite dev server)
+modules = ["nodejs-24", "web"]
+run = "npm install && npm run dev"
+
+[nix]
+channel = "stable-24_05"
+
+[[ports]]
+localPort = 5173
+externalPort = 80
+
+[deployment]
+deploymentTarget = "static"
+build = ["sh", "-c", "npm install && npm run build"]
+publicDir = "dist"
+
+[workflows]
+runButton = "Futball 11"
+
+[[workflows.workflow]]
+name = "Futball 11"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm install && npm run dev"
+waitForPort = 5173
