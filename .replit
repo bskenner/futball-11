@@ -1,6 +1,7 @@
-# Futball 11 — Modo Jogador (Vite/Three.js) + Modo Treinador (BEFOOT/Flask)
-# Um único servidor Flask na porta 5000 serve tudo.
-modules = ["python-3.11", "nodejs-24"]
+# Futba11 / Futball 11 — Modo Jogador (3D, pré-compilado em jogador_build/)
+# + Modo Treinador (BEFOOT/Flask). Um único servidor Flask na porta 5000.
+# Run só precisa de Python; Node não é necessário (veja README para recompilar).
+modules = ["python-3.11"]
 run = "bash scripts/start.sh"
 
 [nix]
@@ -12,14 +13,14 @@ externalPort = 80
 
 [deployment]
 deploymentTarget = "autoscale"
-build = ["bash", "-c", "npm install --no-audit --no-fund && npm run build && python -m pip install --disable-pip-version-check -r requirements.txt"]
+build = ["bash", "-c", "python -m pip install --disable-pip-version-check --no-input -r requirements.txt"]
 run = ["gunicorn", "--bind", "0.0.0.0:5000", "server:application"]
 
 [workflows]
-runButton = "Futball 11"
+runButton = "Futba11"
 
 [[workflows.workflow]]
-name = "Futball 11"
+name = "Futba11"
 author = "agent"
 
 [[workflows.workflow.tasks]]
@@ -29,4 +30,4 @@ waitForPort = 5000
 
 [postMerge]
 path = "scripts/post-merge.sh"
-timeoutMs = 300000
+timeoutMs = 180000

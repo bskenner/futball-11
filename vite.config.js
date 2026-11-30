@@ -15,6 +15,10 @@ export default defineConfig({
     allowedHosts: true,
   },
   build: {
+    // Prebuilt output is committed so Replit's Run only needs Python.
+    // (Not named dist/ on purpose.) Rebuild with `npm run build`.
+    outDir: 'jogador_build',
+    emptyOutDir: true,
     chunkSizeWarningLimit: 900,
   },
 });

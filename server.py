@@ -2,7 +2,7 @@
 Futball 11 — servidor único (Flask, porta 5000).
 
   /            menu principal (portal/index.html)
-  /jogador/    Modo Jogador: jogo 3D (build do Vite em dist/)
+  /jogador/    Modo Jogador: jogo 3D (build do Vite em jogador_build/, versionado)
   /treinador/  Modo Treinador: BEFOOT (app Flask original em treinador/)
   /static/...  arquivos estáticos do BEFOOT (o BEFOOT usa caminhos /static absolutos)
 
@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TREINADOR = os.path.join(ROOT, "treinador")
-DIST = os.path.join(ROOT, "dist")
+DIST = os.path.join(ROOT, "jogador_build")  # build do Vite versionado no repo
 PORTAL = os.path.join(ROOT, "portal")
 
 # BEFOOT precisa de um banco SQLAlchemy. No Replit original vinha do
