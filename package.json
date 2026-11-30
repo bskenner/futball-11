@@ -1,5 +1,5 @@
 {
-  "name": "futball-11",
+  "name": "futba11",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
   "devDependencies": {
     "vite": "8.4.0"
   },
-  "description": "Futball 11 — Modo Jogador (3D) + Modo Treinador (BEFOOT)",
+  "description": "Futba11 — Modo Jogador (3D) + Modo Treinador (BEFOOT)",
   "dependencies": {
     "three": "^0.170.0"
   }

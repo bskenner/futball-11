@@ -1,5 +1,5 @@
 /**
- * Futball 11 — match simulation (WE2002-spirited football).
+ * Futba11 — match simulation (WE2002-spirited football).
  * Authoritative 2D pitch + ball height; render3d syncs visuals.
  */
 import { FORMATION_442 } from './teams.js';

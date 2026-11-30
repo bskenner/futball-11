@@ -1,5 +1,5 @@
 /**
- * Futball 11 — Three.js / WebGL match renderer.
+ * Futba11 — Three.js / WebGL match renderer.
  * Gameplay stays in match.js (2D pitch coords); this syncs visuals each frame.
  * Visual target: classic Winning Eleven 2002 daylight tele look (bright, readable).
  */

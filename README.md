@@ -1,4 +1,4 @@
-# Futball 11
+# Futba11
 
 Jogo de futebol no navegador com **duas modalidades**, escolhidas no menu principal (`/`):
 
@@ -83,7 +83,7 @@ No toque aparecem um **direcional virtual** (esquerda) e os botões **PASSE, CHU
 3. **Simular Próxima Partida**: a partida aparece ao vivo com narração e sons (Normal / Rápido / Super Rápido). No intervalo dá para fazer até 3 substituições.
 4. Veja o resultado, os outros jogos da rodada e a classificação; acompanhe mídia, conquistas, histórico e estatísticas. Os melhores sobem de divisão.
 
-O link **Menu Futball 11** no topo do BEFOOT volta ao menu principal. Arquitetura original do BEFOOT: `treinador/replit.md`.
+O link **Menu Futba11** no topo do BEFOOT volta ao menu principal. Arquitetura original do BEFOOT: `treinador/replit.md`.
 
 ## Estrutura
 

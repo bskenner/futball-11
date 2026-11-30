@@ -175,7 +175,7 @@ function drawTitle(dt) {
   const bob = Math.sin(titlePulse * 2) * 4;
   ctx.fillStyle = '#ffe066';
   ctx.font = 'bold 64px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('FUTBALL 11', canvas.width / 2, 130 + bob);
+  ctx.fillText('FUTBA11', canvas.width / 2, 130 + bob);
 
   ctx.fillStyle = '#9ab89a';
   ctx.font = '18px Segoe UI, system-ui, sans-serif';

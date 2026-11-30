@@ -1,5 +1,5 @@
 """
-Futball 11 — servidor único (Flask, porta 5000).
+Futba11 — servidor único (Flask, porta 5000).
 
   /            menu principal (portal/index.html)
   /jogador/    Modo Jogador: jogo 3D (build do Vite em jogador_build/, versionado)
@@ -82,5 +82,5 @@ if __name__ == "__main__":
     from werkzeug.serving import run_simple
 
     port = int(os.environ.get("PORT", "5000"))
-    print(f"Futball 11 em http://0.0.0.0:{port}/  (jogador: /jogador/  treinador: /treinador/)")
+    print(f"Futba11 em http://0.0.0.0:{port}/  (jogador: /jogador/  treinador: /treinador/)")
     run_simple("0.0.0.0", port, application, threaded=True, use_reloader=False)

@@ -1,4 +1,4 @@
-# Futba11 / Futball 11 — Modo Jogador (3D, pré-compilado em jogador_build/)
+# Futba11 — Modo Jogador (3D, pré-compilado em jogador_build/)
 # + Modo Treinador (BEFOOT/Flask). Um único servidor Flask na porta 5000.
 # Run só precisa de Python; Node não é necessário (veja README para recompilar).
 modules = ["python-3.11"]
