@@ -1489,6 +1489,11 @@ function roleVariant(p) {
  */
 function refreshTeamTactics(match) {
   match._tactics = match._tactics || { home: {}, away: {} };
+  const curOwner = match.ball.owner ? match.ball.owner.id : null;
+  if (curOwner !== match._lastOwnerId) {
+    match._lastOwnerId = curOwner;
+    match._ownSince = match.playAccum || 0;
+  }
   for (const side of ['home', 'away']) {
     const ball = match.ball;
     const teamHasBall = !!(ball.owner && ball.owner.teamSide === side);
@@ -1523,15 +1528,37 @@ function refreshTeamTactics(match) {
       p.markId = null;
     }
     const byDist = [...outfield].sort((a, b) => dist(a, ball) - dist(b, ball));
+    let pressTrigger = false;
     if (!teamHasBall) {
-      const pressRange = side === 'away' ? 260 : 230;
+      // Gatilhos de pressão: adversário de costas, encostado na lateral ou acabou de dominar
+      const owner = ball.owner;
+      if (owner) {
+        const f = facingVector(owner);
+        const backToGoal = f.x * attackDirOf(owner.teamSide) < -0.35;
+        const touchline = owner.y < 55 || owner.y > PITCH.h - 55;
+        const fresh = (match.playAccum || 0) - (match._ownSince || 0) < 0.6;
+        pressTrigger = backToGoal || touchline || fresh;
+      }
+      const pressRange = (side === 'away' ? 260 : 230) + (pressTrigger ? 90 : 0);
       if (byDist[0] && dist(byDist[0], ball) < pressRange) {
         byDist[0].defRole = 'press';
       }
       if (byDist[1] && dist(byDist[1], ball) < pressRange + 40) {
-        byDist[1].defRole = 'cover';
+        // com gatilho, o segundo homem também aperta (dobra a marcação)
+        byDist[1].defRole = pressTrigger && side === 'away' && dist(byDist[1], ball) < 150 ? 'press' : 'cover';
       }
     }
+
+    // Linha de impedimento: zagueiros alinhados numa mesma altura
+    let lineX = blockX - ad * 120;
+    if (!teamHasBall) {
+      // não ficar à frente da bola; sobe quando a bola vai para trás
+      const goalSideOfBall = ball.x - ad * 45;
+      lineX = ad > 0 ? Math.min(lineX, goalSideOfBall) : Math.max(lineX, goalSideOfBall);
+      if (ball.owner && ((ball.owner.vx || 0) * ad > 60)) lineX += ad * 20; // adversário recuando: sobe a linha
+    }
+    const minLine = own + ad * 95;
+    lineX = ad > 0 ? Math.max(lineX, minLine) : Math.min(lineX, minLine);
 
     // Mark assignment: prioritize threats in our box, then nearest attackers
     assignMarks(match, side);
@@ -1540,6 +1567,8 @@ function refreshTeamTactics(match) {
       teamHasBall,
       loose,
       blockX,
+      lineX,
+      pressTrigger,
       ballSideY,
       ad,
       own,
@@ -1717,6 +1746,11 @@ function shapeTarget(match, p, tact) {
         tx = lerp(tx, ownGoalX(p.teamSide) + ad * 40, 0.2);
       }
     }
+  }
+
+  // Defensores seguram a linha de impedimento (exceto bola dentro da área)
+  if (line === 'def' && !teamHasBall && tact.lineX != null && !inPenaltyBox(ball.x, ball.y, p.teamSide)) {
+    tx = lerp(tx, tact.lineX, 0.75);
   }
 
   // Occasional FB overlap only when team has ball & wing is advanced
@@ -1979,7 +2013,11 @@ function updateAIPlayer(match, p, dt) {
       // Decision delay: away slightly snappier but still readable
       p.aiThink = isAway ? 0.22 + Math.random() * 0.28 : 0.3 + Math.random() * 0.35;
 
-      if (q > 0.62 && goalDist < 230 && Math.random() < 0.7) {
+      const inOwnHalf = Math.abs(p.x - tact.own) < PITCH.w * 0.45;
+      if (isAway && inOwnHalf && Math.random() < 0.6) {
+        // Construção: passe curto e seguro na própria metade
+        tryPass(match, p, false, 0.38 + Math.random() * 0.15);
+      } else if (q > 0.62 && goalDist < 230 && Math.random() < 0.7) {
         tryShoot(match, p, 0.5 + q * 0.45);
       } else if (wide && goalDist < 340 && Math.abs(p.y - PITCH.h / 2) > 140 && Math.random() < 0.4) {
         tryCross(match, p, 0.6 + Math.random() * 0.3);
@@ -2081,7 +2119,34 @@ function updateAIPlayer(match, p, dt) {
         t: 1.8,
       };
     }
-  } else if (isAway && ball.owner && ball.owner.teamSide === 'away') {
+  }
+  const owner = ball.owner;
+  if (owner && owner.teamSide === p.teamSide && owner.id !== p.id && !p.runTarget) {
+    // Ultrapassagem do lateral por fora do meia do mesmo lado
+    const sameWing =
+      (p.role === 'RB' && owner.role === 'RM') || (p.role === 'LB' && owner.role === 'LM');
+    if (sameWing && dist(p, owner) < 170 && (owner.x - p.x) * ad > -10 && Math.random() < dt * 0.9) {
+      const wideY = p.role === 'RB' ? 40 : PITCH.h - 40;
+      p.runTarget = { x: clamp(owner.x + ad * 120, 40, PITCH.w - 40), y: wideY, t: 1.9 };
+      p.overlap = true;
+    }
+    // Infiltração do meia de chegada na área quando a bola está na ponta, no terço final
+    const finalThird = Math.abs(owner.x - tact.opp) < 330;
+    const wideBall = Math.abs(owner.y - PITCH.h / 2) > 150;
+    if (roleVariant(p) === 'box' && finalThird && wideBall && Math.random() < dt * 0.8) {
+      p.runTarget = { x: clamp(tact.opp - ad * 90, 40, PITCH.w - 40), y: PITCH.h / 2 + (Math.random() - 0.5) * 80, t: 1.6 };
+    }
+  }
+  if (isAway && owner && owner.teamSide === 'away' && Math.abs(owner.x - tact.own) < PITCH.w * 0.45) {
+    // Saída de bola: volante oferece linha de passe, zagueiros abrem
+    if (roleVariant(p) === 'hold') {
+      sx = lerp(sx, owner.x + ad * 70, 0.5);
+      sy = lerp(sy, owner.y + (owner.y < PITCH.h / 2 ? 90 : -90), 0.4);
+    } else if (p.role === 'CB' && owner.isGK) {
+      sy = lerp(sy, p.homeY < PITCH.h / 2 ? PITCH.h * 0.22 : PITCH.h * 0.78, 0.6);
+    }
+  }
+  if (isAway && ball.owner && ball.owner.teamSide === 'away') {
     // Away support: offer ahead of ball for through
     if (p.role === 'ST' || roleVariant(p) === 'box') {
       sx = lerp(sx, ball.owner.x + ad * 90, 0.4);
