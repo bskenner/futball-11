@@ -14,6 +14,10 @@ import {
   wantsPass,
   wantsShoot,
   wantsCross,
+  wantsThrough,
+  wantsClose,
+  wantsSwitch,
+  wantsSecondPress,
   isDown,
   resetLatches,
 } from './input.js';
@@ -1008,22 +1012,22 @@ function attemptFirstTouch(match, player, poke = false) {
 }
 
 function updateChargeAction(match, player, sprint, dt) {
-  const passDown = wantsPass();
   const shootDown = wantsShoot();
+  const throughDown = wantsThrough();
   const crossDown = wantsCross();
+  const passDown = wantsPass();
 
-  if (shootDown || passDown || crossDown) {
-    const action = shootDown ? 'shoot' : crossDown ? 'cross' : 'pass';
+  if (shootDown || throughDown || crossDown || passDown) {
+    const action = shootDown ? 'shoot' : throughDown ? 'through' : crossDown ? 'cross' : 'pass';
     if (match.chargeAction !== action) {
       match.chargeAction = action;
-      match.chargePower = 0.1;
+      match.chargePower = 0.12;
     } else {
-      const rate = action === 'shoot' ? 0.9 : action === 'cross' ? 1.15 : 1.3;
+      const rate = action === 'shoot' ? 0.95 : action === 'cross' ? 1.1 : action === 'through' ? 1.2 : 1.35;
       match.chargePower = clamp(match.chargePower + dt * rate, 0, 1);
     }
-    consumePass();
-    consumeShoot();
-    consumeCross();
+    // Um-dois: durante a carga do passe, o botão de troca (Q / L1) pede "tabela".
+    if (action === 'pass' && wantsSwitch()) match._oneTwoArmed = true;
     return;
   }
 
@@ -1033,13 +1037,134 @@ function updateChargeAction(match, player, sprint, dt) {
     match.chargePower = 0;
     match.chargeAction = null;
     if (action === 'shoot') tryShoot(match, player, pow);
-    else if (action === 'cross') tryCross(match, player, pow);
+    else if (action === 'cross') tryLoftedPass(match, player, pow);
+    else if (action === 'through') tryThroughBall(match, player, pow, sprint);
+    else if (match._oneTwoArmed) doOneTwo(match, player, pow);
     else tryPass(match, player, false, pow);
+    match._oneTwoArmed = false;
+    match._switchSuppress = wantsSwitch() ? 1 : 0;
     return;
   }
 
   match.chargePower = 0;
   match.chargeAction = null;
+}
+
+/** Direção de mira: analógico/setas se houver direção; senão, para onde o jogador olha. */
+function aimDir(player) {
+  const mv = moveVector();
+  if (Math.hypot(mv.x, mv.y) > 0.3) return normalize(mv.x, mv.y);
+  return facingVector(player);
+}
+
+/** Passe em profundidade: bola no espaço à frente de um companheiro que corre. */
+function tryThroughBall(match, player, powerMul = 0.6, lofted = false) {
+  const ad = attackDirOf(player.teamSide);
+  const dir = aimDir(player);
+  let best = null;
+  let bestScore = -Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
+    const dx = p.x - player.x;
+    const dy = p.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 30 || d > 520) continue;
+    const nd = normalize(dx, dy);
+    const align = nd.x * dir.x + nd.y * dir.y;
+    if (align < 0.35) continue;
+    const forward = dx * ad;
+    const score = align * 140 + forward * 0.8 + openness(match, p) * 50 - d * 0.05;
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  let aimX;
+  let aimY;
+  let lead = 70 + powerMul * 90;
+  if (best) {
+    aimX = best.x + best.vx * 0.45 + ad * lead;
+    aimY = best.y + best.vy * 0.45;
+    best.runTarget = { x: clamp(aimX + ad * 20, 25, PITCH.w - 25), y: clamp(aimY, 25, PITCH.h - 25), t: 1.8 };
+  } else {
+    const d = 180 + powerMul * 160;
+    aimX = player.x + dir.x * d + ad * 40;
+    aimY = player.y + dir.y * d;
+  }
+  aimX = clamp(aimX, 12, PITCH.w - 12);
+  aimY = clamp(aimY, 12, PITCH.h - 12);
+  const d = Math.hypot(aimX - player.x, aimY - player.y);
+  const passQ = player.attr ? player.attr.passing : 0.7;
+  const speed = clamp((250 + d * 0.55) * (0.8 + powerMul * 0.4) * (0.9 + passQ * 0.15), 200, 600);
+  releaseBall(match, player, speed, aimX, aimY, {
+    loft: lofted ? clamp(90 + d * 0.25, 110, 230) : 0,
+    startZ: lofted ? BALL_REST_Z + 4 : BALL_REST_Z,
+    receiverId: best ? best.id : null,
+    looseTime: 0.16,
+    kind: 'pass',
+  });
+  match.lastPassTime = match.playAccum;
+  match.lastPassKind = lofted ? 'through-lob' : 'through';
+}
+
+/** Lançamento (◯/W): bola alta para um companheiro; perto da linha de fundo vira cruzamento. */
+function tryLoftedPass(match, player, powerMul = 0.7) {
+  const ad = attackDirOf(player.teamSide);
+  const goalDist = Math.abs(oppGoalX(player.teamSide) - player.x);
+  const wide = Math.abs(player.y - PITCH.h / 2) > 150;
+  if (goalDist < 330 && wide) {
+    tryCross(match, player, powerMul);
+    match.lastPassKind = 'cross';
+    return;
+  }
+  const dir = aimDir(player);
+  let best = null;
+  let bestScore = -Infinity;
+  for (const p of match.players) {
+    if (p.teamSide !== player.teamSide || p.id === player.id || p.isGK) continue;
+    const dx = p.x - player.x;
+    const dy = p.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 60 || d > 560) continue;
+    const nd = normalize(dx, dy);
+    const align = nd.x * dir.x + nd.y * dir.y;
+    if (align < 0.3) continue;
+    const score = align * 130 + dx * ad * 0.4 + openness(match, p) * 60 - d * 0.04;
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  let aimX;
+  let aimY;
+  if (best) {
+    aimX = best.x + best.vx * 0.5 + ad * 15;
+    aimY = best.y + best.vy * 0.5;
+  } else {
+    const d = 200 + powerMul * 180;
+    aimX = player.x + dir.x * d;
+    aimY = player.y + dir.y * d;
+  }
+  const d = Math.hypot(aimX - player.x, aimY - player.y);
+  const speed = clamp((170 + d * 0.42) * (0.75 + powerMul * 0.45), 160, 520);
+  const loft = clamp(150 + d * 0.32 + powerMul * 60, 160, 340);
+  releaseBall(match, player, speed, aimX, aimY, {
+    loft,
+    startZ: BALL_REST_Z + 6,
+    receiverId: best ? best.id : null,
+    looseTime: 0.25,
+  });
+  match.lastPassKind = 'lob';
+}
+
+/** Um-dois (tabela): passe curto e o passador dispara para frente para receber de volta. */
+function doOneTwo(match, player, powerMul = 0.5) {
+  const ad = attackDirOf(player.teamSide);
+  tryPass(match, player, false, Math.min(powerMul, 0.5));
+  const receiverId = match.ball.passReceiverId;
+  match._oneTwo = { passerId: player.id, receiverId, t: 2.2 };
+  player.runTarget = { x: clamp(player.x + ad * 170, 25, PITCH.w - 25), y: player.y, t: 1.8 };
+  match.lastPassKind = 'one-two';
 }
 
 function updateHuman(match, dt) {
@@ -1080,8 +1205,38 @@ function updateHuman(match, dt) {
   else if (sprint) spdMul = 1.32;
   const spd = player.speed * spdMul * (0.55 + 0.45 * player.stamina);
 
-  player.vx = mv.x * spd;
-  player.vy = mv.y * spd;
+  // Domínio / drible curto (C, Espaço, R2): anda mais devagar com a bola colada ao pé
+  const closeCtrl = wantsClose() && match.ball.owner === player;
+  player.closeCtrl = closeCtrl;
+  player.vx = mv.x * spd * (closeCtrl ? 0.62 : 1);
+  player.vy = mv.y * spd * (closeCtrl ? 0.62 : 1);
+
+  // Defesa: segurar o botão de pressão leva o jogador até o portador; profundidade chama o 2º marcador
+  match.secondPressId = null;
+  if (defending && match.phase === 'play') {
+    const carrier = match.ball.owner;
+    if (wantsTackle() && Math.hypot(mv.x, mv.y) < 0.2) {
+      const n = normalize(carrier.x - player.x, carrier.y - player.y);
+      const dd = dist(player, carrier);
+      if (dd > 22) {
+        player.vx = n.x * spd * 0.95;
+        player.vy = n.y * spd * 0.95;
+      }
+    }
+    if (wantsSecondPress()) {
+      let best = null;
+      let bd = Infinity;
+      for (const q of match.players) {
+        if (q.teamSide !== 'home' || q.isGK || q.id === player.id) continue;
+        const dq = dist(q, carrier);
+        if (dq < bd) { bd = dq; best = q; }
+      }
+      if (best) {
+        match.secondPressId = best.id;
+        best.runTarget = { x: carrier.x + carrier.vx * 0.2, y: carrier.y + carrier.vy * 0.2, t: 0.25 };
+      }
+    }
+  }
 
   if (sprint && (Math.abs(mv.x) > 0.1 || Math.abs(mv.y) > 0.1)) {
     player.stamina = clamp(player.stamina - dt * 0.085, 0.28, 1);
@@ -1101,6 +1256,18 @@ function updateHuman(match, dt) {
   const onSetPiece = setPhases.includes(match.phase);
 
   if (match.ball.owner === player) {
+    const ot = match._oneTwo;
+    if (ot && ot.receiverId === player.id) {
+      const passer = match.players.find((q) => q.id === ot.passerId);
+      if (passer) {
+        const ad = attackDirOf(player.teamSide);
+        const tx = passer.x + passer.vx * 0.35 + ad * 25;
+        const ty = passer.y + passer.vy * 0.35;
+        releaseBall(match, player, clamp(230 + Math.hypot(tx - player.x, ty - player.y) * 0.5, 220, 480), tx, ty, { receiverId: passer.id, looseTime: 0.16 });
+      }
+      match._oneTwo = null;
+      return;
+    }
     updateChargeAction(match, player, sprint, dt);
     // Sprint dribble risk — occasional heavy touch
     if (sprint && Math.hypot(player.vx, player.vy) > 130 && Math.random() < dt * 0.35) {
@@ -1615,6 +1782,21 @@ function updateAIPlayer(match, p, dt) {
 
   // ——— On the ball ———
   if (hasBall) {
+    const ot = match._oneTwo;
+    if (ot && ot.receiverId === p.id && p.isHumanSide) {
+      ot.t -= dt;
+      const passer = match.players.find((q) => q.id === ot.passerId);
+      if (passer && ot.t > 0) {
+        const ad = attackDirOf(p.teamSide);
+        const tx = passer.x + passer.vx * 0.35 + ad * 25;
+        const ty = passer.y + passer.vy * 0.35;
+        const d = Math.hypot(tx - p.x, ty - p.y);
+        releaseBall(match, p, clamp(230 + d * 0.5, 220, 480), tx, ty, { receiverId: passer.id, looseTime: 0.16 });
+        passer.runTarget = { x: clamp(passer.x + ad * 60, 25, PITCH.w - 25), y: passer.y, t: 1.0 };
+      }
+      match._oneTwo = null;
+      return;
+    }
     const q = shootQuality(match, p);
     const underPressure = openness(match, p) < 0.32;
     const goalDist = Math.abs(oppX - p.x);
@@ -2326,6 +2508,10 @@ function trackPhaseSounds(match) {
 }
 
 export function updateMatch(match, dt) {
+  if (match._oneTwo) {
+    match._oneTwo.t -= dt;
+    if (match._oneTwo.t <= 0) match._oneTwo = null;
+  }
   trackPhaseSounds(match);
   if (match.phase === 'fulltime') return;
 

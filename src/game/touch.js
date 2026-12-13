@@ -5,12 +5,14 @@
 import { setVirtualKey, clearVirtualKeys } from './input.js';
 
 const BUTTONS = [
-  { label: 'PASSE', code: 'KeyL', cls: 'b-pass' },
-  { label: 'CHUTE', code: 'KeyK', cls: 'b-shoot' },
-  { label: 'CRUZ.', code: 'KeyO', cls: 'b-cross' },
-  { label: 'CORRE', code: 'KeyP', cls: 'b-sprint' },
-  { label: 'CARR.', code: 'Semicolon', cls: 'b-slide' },
-  { label: 'TROCA', code: 'KeyJ', cls: 'b-switch' },
+  { label: 'PROF.', code: 'KeyS', cls: 'b-through' },
+  { label: 'CRUZ.', code: 'KeyW', cls: 'b-cross' },
+  { label: 'PASSE', code: 'KeyA', cls: 'b-pass' },
+  { label: 'CHUTE', code: 'KeyD', cls: 'b-shoot' },
+  { label: 'CORRE', code: 'ShiftLeft', cls: 'b-sprint' },
+  { label: 'TROCA', code: 'KeyQ', cls: 'b-switch' },
+  { label: 'CARR.', code: 'KeyE', cls: 'b-slide' },
+  { label: 'DOMÍN.', code: 'KeyC', cls: 'b-close' },
 ];
 
 export function isTouchDevice() {

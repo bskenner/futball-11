@@ -1,6 +1,6 @@
 import './style.css';
 import { TEAMS } from './game/teams.js';
-import { initInput, isDown } from './game/input.js';
+import { initInput, isDown, beginInputFrame, setMatchActions } from './game/input.js';
 import { createMatch, updateMatch, manualSwitch, DIFFICULTIES } from './game/match.js';
 import { consumeSwitch } from './game/input.js';
 import { sfx, setCrowd, toggleMute, isMuted, installAudioUnlock } from './game/audio.js';
@@ -242,7 +242,7 @@ function drawTitle(dt) {
 
   ctx.fillStyle = '#9ab89a';
   ctx.font = '13px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('WASD ou setas — mover · H na partida — ver / ocultar dicas', canvas.width / 2, panelY + 46);
+  ctx.fillText('Setas — mover · H na partida — ver comandos', canvas.width / 2, panelY + 46);
 
   const colW = 260;
   const leftCol = panelX + 30;
@@ -261,17 +261,19 @@ function drawTitle(dt) {
   ctx.fillStyle = '#e8eef7';
   ctx.font = '14px Segoe UI, system-ui, sans-serif';
   const attackLines = [
-    'L  — passe',
-    'K  — chute  (segura K = potência)',
-    'O  — cruzamento',
-    'P  — corrida / sprint',
+    'A — passe    S — profundidade',
+    'D — chute (segure = força)',
+    'W — lançamento / cruzamento',
+    'Shift — corrida   C — drible curto',
+    'Q — trocar jogador (com A = um-dois)',
   ];
+  ctx.font = '13px Segoe UI, system-ui, sans-serif';
   attackLines.forEach((line, i) => {
-    ctx.fillText(line, leftCol, colTop + 42 + i * 26);
+    ctx.fillText(line, leftCol, colTop + 40 + i * 23);
   });
   ctx.fillStyle = '#ffe066';
   ctx.font = '12px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Solte K para chutar na força atual', leftCol, colTop + 155);
+  ctx.fillText('Controle de jogo: X passe, quadrado chute', leftCol, colTop + 158);
 
   // Defesa box
   ctx.fillStyle = 'rgba(90, 40, 40, 0.35)';
@@ -284,16 +286,18 @@ function drawTitle(dt) {
   ctx.fillStyle = '#e8eef7';
   ctx.font = '14px Segoe UI, system-ui, sans-serif';
   const defenseLines = [
-    'K  — desarme em pé',
-    ';  — carrinho (slide)',
-    'P  — sprint',
+    'A — pressão / desarme (segure)',
+    'S — chamar 2º marcador',
+    'E — carrinho',
+    'Shift — corrida    Q — trocar jogador',
   ];
+  ctx.font = '13px Segoe UI, system-ui, sans-serif';
   defenseLines.forEach((line, i) => {
-    ctx.fillText(line, rightCol, colTop + 42 + i * 26);
+    ctx.fillText(line, rightCol, colTop + 40 + i * 23);
   });
   ctx.fillStyle = '#c8d0d8';
   ctx.font = '12px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('K muda de função conforme o contexto', rightCol, colTop + 140);
+  ctx.fillText('A muda de função conforme o contexto', rightCol, colTop + 140);
 
   // Mode choice
   const t = consumeTap();
@@ -445,7 +449,7 @@ function drawSelect() {
   });
   ctx.fillStyle = '#7f9f7f';
   ctx.font = '13px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('Na partida: J troca de jogador · M liga/desliga o som · ↑/↓ no chute escolhe o canto', canvas.width / 2, 560);
+  ctx.fillText('Na partida: H mostra os comandos · Q troca de jogador · M liga/desliga o som', canvas.width / 2, 560);
 
   if (consumeEnter() || tapped) {
     const home = TEAMS[selectedIndex];
@@ -480,6 +484,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  beginInputFrame();
+  setMatchActions(screen === 'match');
 
   if (screen === 'title') {
     setMode('menu');
@@ -489,7 +495,12 @@ function frame(now) {
     drawSelect();
   } else if (screen === 'match' && match) {
     setMode('match');
-    if (consumeSwitch()) manualSwitch(match);
+    if (consumeSwitch()) {
+      // Q/L1 segurado durante a carga do passe = um-dois, não troca de jogador
+      const charging = match.chargeAction === 'pass' || match._switchSuppress;
+      match._switchSuppress = 0;
+      if (!charging) manualSwitch(match);
+    }
     if (consumeMuteKey()) touch.setMutedIcon(toggleMute());
     updateMatch(match, dt);
     playSfxQueue(match);

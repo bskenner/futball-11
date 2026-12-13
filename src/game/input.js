@@ -1,3 +1,18 @@
+/**
+ * Entrada unificada: teclado, controle (Gamepad API) e toque.
+ *
+ * Ações no estilo Winning Eleven:
+ *   pass    – passe curto            (A / ✕ / botão PASSE)
+ *   through – passe em profundidade  (S / △ / botão PROF.)
+ *   shoot   – chute                  (D / ◻ / botão CHUTE)
+ *   cross   – lançamento/cruzamento  (W / ◯ / botão CRUZ.)
+ *   sprint  – corrida (segurar)      (Shift / R1 / CORRE)
+ *   close   – drible curto/domínio   (C / R2 / DOMÍN.)
+ *   switch  – trocar jogador         (Q / L1 / TROCA)
+ *   slide   – carrinho               (E / ◯ na defesa)
+ * Teclas antigas continuam valendo: L passe, K chute, O cruzamento, P corrida, J troca, ; carrinho.
+ */
+
 const keys = new Set();
 const downAt = new Map();
 
@@ -5,19 +20,16 @@ export function initInput() {
   window.addEventListener('keydown', (e) => {
     if (!keys.has(e.code)) downAt.set(e.code, performance.now());
     keys.add(e.code);
-    // Prevent page scroll on game keys
     if (
-      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Semicolon'].includes(
-        e.code,
-      ) ||
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Semicolon', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code) ||
       e.code.startsWith('Key')
     ) {
       e.preventDefault();
     }
   });
   window.addEventListener('keyup', (e) => {
-    // Very quick taps could start and end between two frames and be missed;
-    // keep them "down" for at least ~2 frames.
+    // Toques muito rápidos podiam começar e terminar entre dois quadros;
+    // mantém a tecla "pressionada" por ~2 quadros.
     const held = performance.now() - (downAt.get(e.code) || 0);
     if (held < 40) {
       const code = e.code;
@@ -41,18 +53,72 @@ export function clearVirtualKeys() {
   virtualKeys.clear();
 }
 
+function kb(code) {
+  return virtualKeys.has(code) || keys.has(code);
+}
+
 export function isDown(code) {
-  if (virtualKeys.has(code)) return true;
-  return keys.has(code);
+  return kb(code);
+}
+
+// ── Controle (gamepad) ──
+const pad = { connected: false, x: 0, y: 0, b: new Array(17).fill(false), id: '' };
+
+export function pollGamepad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const g of pads) if (g && g.connected) { gp = g; break; }
+  if (!gp) {
+    pad.connected = false;
+    pad.x = 0;
+    pad.y = 0;
+    pad.b.fill(false);
+    return;
+  }
+  pad.connected = true;
+  pad.id = gp.id || '';
+  const dz = (v) => (Math.abs(v) < 0.22 ? 0 : v);
+  let x = dz(gp.axes[0] || 0);
+  let y = dz(gp.axes[1] || 0);
+  const btn = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.4));
+  if (btn(14)) x = -1;
+  if (btn(15)) x = 1;
+  if (btn(12)) y = -1;
+  if (btn(13)) y = 1;
+  pad.x = x;
+  pad.y = y;
+  for (let i = 0; i < 17; i++) pad.b[i] = btn(i);
+}
+
+export function gamepadConnected() {
+  return pad.connected;
 }
 
 export function moveVector() {
   let x = 0;
   let y = 0;
-  if (isDown('KeyW') || isDown('ArrowUp')) y -= 1;
-  if (isDown('KeyS') || isDown('ArrowDown')) y += 1;
-  if (isDown('KeyA') || isDown('ArrowLeft')) x -= 1;
-  if (isDown('KeyD') || isDown('ArrowRight')) x += 1;
+  // Setas sempre movem. WASD move só se não estiver sendo usado como botão de ação:
+  // durante a partida WASD são ações (W lançamento, A passe, S profundidade, D chute).
+  if (kb('ArrowUp')) y -= 1;
+  if (kb('ArrowDown')) y += 1;
+  if (kb('ArrowLeft')) x -= 1;
+  if (kb('ArrowRight')) x += 1;
+  if (!matchActionsActive) {
+    if (kb('KeyW')) y -= 1;
+    if (kb('KeyS')) y += 1;
+    if (kb('KeyA')) x -= 1;
+    if (kb('KeyD')) x += 1;
+  }
+  if (x === 0 && y === 0 && (pad.x !== 0 || pad.y !== 0)) {
+    x = pad.x;
+    y = pad.y;
+    const len = Math.hypot(x, y);
+    if (len > 1) {
+      x /= len;
+      y /= len;
+    }
+    return { x, y };
+  }
   if (x !== 0 || y !== 0) {
     const len = Math.hypot(x, y);
     x /= len;
@@ -61,108 +127,90 @@ export function moveVector() {
   return { x, y };
 }
 
-/** Attack: L = pass */
+/** Liga/desliga o uso de WASD como ações (ligado durante a partida). */
+let matchActionsActive = false;
+export function setMatchActions(on) {
+  matchActionsActive = !!on;
+}
+
+// Botões do controle (layout padrão): 0 ✕/A, 1 ◯/B, 2 ◻/X, 3 △/Y, 4 L1, 5 R1, 6 L2, 7 R2
+const PAD = { pass: 0, cross: 1, shoot: 2, through: 3, switch: 4, sprint: 5, slide: 1, close: 7 };
+
 export function wantsPass() {
-  return isDown('KeyL');
+  return kb('KeyA') || kb('KeyL') || pad.b[PAD.pass];
 }
-
-/** Attack: K = shoot (when with ball); Defense: K = standing tackle */
+export function wantsThrough() {
+  return kb('KeyS') || kb('KeyI') || pad.b[PAD.through];
+}
 export function wantsShoot() {
-  return isDown('KeyK');
+  return kb('KeyD') || kb('KeyK') || pad.b[PAD.shoot];
 }
-
-export function wantsTackle() {
-  return isDown('KeyK');
-}
-
-/** Attack: O = cross into the box */
 export function wantsCross() {
-  return isDown('KeyO');
+  return kb('KeyW') || kb('KeyO') || pad.b[PAD.cross];
 }
-
-/** Attack: P = sprint (hold) */
 export function wantsSprint() {
-  return isDown('KeyP');
+  return kb('ShiftLeft') || kb('ShiftRight') || kb('KeyP') || pad.b[PAD.sprint];
 }
-
-/** Defense: ; = slide tackle (carrinho) */
+export function wantsClose() {
+  return kb('KeyC') || kb('Space') || pad.b[PAD.close] || pad.b[6];
+}
+export function wantsSwitch() {
+  return kb('KeyQ') || kb('KeyJ') || pad.b[PAD.switch];
+}
+/** Defesa: desarme em pé / pressão (mesmo botão do passe). */
+export function wantsTackle() {
+  return wantsPass();
+}
+/** Defesa: carrinho (E, ; ou ◯). */
 export function wantsSlide() {
-  return isDown('Semicolon');
+  return kb('KeyE') || kb('Semicolon') || pad.b[PAD.slide];
+}
+/** Defesa: chamar segundo marcador (mesmo botão do passe em profundidade). */
+export function wantsSecondPress() {
+  return wantsThrough();
 }
 
-/** Edge-trigger helpers for discrete actions */
-let passLatch = false;
-let shootLatch = false;
-let crossLatch = false;
-let tackleLatch = false;
-let slideLatch = false;
+const ACTIONS = {
+  pass: wantsPass,
+  through: wantsThrough,
+  shoot: wantsShoot,
+  cross: wantsCross,
+  slide: wantsSlide,
+  switch: wantsSwitch,
+};
+const prev = {};
+const pressedEdge = {};
 
-export function consumePass() {
-  const down = wantsPass();
-  if (down && !passLatch) {
-    passLatch = true;
-    return true;
+/** Chamar uma vez por quadro, antes de ler as ações. */
+export function beginInputFrame() {
+  pollGamepad();
+  for (const [name, fn] of Object.entries(ACTIONS)) {
+    const down = fn();
+    pressedEdge[name] = down && !prev[name];
+    prev[name] = down;
   }
-  if (!down) passLatch = false;
-  return false;
 }
 
-export function consumeShoot() {
-  const down = wantsShoot();
-  if (down && !shootLatch) {
-    shootLatch = true;
-    return true;
-  }
-  if (!down) shootLatch = false;
-  return false;
+export function pressed(name) {
+  return !!pressedEdge[name];
 }
 
-export function consumeCross() {
-  const down = wantsCross();
-  if (down && !crossLatch) {
-    crossLatch = true;
-    return true;
-  }
-  if (!down) crossLatch = false;
-  return false;
+function legacyLatch(fn, key) {
+  // Compatibilidade: consumo por borda para código antigo
+  const down = fn();
+  const was = legacyState[key];
+  legacyState[key] = down;
+  return down && !was;
 }
+const legacyState = {};
 
-export function consumeTackle() {
-  const down = wantsTackle();
-  if (down && !tackleLatch) {
-    tackleLatch = true;
-    return true;
-  }
-  if (!down) tackleLatch = false;
-  return false;
-}
-
-export function consumeSlide() {
-  const down = wantsSlide();
-  if (down && !slideLatch) {
-    slideLatch = true;
-    return true;
-  }
-  if (!down) slideLatch = false;
-  return false;
-}
+export function consumePass() { return legacyLatch(wantsPass, 'pass'); }
+export function consumeShoot() { return legacyLatch(wantsShoot, 'shoot'); }
+export function consumeCross() { return legacyLatch(wantsCross, 'cross'); }
+export function consumeTackle() { return legacyLatch(wantsTackle, 'tackle'); }
+export function consumeSlide() { return legacyLatch(wantsSlide, 'slide'); }
+export function consumeSwitch() { return legacyLatch(wantsSwitch, 'switch'); }
 
 export function resetLatches() {
-  passLatch = false;
-  shootLatch = false;
-  crossLatch = false;
-  tackleLatch = false;
-  slideLatch = false;
-}
-
-/** J = trocar manualmente o jogador controlado */
-let switchLatch = false;
-export function consumeSwitch() {
-  const down = isDown('KeyJ');
-  if (down && !switchLatch) {
-    switchLatch = true;
-    return true;
-  }
-  if (!down) switchLatch = false;
-  return false;
+  for (const k of Object.keys(legacyState)) legacyState[k] = false;
 }

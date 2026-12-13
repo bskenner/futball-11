@@ -235,38 +235,94 @@ function drawControlStrip(ctx, canvas, match) {
   const alpha = controlStripAlpha(match);
   if (alpha < 0.05 && !match.helpPinned) return;
   const ctxMode = match.controlContext || 'attack';
-  const h = match.helpPinned ? 50 : 26;
+  const h = 26;
   const y = 44;
-  const x = canvas.width / 2 - 290;
-  const w = 580;
+  const w = 600;
+  const x = canvas.width / 2 - w / 2;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = 'rgba(8, 12, 18, 0.7)';
   roundRect(ctx, x, y, w, h, 3);
   ctx.fill();
-  ctx.strokeStyle =
-    ctxMode === 'attack' ? 'rgba(109,255,154,0.4)' : 'rgba(255,154,138,0.4)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = ctxMode === 'attack' ? '#6dff9a' : '#ff9a8a';
   ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(ctxMode === 'attack' ? 'ATAQUE' : 'DEFESA', x + 10, y + (match.helpPinned ? 13 : h / 2));
+  ctx.fillText(ctxMode === 'attack' ? 'ATAQUE' : 'DEFESA', x + 10, y + h / 2);
   ctx.fillStyle = '#e8eef7';
   ctx.font = '11px "Segoe UI", system-ui, sans-serif';
-  if (match.helpPinned) {
-    ctx.fillText('L passe · K chute (segura) · O cruzamento · P sprint', x + 78, y + 13);
-    ctx.fillText('Defesa: K desarme · ; carrinho · P sprint  |  H oculta', x + 78, y + 33);
-  } else if (ctxMode === 'attack') {
-    ctx.fillText('L passe · K chute (segura K) · O cruzamento · P sprint', x + 78, y + h / 2);
+  if (ctxMode === 'attack') {
+    ctx.fillText('A passe · S profundidade · D chute (segurar) · W lançamento · Shift corrida', x + 70, y + h / 2);
   } else {
-    ctx.fillText('K desarme · ; carrinho · P sprint', x + 78, y + h / 2);
+    ctx.fillText('A pressão/desarme (segurar) · S 2º marcador · E carrinho · Shift corrida', x + 70, y + h / 2);
   }
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(200,210,220,0.65)';
   ctx.font = '10px "Segoe UI", system-ui, sans-serif';
-  if (!match.helpPinned) ctx.fillText('H dicas', x + w - 10, y + h / 2);
+  if (!match.helpPinned) ctx.fillText('H comandos', x + w - 10, y + h / 2);
+  ctx.restore();
+}
+
+/** Painel de comandos estilo Winning Eleven (tecla H). */
+export const CONTROLS_ROWS = [
+  ['Mover', 'Setas', 'Analógico / direcional', 'Alavanca'],
+  ['Passe curto', 'A (ou L)', 'X / A', 'PASSE'],
+  ['Passe em profundidade', 'S · Shift+S = alto', 'Triângulo / Y', 'PROF.'],
+  ['Chute (segurar = força)', 'D (ou K)', 'Quadrado / X', 'CHUTE'],
+  ['Lançamento / cruzamento', 'W (ou O)', 'Círculo / B', 'CRUZ.'],
+  ['Corrida', 'Shift (ou P)', 'R1 / RB', 'CORRE'],
+  ['Drible curto / domínio', 'C ou Espaço', 'R2 / RT', 'DOMÍN.'],
+  ['Trocar jogador', 'Q (ou J)', 'L1 / LB', 'TROCA'],
+  ['Um-dois (tabela)', 'Q durante o passe', 'L1 durante o passe', 'TROCA durante o passe'],
+  ['Pressão / desarme', 'A (segurar = perseguir)', 'X / A', 'PASSE'],
+  ['Chamar 2º marcador', 'S (segurar)', 'Triângulo / Y', 'PROF.'],
+  ['Carrinho', 'E (ou ;)', 'Círculo / B', 'CARR.'],
+  ['Cabeceio / voleio', 'D quando a bola vem alta', 'Quadrado / X', 'CHUTE'],
+];
+
+function drawControlsOverlay(ctx, canvas, match) {
+  if (!match.helpPinned) return;
+  const w = 720;
+  const rowH = 24;
+  const h = 64 + CONTROLS_ROWS.length * rowH + 30;
+  const x = (canvas.width - w) / 2;
+  const y = (canvas.height - h) / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6, 14, 10, 0.9)';
+  roundRect(ctx, x, y, w, h, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#ffe066';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffe066';
+  ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('COMANDOS', canvas.width / 2, y + 26);
+  const cols = [x + 18, x + 250, x + 440, x + 590];
+  ctx.font = 'bold 13px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#9fd3ff';
+  ctx.textAlign = 'left';
+  ['AÇÃO', 'TECLADO', 'CONTROLE', 'TOQUE'].forEach((t, i) => ctx.fillText(t, cols[i], y + 52));
+  ctx.font = '13px "Segoe UI", system-ui, sans-serif';
+  CONTROLS_ROWS.forEach((r, i) => {
+    const ry = y + 64 + i * rowH + rowH / 2;
+    if (i % 2 === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillRect(x + 10, ry - rowH / 2, w - 20, rowH);
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(r[0], cols[0], ry);
+    ctx.fillStyle = '#d8e6d8';
+    ctx.fillText(r[1], cols[1], ry);
+    ctx.fillText(r[2], cols[2], ry);
+    ctx.fillText(r[3], cols[3], ry);
+  }
+  );
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#9ab89a';
+  ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('H fecha · M som · V câmera · Esc menu', canvas.width / 2, y + h - 16);
   ctx.restore();
 }
 
@@ -408,6 +464,7 @@ export function drawMatchHud(ctx, canvas, match, camX) {
   drawPlayerBar(ctx, canvas, opp, 0, 'right', {});
   drawShootPowerBanner(ctx, canvas, match);
   drawHeaderCue(ctx, canvas, match);
+  drawControlsOverlay(ctx, canvas, match);
 
   if (match.phase === 'goal') {
     drawGoalBanner(ctx, canvas, match);
