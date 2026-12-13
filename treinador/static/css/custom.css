@@ -881,3 +881,33 @@ main {
         height: 45px;
     }
 }
+
+/* ── Futba11: ajustes de interface ── */
+/* Rodapé no fluxo da página (não cobre mais o conteúdo) */
+.retro-screen {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+.retro-screen > main {
+    flex: 1 0 auto;
+    width: 100%;
+    margin-bottom: 24px !important;
+}
+.retro-footer {
+    position: static;
+    width: auto;
+    margin-top: auto;
+}
+/* Botão de som acima do rodapé, sem cobrir tabelas */
+.retro-sound-controls {
+    bottom: 64px;
+}
+/* Tabelas largas rolam dentro do próprio quadro no celular */
+.table-responsive {
+    overflow-x: auto;
+}
+@media (max-width: 576px) {
+    .retro-screen { border-width: 6px; }
+    .header-content { flex-wrap: wrap; gap: 6px; }
+}

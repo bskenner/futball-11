@@ -170,3 +170,58 @@ document.addEventListener('DOMContentLoaded', function() {
         subtree: true
     });
 });
+// ── Futba11: proteção contra erros de agendamento do Tone.js ──
+// O Tone.js lança "Start time must be strictly greater than previous start time"
+// quando o mesmo sintetizador recebe dois eventos fora de ordem (por exemplo,
+// sons repetidos em "Super Rápido" ou notas agendadas no passado). Em vez de
+// quebrar a página, empurramos o novo evento para logo depois do anterior.
+(function guardToneStartTimes() {
+    if (typeof Tone === 'undefined') return;
+    const EPS = 0.001;
+    const seen = new Set();
+    const protos = [];
+    for (const name of ['Synth', 'MembraneSynth', 'NoiseSynth', 'PolySynth', 'MetalSynth', 'MonoSynth', 'FMSynth', 'AMSynth', 'DuoSynth', 'PluckSynth']) {
+        let c = Tone[name] && Tone[name].prototype;
+        while (c && c !== Object.prototype) {
+            if (!seen.has(c)) { seen.add(c); protos.push(c); }
+            c = Object.getPrototypeOf(c);
+        }
+    }
+    const adjust = (inst, time) => {
+        let t;
+        try { t = Tone.Time(time === undefined ? Tone.now() : time).toSeconds(); } catch (e) { t = Tone.now(); }
+        const last = inst.__futba11LastStart;
+        if (last !== undefined && t <= last) t = last + EPS;
+        inst.__futba11LastStart = t;
+        return t;
+    };
+    for (const proto of protos) {
+        for (const method of ['triggerAttackRelease', 'triggerAttack', 'start']) {
+            if (!Object.prototype.hasOwnProperty.call(proto, method)) continue;
+            const orig = proto[method];
+            if (typeof orig !== 'function' || orig.__futba11Guarded) continue;
+            let wrapped;
+            // Se ainda assim o Tone.js recusar o agendamento, o som é ignorado
+            // (aviso no console) em vez de interromper a página.
+            const safe = (self, args) => {
+                try { return orig.apply(self, args); }
+                catch (err) { console.warn('Som ignorado:', err && err.message); return self; }
+            };
+            if (method === 'triggerAttackRelease') {
+                wrapped = function (notes, duration, time, velocity) {
+                    return safe(this, [notes, duration, adjust(this, time), velocity]);
+                };
+            } else if (method === 'triggerAttack') {
+                wrapped = function (notes, time, velocity) {
+                    return safe(this, [notes, adjust(this, time), velocity]);
+                };
+            } else {
+                wrapped = function (time, ...rest) {
+                    return safe(this, [adjust(this, time), ...rest]);
+                };
+            }
+            wrapped.__futba11Guarded = true;
+            proto[method] = wrapped;
+        }
+    }
+})();
