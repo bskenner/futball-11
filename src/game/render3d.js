@@ -1950,7 +1950,7 @@ export function createMatchRenderer(canvas) {
       const lookAhead = clamp(vx * 0.45, -110, 110);
       const halfView = zoom.half;
       const focusX = ballSrc.x + (rv ? 0 : lookAhead);
-      const targetX = clamp(focusX, halfView * 0.8, PITCH.w - halfView * 0.8);
+      const targetX = clamp(focusX, halfView * 0.5, PITCH.w - halfView * 0.5);
       camX += (targetX - camX) * Math.min(1, fdt * 3.2);
       const ballZoff = clamp((ballSrc.y - PITCH.h / 2) * 0.18, -50, 50);
       camLookZ += (ballZoff - camLookZ) * Math.min(1, fdt * 2.0);
