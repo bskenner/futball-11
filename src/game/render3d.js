@@ -1682,7 +1682,32 @@ export function createMatchRenderer(canvas) {
     const s = Math.sin(phase);
     const c = Math.cos(phase);
 
-    if (flat) {
+    const diving = p.isGK && (p.diveT || 0) > 0;
+    mesh.rotation.order = p.isGK ? 'YXZ' : 'XYZ';
+    mesh.rotation.z = 0;
+    if (diving) {
+      // Mergulho do goleiro: corpo deitado para o lado, braços estendidos
+      const prog = clamp(1 - (p.diveT - 0.12) / 0.43, 0, 1);
+      const ang = Math.min(1, prog * 1.6) * 1.3;
+      const sideSign = Math.cos(facing) >= 0 ? 1 : -1;
+      mesh.rotation.x = 0;
+      mesh.rotation.z = -(p.diveDir || 1) * ang * sideSign;
+      mesh.position.y = 3 + Math.sin(Math.min(1, prog) * Math.PI) * 6;
+      ud.leftArm.group.rotation.x = 0;
+      ud.rightArm.group.rotation.x = 0;
+      ud.leftArm.group.rotation.z = 2.7;
+      ud.rightArm.group.rotation.z = -2.7;
+      if (ud.leftArm.forearm) ud.leftArm.forearm.rotation.x = -0.1;
+      if (ud.rightArm.forearm) ud.rightArm.forearm.rotation.x = -0.1;
+      ud.leftLeg.group.rotation.x = 0.15;
+      ud.rightLeg.group.rotation.x = -0.2;
+      if (ud.leftLeg.shinGroup) ud.leftLeg.shinGroup.rotation.x = 0.3;
+      if (ud.rightLeg.shinGroup) ud.rightLeg.shinGroup.rotation.x = 0.1;
+      if (ud.body) {
+        ud.body.rotation.x = 0;
+        ud.body.rotation.z = 0;
+      }
+    } else if (flat) {
       mesh.rotation.x = sliding ? 1.05 : 1.35;
       mesh.position.y = sliding ? 1.8 : 2.5;
       if (ud.body) {

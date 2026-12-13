@@ -1038,6 +1038,48 @@ function attemptFirstTouch(match, player, poke = false) {
   const reach = player.radius + ball.r + (player.isGK ? 12 : poke ? 10 : 5);
   if (d > reach) return false;
 
+  if (player.isGK && !poke) {
+    const spd = Math.hypot(ball.vx, ball.vy);
+    const shot = match._shot && match._shot.side !== player.teamSide;
+    const fromSide = Math.abs(ball.y - player.y);
+    const diving = (player.diveT || 0) > 0;
+    // Chute forte, colocado longe do corpo ou em mergulho: espalma (rebote) em vez de segurar
+    const parryChance = clamp((spd - 300) / 380 + (shot ? 0.12 : 0) + (diving ? 0.25 : 0) + (fromSide > 12 ? 0.15 : 0) - (z > 20 ? 0.1 : 0), 0, 0.85);
+    if (spd > 260 && Math.random() < parryChance) {
+      const ad = attackDirOf(player.teamSide);
+      const side = ball.y >= PITCH.h / 2 ? 1 : -1;
+      const wide = Math.abs(ball.y - PITCH.h / 2) > PITCH.goalW / 2 - 6 || Math.random() < 0.35;
+      ball.owner = null;
+      if (wide) {
+        // espalma para escanteio
+        ball.vx = -ad * (60 + Math.random() * 60);
+        ball.vy = side * (200 + Math.random() * 120);
+      } else {
+        // rebote para frente, na área
+        ball.vx = ad * (140 + Math.random() * 120);
+        ball.vy = (Math.random() - 0.5) * 220;
+      }
+      ball.vz = 60 + Math.random() * 70;
+      ball.z = Math.max(ball.z, BALL_REST_Z + 1);
+      ball.lastTouch = player;
+      ball.passReceiverId = null;
+      ball.looseUntil = match.playAccum + 0.12;
+      player.cool = 0.25;
+      match.message = 'DEFESA!';
+      match._headerMsgT = 1.0;
+      if (match._shot && match.stats && !match._shot.counted) {
+        match._shot.counted = true;
+        match.stats[match._shot.side].onTarget++;
+      }
+      sfxEvent(match, 'kick', 0.4);
+      return false;
+    }
+    if (spd > 200) {
+      match.message = 'DEFESA!';
+      match._headerMsgT = 1.0;
+    }
+  }
+
   const relVx = ball.vx - player.vx;
   const relVy = ball.vy - player.vy;
   const relSpd = Math.hypot(relVx, relVy);
@@ -1786,7 +1828,36 @@ function updateGK(match, p, dt) {
     targetY = lerp(goalCy, ball.y, 0.6);
   }
 
-  seek(p, targetX, clamp(targetY, goalCy - 95, goalCy + 95), p.speed * (throughBall ? 1.05 : 0.9));
+  // Mergulho: goleiro se lança para o lado quando o chute vai passar longe dele
+  p.diveT = Math.max(0, (p.diveT || 0) - dt);
+  const towardGoal = p.teamSide === 'home' ? ball.vx < -120 : ball.vx > 120;
+  if (!ball.owner && towardGoal && p.diveT <= 0 && (p.diveCool || 0) <= 0) {
+    const tt = (p.x - ball.x) / ball.vx;
+    if (tt > 0.05 && tt < 0.55) {
+      const predY = ball.y + ball.vy * tt;
+      const off = predY - p.y;
+      const inGoalMouth = Math.abs(predY - goalCy) < PITCH.goalW / 2 + 14;
+      if (inGoalMouth && Math.abs(off) > 12 && Math.abs(off) < 78) {
+        p.diveT = 0.55;
+        p.diveDir = Math.sign(off);
+        p.diveVy = clamp(off / Math.max(tt, 0.18), -330, 330);
+      }
+    }
+  }
+  p.diveCool = Math.max(0, (p.diveCool || 0) - dt);
+  if (p.diveT > 0.12) {
+    p.vy = p.diveVy;
+    p.vx *= 0.5;
+    p.y = clamp(p.y + p.vy * dt, goalCy - 110, goalCy + 110);
+  } else {
+    if (p.diveT > 0 && !p.diveCool) p.diveCool = 0.45; // levanta depois do mergulho
+    if ((p.diveCool || 0) > 0.2) {
+      p.vx *= 0.6;
+      p.vy *= 0.6;
+    } else {
+      seek(p, targetX, clamp(targetY, goalCy - 95, goalCy + 95), p.speed * (throughBall ? 1.05 : 0.9));
+    }
+  }
 
   // Claim crosses / loose in box
   if (!ball.owner && inPenaltyBox(ball.x, ball.y, p.teamSide)) {
@@ -1815,9 +1886,22 @@ function updateGK(match, p, dt) {
           best = mate;
         }
       }
-      if (best) tryPass(match, p, false, 0.65);
-      else {
-        releaseBall(match, p, 320, oppX, goalCy + (Math.random() - 0.5) * 120, { loft: 90 });
+      p.gkHold = (p.gkHold || 0) + 0.4;
+      if (p.gkHold < 0.8) {
+        // segura a bola um instante antes de repor
+      } else if (best && dist(p, best) < 330 && openness(match, best) > 0.4) {
+        // reposição com a mão: lançamento rasteiro/curto para companheiro livre
+        const d = dist(p, best);
+        releaseBall(match, p, clamp(230 + d * 0.6, 240, 420), best.x + best.vx * 0.3, best.y + best.vy * 0.3, {
+          receiverId: best.id,
+          looseTime: 0.2,
+        });
+        p.gkHold = 0;
+      } else {
+        // tiro de meta longo
+        const tgt = best || { x: oppX * 0.5 + p.x * 0.5, y: goalCy };
+        releaseBall(match, p, 430, tgt.x, tgt.y + (Math.random() - 0.5) * 80, { loft: 150, receiverId: best ? best.id : null });
+        p.gkHold = 0;
       }
       p.aiThink = 0.35 + Math.random() * 0.25;
     }
@@ -2318,7 +2402,7 @@ function updateBall(match, dt) {
     match._headerMsgT -= dt;
     if (match._headerMsgT <= 0) {
       match._headerMsgT = 0;
-      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!' || match.message === 'NA TRAVE!') {
+      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!' || match.message === 'NA TRAVE!' || match.message === 'DEFESA!') {
         match.message = '';
       }
     }
