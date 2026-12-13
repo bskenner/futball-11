@@ -695,6 +695,7 @@ function tryShoot(match, player, powerMul = 0.65) {
   const widePenalty = clamp(1.15 - approach, 0, 0.7);
   let scatter = (Math.random() - 0.5) * (28 + powerMul * 42 + widePenalty * 50);
   let aimY;
+  let curveSide = 0;
   if (player.isHumanSide) {
     // Assistência de mira: a direção do analógico escolhe o canto; sem direção,
     // mira no canto mais afastado do goleiro. Dispersão menor que a da IA.
@@ -711,6 +712,10 @@ function tryShoot(match, player, powerMul = 0.65) {
     const shootQ = player.attr ? player.attr.shooting : 0.75;
     scatter = (Math.random() - 0.5) * (10 + powerMul * 26 + widePenalty * 30) * (1.35 - shootQ * 0.6);
     aimY += scatter;
+    // Chute colocado (direção para o canto + pouca força): efeito que fecha no canto
+    if (Math.abs(mv.y) > 0.3 && powerMul < 0.85) {
+      curveSide = Math.sign(aimY - goalCy) || 1;
+    }
   } else {
     if (player.attr) scatter *= 1.3 - player.attr.shooting * 0.5;
     scatter += (Math.random() - 0.5) * 2 * diffOf(match).aiError * 300;
@@ -720,6 +725,18 @@ function tryShoot(match, player, powerMul = 0.65) {
   const mul = clamp(0.48 + powerMul * 0.95, 0.48, 1.38);
   const power = clamp(440 + (1 - d / PITCH.w) * 160 - widePenalty * 80, 360, 700) * mul;
   const loft = 22 + powerMul * 48 + widePenalty * 20;
+  const ad0 = attackDirOf(player.teamSide);
+  let curveSpin = 0;
+  if (curveSide) {
+    // mira por fora e deixa o efeito trazer a bola de volta para dentro
+    const tFly = d / Math.max(power, 1);
+    const k = 85;
+    const off = Math.min(26, 0.5 * k * 2.2 * tFly * tFly * 0.9);
+    aimY += curveSide * off;
+    curveSpin = -curveSide * k * ad0;
+  } else if (!player.isHumanSide && Math.random() < 0.35) {
+    curveSpin = (Math.random() - 0.5) * 70;
+  }
   releaseBall(match, player, power, goalX, clamp(aimY, goalCy - PITCH.goalW * 0.7, goalCy + PITCH.goalW * 0.7), {
     loft,
     startZ: BALL_REST_Z + 4,
@@ -727,6 +744,7 @@ function tryShoot(match, player, powerMul = 0.65) {
     looseTime: 0.2,
     kind: 'shot',
   });
+  if (curveSpin) match.ball.spin = clamp(curveSpin, -90, 90);
 }
 
 function tryCross(match, player, powerMul = 0.7) {
@@ -805,6 +823,37 @@ function canHeader(match, player) {
   const z = ball.z ?? BALL_REST_Z;
   if (z < HEAD_Z_MIN || z > HEAD_Z_MAX) return false;
   return dist(player, ball) < player.radius + 28;
+}
+
+/** Bola a meia altura perto do jogador: dá para emendar de voleio. */
+function canVolley(match, player) {
+  const ball = match.ball;
+  if (ball.owner) return false;
+  if (player.cool > 0 || player.sliding > 0 || player.down > 0) return false;
+  const z = ball.z ?? BALL_REST_Z;
+  if (z < BALL_REST_Z + 3 || z >= HEAD_Z_MIN) return false;
+  return dist(player, ball) < player.radius + 24;
+}
+
+function tryVolley(match, player) {
+  const ball = match.ball;
+  const goalX = oppGoalX(player.teamSide);
+  const goalCy = PITCH.h / 2;
+  const d = Math.abs(goalX - player.x);
+  const q = player.attr ? player.attr.shooting : 0.7;
+  const mv = player.isHumanSide ? moveVector() : { x: 0, y: 0 };
+  const corner = Math.abs(mv.y) > 0.3 ? Math.sign(mv.y) : Math.random() < 0.5 ? -1 : 1;
+  // voleio é difícil: mais dispersão, mais ainda de longe ou com bola rápida
+  const spdIn = Math.hypot(ball.vx, ball.vy);
+  const scatter = (Math.random() - 0.5) * (30 + d * 0.12 + spdIn * 0.05) * (1.4 - q * 0.6);
+  const aimY = goalCy + corner * (PITCH.goalW / 2 - 12) + scatter;
+  const power = clamp(560 + spdIn * 0.25, 520, 760);
+  const loft = (ball.z > 6 ? 40 : 20) + Math.random() * 40;
+  ball.owner = null;
+  releaseBall(match, player, power, goalX, aimY, { loft, startZ: Math.max(ball.z, BALL_REST_Z + 3), cool: 0.3, kind: 'shot' });
+  match.message = 'VOLEIO!';
+  match._headerMsgT = 0.9;
+  return true;
 }
 
 function tryHeader(match, player) {
@@ -1086,7 +1135,10 @@ function attemptFirstTouch(match, player, poke = false) {
   const toBall = normalize(ball.x - player.x, ball.y - player.y);
   const face = facingVector(player);
   const approach = dot(face.x, face.y, toBall.x, toBall.y);
-  const skill = player.touchSkill || 0.6;
+  let skill = player.touchSkill || 0.6;
+  const back = match._oneTwoBack && match._oneTwoBack.id === player.id && match.playAccum < match._oneTwoBack.until;
+  const wallPass = (match._oneTwo && match._oneTwo.receiverId === player.id) || back;
+  if (wallPass) skill = 1.2; // parede de um-dois: domínio limpo
 
   // Heavy ball / bad angle → bobble (deflection, no ownership)
   const trapChance = clamp(
@@ -1132,7 +1184,8 @@ function attemptFirstTouch(match, player, poke = false) {
   ball.aerial = false;
   ball.lastTouch = player;
   ball.passReceiverId = null;
-  if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
+  if (player.isHumanSide && !player.isGK && !(wallPass && !back)) match.controlledId = player.id;
+  if (back) match._oneTwoBack = null;
   if (player.isGK) player.cool = 0.4;
   return true;
 }
@@ -1284,11 +1337,33 @@ function tryLoftedPass(match, player, powerMul = 0.7) {
 }
 
 /** Um-dois (tabela): passe curto e o passador dispara para frente para receber de volta. */
+/** Devolução do um-dois: mira onde o companheiro estará quando a bola chegar. */
+function oneTwoReturn(match, wall, passer) {
+  const ad = attackDirOf(wall.teamSide);
+  const pvx = passer.vx || 0;
+  const pvy = passer.vy || 0;
+  let tx = passer.x + ad * 20;
+  let ty = passer.y;
+  let speed = 300;
+  for (let i = 0; i < 4; i++) {
+    const d = Math.hypot(tx - wall.x, ty - wall.y);
+    speed = clamp(220 + d * 0.5, 240, 420);
+    const t = d / (speed * 0.85);
+    tx = passer.x + pvx * t + ad * 20;
+    ty = passer.y + pvy * t;
+  }
+  releaseBall(match, wall, speed, tx, ty, { receiverId: passer.id, looseTime: 0.16 });
+  match._oneTwoBack = { id: passer.id, until: match.playAccum + 2.5 };
+  match.message = 'TABELA!';
+  match._headerMsgT = 0.9;
+}
+
 function doOneTwo(match, player, powerMul = 0.5) {
   const ad = attackDirOf(player.teamSide);
   tryPass(match, player, false, Math.min(powerMul, 0.5));
   const receiverId = match.ball.passReceiverId;
-  match._oneTwo = { passerId: player.id, receiverId, t: 2.2 };
+  if (!receiverId || match.ball.owner === player) return; // sem alvo: não arma o um-dois
+  match._oneTwo = { passerId: player.id, receiverId, t: 2.6 };
   player.runTarget = { x: clamp(player.x + ad * 170, 25, PITCH.w - 25), y: player.y, t: 1.8 };
   match.lastPassKind = 'one-two';
 }
@@ -1386,10 +1461,10 @@ function updateHuman(match, dt) {
     if (ot && ot.receiverId === player.id) {
       const passer = match.players.find((q) => q.id === ot.passerId);
       if (passer) {
-        const ad = attackDirOf(player.teamSide);
-        const tx = passer.x + passer.vx * 0.35 + ad * 25;
-        const ty = passer.y + passer.vy * 0.35;
-        releaseBall(match, player, clamp(230 + Math.hypot(tx - player.x, ty - player.y) * 0.5, 220, 480), tx, ty, { receiverId: passer.id, looseTime: 0.16 });
+        oneTwoReturn(match, player, passer);
+        if (passer.isHumanSide) match.controlledId = passer.id;
+        match.message = 'TABELA!';
+        match._headerMsgT = 0.9;
       }
       match._oneTwo = null;
       return;
@@ -1399,6 +1474,9 @@ function updateHuman(match, dt) {
     if (sprint && Math.hypot(player.vx, player.vy) > 130 && Math.random() < dt * 0.35) {
       maybeHeavyDribbleTouch(match, player);
     }
+  } else if (!match.ball.owner && canVolley(match, player) && wantsShoot()) {
+    consumeShoot();
+    tryVolley(match, player);
   } else if (!match.ball.owner && canHeader(match, player)) {
     match.headerReady = true;
     match.chargePower = 0;
@@ -1989,11 +2067,7 @@ function updateAIPlayer(match, p, dt) {
       ot.t -= dt;
       const passer = match.players.find((q) => q.id === ot.passerId);
       if (passer && ot.t > 0) {
-        const ad = attackDirOf(p.teamSide);
-        const tx = passer.x + passer.vx * 0.35 + ad * 25;
-        const ty = passer.y + passer.vy * 0.35;
-        const d = Math.hypot(tx - p.x, ty - p.y);
-        releaseBall(match, p, clamp(230 + d * 0.5, 220, 480), tx, ty, { receiverId: passer.id, looseTime: 0.16 });
+        oneTwoReturn(match, p, passer);
         passer.runTarget = { x: clamp(passer.x + ad * 60, 25, PITCH.w - 25), y: passer.y, t: 1.0 };
       }
       match._oneTwo = null;
@@ -2045,9 +2119,22 @@ function updateAIPlayer(match, p, dt) {
     return;
   }
 
+  // Voleio da IA perto do gol adversário
+  if (!ball.owner && canVolley(match, p) && Math.abs(p.x - tact.opp) < 260 && Math.random() < dt * 4) {
+    tryVolley(match, p);
+    return;
+  }
+
   // Headers
   if (!ball.owner && canHeader(match, p) && Math.random() < dt * (isAway ? 2.2 : 1.6)) {
     tryHeader(match, p);
+    return;
+  }
+
+  // Receptor de passe vai ao encontro da bola (inclui a devolução do um-dois)
+  if (!ball.owner && ball.passReceiverId === p.id) {
+    const lead = 0.22;
+    seek(p, ball.x + ball.vx * lead, ball.y + ball.vy * lead, p.speed * 1.02);
     return;
   }
 
@@ -2349,6 +2436,9 @@ function deflectOffPlayer(match, p) {
   const d = dist(p, ball);
   if (d > p.radius + ball.r + 2 || d < 0.1) return;
   if (match.playAccum < (ball.looseUntil || 0) && ball.lastTouch === p) return;
+  // Destinatário do passe tenta dominar antes de a bola só bater nele
+  if (ball.passReceiverId === p.id && attemptFirstTouch(match, p, false)) return;
+  if (ball.owner) return;
 
   const n = normalize(ball.x - p.x, ball.y - p.y);
   const impact = Math.hypot(ball.vx - p.vx, ball.vy - p.vy);
@@ -2467,7 +2557,7 @@ function updateBall(match, dt) {
     match._headerMsgT -= dt;
     if (match._headerMsgT <= 0) {
       match._headerMsgT = 0;
-      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!' || match.message === 'NA TRAVE!' || match.message === 'DEFESA!') {
+      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!' || match.message === 'NA TRAVE!' || match.message === 'DEFESA!' || match.message === 'TABELA!' || match.message === 'VOLEIO!') {
         match.message = '';
       }
     }
@@ -2689,6 +2779,15 @@ function autoSwitchControl(match, dt) {
   // Prefer pass receiver shortly after pass
   if (ball.passReceiverId && match.playAccum - (match.lastPassTime || 0) < 1.2) {
     const recv = match.players.find((p) => p.id === ball.passReceiverId && p.isHumanSide);
+    const ot = match._oneTwo;
+    // Um-dois: o jogador continua com quem tocou e sai correndo; a parede é da IA
+    const isWall = ot && ot.receiverId === ball.passReceiverId;
+    if (isWall) {
+      const passer = match.players.find((p) => p.id === ot.passerId);
+      if (passer) match.controlledId = passer.id;
+      match._switchLock = 0.35;
+      return;
+    }
     if (recv && !recv.isGK) {
       match.controlledId = recv.id;
       match._switchLock = 0.35;
