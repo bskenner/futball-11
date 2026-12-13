@@ -15,6 +15,7 @@ import {
   wantsShoot,
   wantsCross,
   wantsThrough,
+  wantsTackle,
   wantsClose,
   wantsSwitch,
   wantsSecondPress,
@@ -551,6 +552,56 @@ function clampBallSpeed(ball) {
   }
 }
 
+/**
+ * Impedimento (estilo WE): ao tocar a bola (passe/chute), marca os atacantes que
+ * estavam além da linha do penúltimo defensor e da bola. Se um deles receber, é falta.
+ * Não há impedimento em lateral, tiro de meta e escanteio.
+ */
+function offsideLineX(match, attackingSide) {
+  const defSide = attackingSide === 'home' ? 'away' : 'home';
+  const xs = match.players.filter((p) => p.teamSide === defSide).map((p) => p.x);
+  xs.sort((a, b) => (attackingSide === 'home' ? b - a : a - b));
+  return xs.length > 1 ? xs[1] : xs[0];
+}
+
+function markOffsideCandidates(match, player, kind) {
+  match._offside = null;
+  if (kind !== 'pass' && kind !== 'shot') return;
+  if (['throwin', 'goalkick', 'corner'].includes(match.phase)) return;
+  const side = player.teamSide;
+  const ad = attackDirOf(side);
+  const line = offsideLineX(match, side);
+  const ballX = player.x;
+  const set = new Set();
+  for (const q of match.players) {
+    if (q.teamSide !== side || q.id === player.id) continue;
+    const beyondLine = (q.x - line) * ad > 0;
+    const beyondBall = (q.x - ballX) * ad > 0;
+    const oppHalf = (q.x - PITCH.w / 2) * ad > 0;
+    if (beyondLine && beyondBall && oppHalf) set.add(q.id);
+  }
+  if (set.size) match._offside = { side, ids: set, kickerId: player.id };
+}
+
+function checkOffside(match, player) {
+  const off = match._offside;
+  const ball = match.ball;
+  if (!off) return false;
+  if (player.teamSide !== off.side) {
+    match._offside = null; // adversário tocou: impedimento anulado
+    return false;
+  }
+  if (!off.ids.has(player.id)) return false;
+  match._offside = null;
+  const defSide = off.side === 'home' ? 'away' : 'home';
+  sfxEvent(match, 'whistle');
+  const spot = clamp(player.x - attackDirOf(off.side) * 6, 30, PITCH.w - 30);
+  placeSetPiece(match, 'freekick', defSide, spot, clamp(player.y, 20, PITCH.h - 20));
+  match.message = 'IMPEDIMENTO!';
+  match._offsideCount = (match._offsideCount || 0) + 1;
+  return true;
+}
+
 function releaseBall(match, player, speed, aimX, aimY, opts = {}) {
   const ball = match.ball;
   const loft = opts.loft || 0;
@@ -577,6 +628,7 @@ function releaseBall(match, player, speed, aimX, aimY, opts = {}) {
   clampBallSpeed(ball);
   const kind = opts.kind || 'pass';
   sfxEvent(match, kind === 'shot' ? 'kick' : 'pass', clamp(speed / 700, 0.25, 1));
+  markOffsideCandidates(match, player, kind);
   if (kind === 'shot' && match.stats) {
     match.stats[player.teamSide].shots++;
     match._shot = { side: player.teamSide, counted: false, t: match.playAccum || 0 };
@@ -972,6 +1024,10 @@ function updateSlide(match, player, dt) {
 function attemptFirstTouch(match, player, poke = false) {
   const ball = match.ball;
   if (ball.owner) return false;
+  if (match._offside && dist(player, ball) <= player.radius + ball.r + 12 && (ball.z ?? BALL_REST_Z) < 30) {
+    // Impedimento: atacante impedido participa da jogada
+    if (checkOffside(match, player)) return false;
+  }
   if (match.playAccum < (ball.looseUntil || 0) && ball.lastTouch === player) return false;
   if (player.cool > 0 || player.down > 0 || player.sliding > 0) return false;
 
@@ -1022,6 +1078,7 @@ function attemptFirstTouch(match, player, poke = false) {
     player.cool = 0.12;
     return false;
   }
+
 
   // Clean trap
   ball.owner = player;
