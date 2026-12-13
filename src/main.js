@@ -1,7 +1,7 @@
 import './style.css';
 import { TEAMS } from './game/teams.js';
 import { initInput, isDown, beginInputFrame, setMatchActions } from './game/input.js';
-import { createMatch, updateMatch, manualSwitch, DIFFICULTIES } from './game/match.js';
+import { createMatch, updateMatch, manualSwitch, DIFFICULTIES, debugFoul } from './game/match.js';
 import { consumeSwitch } from './game/input.js';
 import { sfx, setCrowd, toggleMute, isMuted, installAudioUnlock } from './game/audio.js';
 import { clear } from './game/render.js';
@@ -490,7 +490,7 @@ function consumeDifficulty() {
 
 // Gancho só para testes automatizados (?debug=1)
 if (new URLSearchParams(location.search).has('debug')) {
-  window.__futba11 = { getMatch: () => match, getScreen: () => screen };
+  window.__futba11 = { getMatch: () => match, getScreen: () => screen, foul: (a, b, k) => debugFoul(match, a, b, k) };
 }
 
 let last = performance.now();

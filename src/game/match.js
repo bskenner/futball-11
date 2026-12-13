@@ -919,8 +919,9 @@ function humanNearBall(match, player) {
 }
 
 /** Falta: marca tiro livre para o time do jogador derrubado. */
-function commitFoul(match, fouler, victim) {
+function commitFoul(match, fouler, victim, kind = 'standing') {
   if (match.phase !== 'play' || !victim) return;
+  const card = decideCard(match, fouler, victim, kind);
   const forSide = victim.teamSide;
   const x = clamp(victim.x, 30, PITCH.w - 30);
   const y = clamp(victim.y, 20, PITCH.h - 20);
@@ -930,6 +931,64 @@ function commitFoul(match, fouler, victim) {
   match.message = `FALTA — ${forSide === 'home' ? 'TIRO LIVRE' : 'TIRO LIVRE DO ADVERSÁRIO'}`;
   fouler.down = Math.max(fouler.down || 0, 0.4);
   victim.down = 0;
+  if (card) bookPlayer(match, fouler, card);
+}
+
+/** Só para testes (?debug=1): força uma falta entre dois jogadores. */
+export function debugFoul(match, foulerId, victimId, kind = 'slide') {
+  const f = match.players.find((q) => q.id === foulerId);
+  const v = match.players.find((q) => q.id === victimId);
+  if (f && v) commitFoul(match, f, v, kind);
+}
+
+/** Árbitro: decide cartão pela gravidade (carrinho, por trás, chance clara de gol). */
+function decideCard(match, fouler, victim, kind) {
+  const ad = attackDirOf(victim.teamSide);
+  const vf = facingVector(victim);
+  const fromBehind = (victim.x - fouler.x) * ad > 4 && vf.x * ad > 0.3;
+  const goalX = oppGoalX(victim.teamSide);
+  const distGoal = Math.hypot(goalX - victim.x, PITCH.h / 2 - victim.y);
+  // último homem: nenhum defensor de linha entre a vítima e o gol
+  const coverers = match.players.filter(
+    (q) => q.teamSide === fouler.teamSide && !q.isGK && q.id !== fouler.id && (q.x - victim.x) * ad > 0,
+  ).length;
+  const clearChance = distGoal < 340 && coverers === 0 && (victim.x - fouler.x) * ad > -6;
+  if (clearChance && !fouler.isGK && Math.random() < 0.75) return 'red';
+  let pY = kind === 'slide' ? 0.3 : 0.1;
+  if (fromBehind) pY += 0.3;
+  if (clearChance) pY += 0.4;
+  if (kind === 'slide' && fromBehind && Math.random() < 0.08) return 'red';
+  return Math.random() < pY ? 'yellow' : null;
+}
+
+function bookPlayer(match, p, card) {
+  match.cards = match.cards || [];
+  p.yellows = p.yellows || 0;
+  let shown = card;
+  if (card === 'yellow') {
+    p.yellows++;
+    if (p.yellows >= 2) shown = 'second';
+  }
+  match.cards.push({ side: p.teamSide, name: p.name, number: p.number, card: shown });
+  match.cardShow = { name: p.name, card: shown, t: 2.4 };
+  if (shown === 'yellow') {
+    match.message = `CARTÃO AMARELO — ${p.name}`;
+    return;
+  }
+  match.message = shown === 'second' ? `2º AMARELO → VERMELHO — ${p.name}` : `CARTÃO VERMELHO — ${p.name}`;
+  if (p.isGK) return; // goleiro não sai (sem reserva no elenco do jogo)
+  // Expulso: sai de campo
+  const idx = match.players.indexOf(p);
+  if (idx >= 0) match.players.splice(idx, 1);
+  if (match.controlledId === p.id) {
+    const mates = match.players.filter((q) => q.teamSide === p.teamSide && !q.isGK);
+    mates.sort((a, b) => dist(a, match.ball) - dist(b, match.ball));
+    if (mates[0]) match.controlledId = mates[0].id;
+  }
+  if (match.ball.lastTouch === p) match.ball.lastTouch = null;
+  if (match.ball.passReceiverId === p.id) match.ball.passReceiverId = null;
+  match.sentOff = match.sentOff || { home: 0, away: 0 };
+  match.sentOff[p.teamSide]++;
 }
 
 /** Standing tackle — timing + approach angle matter. */
@@ -968,7 +1027,7 @@ function tryStandingTackle(match, player) {
     } else if (Math.random() < 0.45) {
       // Fail — stumble; às vezes pega o adversário (falta)
       player.down = 0.28;
-      if (Math.random() < 0.22) commitFoul(match, player, owner);
+      if (Math.random() < 0.22) commitFoul(match, player, owner, 'standing');
     } else {
       // Weak contact — deflect ball slightly
       if (ball.owner === owner) {
@@ -1040,7 +1099,7 @@ function updateSlide(match, player, dt) {
           // Errou a bola — carrinho no adversário costuma ser falta
           owner.cool = 0.18;
           player.down = Math.max(player.down, 0.35);
-          if (Math.random() < 0.6) commitFoul(match, player, owner);
+          if (Math.random() < 0.6) commitFoul(match, player, owner, 'slide');
         }
       }
     } else if (!owner && dist(player, ball) < player.radius + ball.r + 24) {
@@ -2553,6 +2612,10 @@ function updateBall(match, dt) {
   if (ball.vz == null) ball.vz = 0;
   if (ball.spin == null) ball.spin = 0;
 
+  if (match.cardShow) {
+    match.cardShow.t -= dt;
+    if (match.cardShow.t <= 0) match.cardShow = null;
+  }
   if (match._headerMsgT > 0) {
     match._headerMsgT -= dt;
     if (match._headerMsgT <= 0) {

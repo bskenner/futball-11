@@ -62,6 +62,36 @@ function drawCrest(ctx, x, y, w, h, team) {
   ctx.fillText(team.short.slice(0, 3), x + w / 2, y + h / 2 + 0.5);
 }
 
+/** Cartões: ícone grande quando mostrado + marcas vermelhas no placar. */
+function drawCards(ctx, canvas, match) {
+  const cs = match.cardShow;
+  ctx.save();
+  if (cs) {
+    const w = 34;
+    const h = 46;
+    const x = canvas.width / 2 - w / 2;
+    const y = canvas.height / 2 - 80;
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(-0.12);
+    ctx.fillStyle = cs.card === 'yellow' ? '#ffd60a' : '#e63946';
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  // vermelhos acumulados por time ao lado do placar
+  const so = match.sentOff || {};
+  const sides = [['home', 12 + 62 - 10], ['away', 12 + 62 * 2 + 30 - 10]];
+  for (const [side, x0] of sides) {
+    for (let i = 0; i < (so[side] || 0); i++) {
+      ctx.fillStyle = '#e63946';
+      ctx.fillRect(x0 - i * 9, 42, 7, 10);
+    }
+  }
+  ctx.restore();
+}
+
 function drawScoreboard(ctx, canvas, match) {
   // Placar estilo Winning Eleven: faixa no canto superior esquerdo
   const x = 12;
@@ -493,6 +523,7 @@ function drawPlayerTag(ctx, canvas, match, project) {
 export function drawMatchHud(ctx, canvas, match, camX, project) {
   clearHud(ctx, canvas);
   drawScoreboard(ctx, canvas, match);
+  drawCards(ctx, canvas, match);
   drawClock(ctx, canvas, match);
   if (match.difficulty) {
     const labels = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
