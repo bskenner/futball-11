@@ -423,6 +423,8 @@ function createStadium(scene) {
   }
 }
 
+const goalNets = [];
+
 function createGoal(scene, goalX, dir) {
   const white = new THREE.MeshLambertMaterial({ color: 0xf0f4f8 });
   const postR = 0.85;
@@ -504,6 +506,10 @@ function createGoal(scene, goalX, dir) {
   topNet.rotation.z = Math.PI / 2;
   topNet.position.set(goalX + dir * depth * 0.5, height, PITCH.h / 2);
   scene.add(topNet);
+  // Rede segmentada para reagir à bola
+  backNet.geometry = new THREE.PlaneGeometry(PITCH.goalW, height, 10, 6);
+  backNet.userData.base = backNet.geometry.attributes.position.array.slice();
+  goalNets.push({ mesh: backNet, goalX, dir, backX, amp: 0, cx: PITCH.h / 2, cy: height / 2, t: 0 });
 }
 
 /**
@@ -1426,7 +1432,7 @@ function createPlayerMesh(player) {
     phaseOff: (hid % 100) / 100,
   };
 
-  root.scale.setScalar(1.36);
+  root.scale.setScalar(1.6);
   root.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = !obj.userData.noShadow;
@@ -1473,7 +1479,27 @@ export function createMatchRenderer(canvas) {
   const lowEnd =
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
     (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  if (lowEnd) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  // Qualidade gráfica: baixa / media / alta (celulares começam em baixa)
+  let quality = (() => {
+    try {
+      const q = localStorage.getItem('futba11.quality');
+      if (['baixa', 'media', 'alta'].includes(q)) return q;
+    } catch { /* ignore */ }
+    return lowEnd ? 'baixa' : 'alta';
+  })();
+  function applyQuality() {
+    const pr = window.devicePixelRatio || 1;
+    renderer.setPixelRatio(quality === 'baixa' ? Math.min(pr, 1) : quality === 'media' ? Math.min(pr, 1.35) : Math.min(pr, 1.75));
+    renderer.shadowMap.enabled = quality !== 'baixa';
+    sun.castShadow = quality !== 'baixa';
+    const size = quality === 'alta' ? 2048 : 1024;
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.set(size, size);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
+    scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.needsUpdate = true; }); } });
+    resize();
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -1592,6 +1618,15 @@ export function createMatchRenderer(canvas) {
   /** @type {Map<string, THREE.Group>} */
   const playerMeshes = new Map();
   let camX = PITCH.w / 2;
+  let camLookZ = 0;
+  const ZOOM_PRESETS = [
+    { name: 'Aberta', half: 390, y: 150, dz: 250, fov: 38 },
+    { name: 'Normal', half: 310, y: 112, dz: 190, fov: 36 },
+    { name: 'Próxima', half: 225, y: 82, dz: 135, fov: 34 },
+  ];
+  let zoomIdx = (() => {
+    try { const z = parseInt(localStorage.getItem('futba11.zoom') || '1', 10); return z >= 0 && z <= 2 ? z : 1; } catch { return 1; }
+  })();
   let camGoal = 0;
   let boundIds = null;
 
@@ -1759,6 +1794,49 @@ export function createMatchRenderer(canvas) {
     }
   }
 
+  function updateNets(match, fdt) {
+    const ball = match.ball;
+    for (const g of goalNets) {
+      const depthIn = g.dir > 0 ? ball.x - PITCH.w : -ball.x;
+      const insideDepth = depthIn > -2 && depthIn < PITCH.goalD + 8;
+      const inMouth = Math.abs(ball.y - PITCH.h / 2) < PITCH.goalW / 2 + 4;
+      // Dispara quando a bola entra no gol e chega perto da rede do fundo
+      if (insideDepth && inMouth && depthIn > PITCH.goalD - 9 && g.amp < 0.2) {
+        g.amp = 1;
+        g.t = 0;
+        g.cx = ball.y;
+        g.cy = clamp(ball.z ?? 3, 2, 28);
+      }
+      g.t += fdt;
+      g.amp *= Math.pow(0.6, fdt);
+      const pos = g.mesh.geometry.attributes.position;
+      const base = g.mesh.userData.base;
+      if (g.amp < 0.01) {
+        if (g.settled) continue;
+        g.settled = true;
+      } else g.settled = false;
+      for (let i = 0; i < pos.count; i++) {
+        const lx = base[i * 3];
+        const ly = base[i * 3 + 1];
+        // plane local: x across goal (-> world y), y up
+        const wy = PITCH.h / 2 + lx;
+        const wz = 15 + ly;
+        const d = Math.hypot(wy - g.cx, (wz - g.cy) * 1.2);
+        const bulge = g.amp * Math.exp(-(d * d) / 380) * (0.55 + 0.45 * Math.cos(g.t * 12)) * 13;
+        const sag = g.amp * 0.0;
+        pos.array[i * 3 + 2] = base[i * 3 + 2] + bulge * g.dir + sag;
+      }
+      pos.needsUpdate = true;
+    }
+  }
+
+  function projectToCanvas(x, y, z) {
+    const v = new THREE.Vector3(x, y, z).project(camera);
+    const w = canvas.clientWidth || 960;
+    const h = canvas.clientHeight || 640;
+    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 };
+  }
+
   function resize() {
     const w = canvas.clientWidth || 960;
     const h = canvas.clientHeight || 640;
@@ -1767,11 +1845,28 @@ export function createMatchRenderer(canvas) {
     renderer.setSize(w, h, false);
   }
 
+  applyQuality();
+
   const ro = new ResizeObserver(() => resize());
   ro.observe(canvas.parentElement || canvas);
   resize();
 
   return {
+    project: projectToCanvas,
+    cycleZoom() {
+      zoomIdx = (zoomIdx + 1) % ZOOM_PRESETS.length;
+      try { localStorage.setItem('futba11.zoom', String(zoomIdx)); } catch { /* ignore */ }
+      return ZOOM_PRESETS[zoomIdx].name;
+    },
+    zoomName() { return ZOOM_PRESETS[zoomIdx].name; },
+    cycleQuality() {
+      const order = ['baixa', 'media', 'alta'];
+      quality = order[(order.indexOf(quality) + 1) % order.length];
+      try { localStorage.setItem('futba11.quality', quality); } catch { /* ignore */ }
+      applyQuality();
+      return quality;
+    },
+    quality() { return quality; },
     setVisible(v) {
       canvas.style.visibility = v ? 'visible' : 'hidden';
     },
@@ -1824,16 +1919,26 @@ export function createMatchRenderer(canvas) {
         syncPlayer(mesh, p, !rv && p.id === match.controlledId, match, snap);
       }
 
-      // Tele midfield framing — formation visible, players not ants
-      const halfView = 300;
-      const targetX = clamp(ballSrc.x, halfView * 0.85, PITCH.w - halfView * 0.85);
-      camX += (targetX - camX) * Math.min(1, fdt * 5);
-      const lookZ = PITCH.h * 0.48;
+      // Câmera de transmissão estilo WE: lateral, um pouco elevada, com antecipação
+      const zoom = ZOOM_PRESETS[zoomIdx];
+      const vx = match.ball.vx || 0;
+      const lookAhead = clamp(vx * 0.45, -110, 110);
+      const halfView = zoom.half;
+      const focusX = ballSrc.x + (rv ? 0 : lookAhead);
+      const targetX = clamp(focusX, halfView * 0.8, PITCH.w - halfView * 0.8);
+      camX += (targetX - camX) * Math.min(1, fdt * 3.2);
+      const ballZoff = clamp((ballSrc.y - PITCH.h / 2) * 0.18, -50, 50);
+      camLookZ += (ballZoff - camLookZ) * Math.min(1, fdt * 2.0);
+      const lookZ = PITCH.h * 0.5 + camLookZ;
       // Aproximação suave depois de um gol
       const goalTarget = match.phase === 'goal' && !rv ? 1 : 0;
       camGoal += (goalTarget - camGoal) * Math.min(1, fdt * 2.2);
-      const camY = 132 - camGoal * 30 + (rv ? -18 : 0);
-      const camZ = PITCH.h + 190 - camGoal * 70 - (rv ? 40 : 0);
+      const camY = zoom.y - camGoal * 30 + (rv ? -18 : 0);
+      const camZ = PITCH.h + zoom.dz - camGoal * 70 - (rv ? 40 : 0);
+      if (Math.abs(camera.fov - zoom.fov) > 0.05) {
+        camera.fov += (zoom.fov - camera.fov) * Math.min(1, fdt * 3);
+        camera.updateProjectionMatrix();
+      }
       if (rv) {
         // replay: câmera atrás do gol atacado
         const gx = match.goalSide === 'home' ? PITCH.w + 150 : -150;
@@ -1841,11 +1946,12 @@ export function createMatchRenderer(canvas) {
         camera.lookAt(ballSrc.x, ballSrc.z ?? 3, ballSrc.y);
       } else {
         camera.position.set(camX, camY, camZ);
-        camera.lookAt(camX, 8, lookZ);
+        camera.lookAt(camX + lookAhead * 0.25, -46, lookZ);
       }
       sun.target.position.set(camX, 0, lookZ);
       sun.target.updateMatrixWorld();
 
+      updateNets(match, fdt);
       renderer.render(scene, camera);
     },
     dispose() {

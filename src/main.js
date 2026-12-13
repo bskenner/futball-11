@@ -76,6 +76,20 @@ function playSfxQueue(m) {
   m.sfx.length = 0;
 }
 
+const edgeState = {};
+function consumeKeyEdge(code, key) {
+  const down = isDown(code);
+  const was = edgeState[key];
+  edgeState[key] = down;
+  return down && !was;
+}
+let toastText = '';
+let toastT = 0;
+function showToast(t) {
+  toastText = t;
+  toastT = 2.0;
+}
+
 let mLatch = false;
 function consumeMuteKey() {
   const down = isDown('KeyM');
@@ -502,6 +516,12 @@ function frame(now) {
       if (!charging) manualSwitch(match);
     }
     if (consumeMuteKey()) touch.setMutedIcon(toggleMute());
+    if (consumeKeyEdge('KeyV', 'v') && match3d) showToast(`Câmera: ${match3d.cycleZoom()}`);
+    if (consumeKeyEdge('KeyG', 'g') && match3d) {
+      const q = match3d.cycleQuality();
+      showToast(`Gráficos: ${q === 'baixa' ? 'Baixa' : q === 'media' ? 'Média' : 'Alta'}`);
+    }
+
     updateMatch(match, dt);
     playSfxQueue(match);
     setCrowd(match.phase === 'fulltime' ? 0 : 0.5);
@@ -517,7 +537,20 @@ function frame(now) {
     } else {
       match3d.setVisible(true);
       match3d.render(match);
-      drawMatchHud(ctx, canvas, match, match.ball.x);
+      drawMatchHud(ctx, canvas, match, match.ball.x, match3d.project);
+    if (toastT > 0) {
+      toastT -= dt;
+      ctx.save();
+      ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(toastText).width + 28;
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(canvas.width / 2 - tw / 2, canvas.height - 150, tw, 30);
+      ctx.fillStyle = '#ffe066';
+      ctx.fillText(toastText, canvas.width / 2, canvas.height - 135);
+      ctx.restore();
+    }
     }
     const t = consumeTap();
     if (isDown('Escape')) {

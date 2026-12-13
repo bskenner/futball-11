@@ -63,26 +63,37 @@ function drawCrest(ctx, x, y, w, h, team) {
 }
 
 function drawScoreboard(ctx, canvas, match) {
-  const x = 14;
+  // Placar estilo Winning Eleven: faixa no canto superior esquerdo
+  const x = 12;
   const y = 12;
-  const h = 26;
-  const crestW = 32;
-  const scoreW = 58;
-  const w = crestW * 2 + scoreW + 10;
-  ctx.fillStyle = 'rgba(12, 16, 22, 0.72)';
-  roundRect(ctx, x, y, w, h, 3);
-  ctx.fill();
-  drawCrest(ctx, x + 3, y + 3, crestW, h - 6, match.homeTeam);
-  drawCrest(ctx, x + crestW + scoreW + 5, y + 3, crestW, h - 6, match.awayTeam);
-  ctx.fillStyle = '#f4f6f8';
-  ctx.font = '600 15px "Segoe UI", Georgia, serif';
-  ctx.textAlign = 'center';
+  const h = 28;
+  const nameW = 62;
+  const scoreW = 30;
+  ctx.save();
   ctx.textBaseline = 'middle';
-  ctx.fillText(
-    `${match.score.home} - ${match.score.away}`,
-    x + crestW + 4 + scoreW / 2,
-    y + h / 2,
-  );
+  ctx.textAlign = 'center';
+  const teams = [
+    { t: match.homeTeam, s: match.score.home },
+    { t: match.awayTeam, s: match.score.away },
+  ];
+  let cx = x;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(x - 2, y - 2, nameW * 2 + scoreW * 2 + 4, h + 4);
+  for (const { t, s: sc } of teams) {
+    ctx.fillStyle = t.primary || '#335';
+    ctx.fillRect(cx, y, nameW, h);
+    ctx.fillStyle = luminance(t.primary || '#335') > 0.55 ? '#111' : '#fff';
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+    ctx.fillText((t.short || t.name).slice(0, 3).toUpperCase(), cx + nameW / 2, y + h / 2 + 1);
+    cx += nameW;
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(cx, y, scoreW, h);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 18px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(String(sc), cx + scoreW / 2, y + h / 2 + 1);
+    cx += scoreW;
+  }
+  ctx.restore();
 }
 
 function drawClock(ctx, canvas, match) {
@@ -278,6 +289,7 @@ export const CONTROLS_ROWS = [
   ['Chamar 2º marcador', 'S (segurar)', 'Triângulo / Y', 'PROF.'],
   ['Carrinho', 'E (ou ;)', 'Círculo / B', 'CARR.'],
   ['Cabeceio / voleio', 'D quando a bola vem alta', 'Quadrado / X', 'CHUTE'],
+  ['Zoom da câmera / gráficos', 'V / G', '—', '—'],
 ];
 
 function drawControlsOverlay(ctx, canvas, match) {
@@ -322,7 +334,7 @@ function drawControlsOverlay(ctx, canvas, match) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#9ab89a';
   ctx.font = '12px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('H fecha · M som · V câmera · Esc menu', canvas.width / 2, y + h - 16);
+  ctx.fillText('H fecha · M som · V câmera (zoom) · G qualidade gráfica · Esc menu', canvas.width / 2, y + h - 16);
   ctx.restore();
 }
 
@@ -435,7 +447,50 @@ function drawGoalBanner(ctx, canvas, match) {
   }
 }
 
-export function drawMatchHud(ctx, canvas, match, camX) {
+/** Nome + barra de força logo abaixo do jogador controlado (estilo WE). */
+function drawPlayerTag(ctx, canvas, match, project) {
+  if (!project || match.phase === 'fulltime') return;
+  const p = match.players.find((q) => q.id === match.controlledId);
+  if (!p) return;
+  const pt = project(p.x, 0, p.y);
+  if (!pt.visible) return;
+  const sx = (canvas.width / (canvas.clientWidth || canvas.width)) || 1;
+  const x = pt.x * sx;
+  const y = pt.y * sx + 14;
+  const label = `${p.number ? p.number + ' ' : ''}${p.name || ''}`;
+  ctx.save();
+  ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = Math.max(56, ctx.measureText(label).width + 14);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  roundRect(ctx, x - w / 2, y - 8, w, 16, 3);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(label, x, y);
+  const stam = clamp(p.stamina ?? 1, 0, 1);
+  const gw = w;
+  const gy = y + 10;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(x - gw / 2 - 1, gy - 1, gw + 2, 6);
+  ctx.fillStyle = stam > 0.5 ? '#4cd964' : stam > 0.35 ? '#ffcc00' : '#ff3b30';
+  ctx.fillRect(x - gw / 2, gy, gw * stam, 4);
+  const power = match.chargePower || 0;
+  if (power > 0 && match.ball.owner === p) {
+    const py = gy + 7;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(x - gw / 2 - 1, py - 1, gw + 2, 8);
+    const grad = ctx.createLinearGradient(x - gw / 2, 0, x + gw / 2, 0);
+    grad.addColorStop(0, '#f5e64a');
+    grad.addColorStop(0.6, '#f0a020');
+    grad.addColorStop(1, '#e74c3c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - gw / 2, py, gw * clamp(power, 0, 1), 6);
+  }
+  ctx.restore();
+}
+
+export function drawMatchHud(ctx, canvas, match, camX, project) {
   clearHud(ctx, canvas);
   drawScoreboard(ctx, canvas, match);
   drawClock(ctx, canvas, match);
@@ -448,6 +503,7 @@ export function drawMatchHud(ctx, canvas, match, camX) {
   }
   drawControlStrip(ctx, canvas, match);
   drawRadar(ctx, canvas, match, camX ?? match.ball.x);
+  drawPlayerTag(ctx, canvas, match, project);
 
   const controlled = match.players.find((p) => p.id === match.controlledId);
   const opp = nearestOpponent(match, controlled);
