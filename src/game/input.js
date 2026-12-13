@@ -154,3 +154,15 @@ export function resetLatches() {
   tackleLatch = false;
   slideLatch = false;
 }
+
+/** J = trocar manualmente o jogador controlado */
+let switchLatch = false;
+export function consumeSwitch() {
+  const down = isDown('KeyJ');
+  if (down && !switchLatch) {
+    switchLatch = true;
+    return true;
+  }
+  if (!down) switchLatch = false;
+  return false;
+}

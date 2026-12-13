@@ -10,6 +10,7 @@ const BUTTONS = [
   { label: 'CRUZ.', code: 'KeyO', cls: 'b-cross' },
   { label: 'CORRE', code: 'KeyP', cls: 'b-sprint' },
   { label: 'CARR.', code: 'Semicolon', cls: 'b-slide' },
+  { label: 'TROCA', code: 'KeyJ', cls: 'b-switch' },
 ];
 
 export function isTouchDevice() {
@@ -26,6 +27,7 @@ export function createTouchControls(stage) {
     <div class="tc-stick"><div class="tc-knob"></div></div>
     <div class="tc-buttons"></div>
     <button class="tc-menu" type="button">MENU</button>
+    <button class="tc-sound" type="button">🔊</button>
   `;
   stage.appendChild(root);
 
@@ -98,6 +100,11 @@ export function createTouchControls(stage) {
   }
 
   let onMenu = null;
+  let onSound = null;
+  const soundBtn = root.querySelector('.tc-sound');
+  soundBtn.addEventListener('click', () => {
+    if (onSound) soundBtn.textContent = onSound() ? '🔇' : '🔊';
+  });
   root.querySelector('.tc-menu').addEventListener('click', () => onMenu && onMenu());
 
   return {
@@ -107,6 +114,12 @@ export function createTouchControls(stage) {
     },
     onMenu(fn) {
       onMenu = fn;
+    },
+    onSound(fn) {
+      onSound = fn;
+    },
+    setMutedIcon(m) {
+      soundBtn.textContent = m ? '🔇' : '🔊';
     },
   };
 }

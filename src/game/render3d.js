@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import { PITCH } from './match.js';
 
+const REPLAY_SEC = 1.7;
+
 function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
@@ -277,6 +279,7 @@ function createStadium(scene) {
   );
   apron.rotation.x = -Math.PI / 2;
   apron.position.set(PITCH.w / 2, -0.5, PITCH.h / 2);
+  apron.receiveShadow = true;
   scene.add(apron);
 
   /** Tiered stand: base + crowd face + roof lip */
@@ -378,7 +381,7 @@ function createStadium(scene) {
   addAdRun(PITCH.h + 6, true);
 
   // End-line boards (shorter)
-  function addEndAds(x, dir) {
+  function addEndAds(x) {
     const segW = 55;
     const count = Math.floor((PITCH.h - 60) / segW);
     for (let i = 0; i < count; i++) {
@@ -389,8 +392,8 @@ function createStadium(scene) {
       scene.add(board);
     }
   }
-  addEndAds(-8, -1);
-  addEndAds(PITCH.w + 8, 1);
+  addEndAds(-8);
+  addEndAds(PITCH.w + 8);
 
   // Corner floodlight towers
   const poleMat = new THREE.MeshLambertMaterial({ color: 0x9aa8b4 });
@@ -1402,6 +1405,7 @@ function createPlayerMesh(player) {
   );
   blob.rotation.x = -Math.PI / 2;
   blob.position.y = 0.06;
+  blob.userData.noShadow = true;
   root.add(blob);
 
   root.userData = {
@@ -1425,7 +1429,7 @@ function createPlayerMesh(player) {
   root.scale.setScalar(1.36);
   root.traverse((obj) => {
     if (obj.isMesh) {
-      obj.castShadow = false;
+      obj.castShadow = !obj.userData.noShadow;
       obj.receiveShadow = false;
     }
   });
@@ -1447,6 +1451,7 @@ function createBallMesh() {
   );
   blob.rotation.x = -Math.PI / 2;
   blob.position.y = -2.95;
+  blob.userData.noShadow = true;
   ball.add(blob);
   ball.userData.blob = blob;
   return ball;
@@ -1463,7 +1468,12 @@ export function createMatchRenderer(canvas) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(canvas.clientWidth || 960, canvas.clientHeight || 640, false);
-  renderer.shadowMap.enabled = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const lowEnd =
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (lowEnd) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -1485,19 +1495,29 @@ export function createMatchRenderer(canvas) {
   }
 
   // Tele broadcast: FOV ~39, elevated lateral
-  const camera = new THREE.PerspectiveCamera(39, 960 / 640, 2, 4500);
+  const camera = new THREE.PerspectiveCamera(36, 960 / 640, 2, 4500);
   camera.position.set(PITCH.w / 2, 152, PITCH.h + 225);
 
   // Bright flat daylight — strong ambient + hemi + soft key
-  const hemi = new THREE.HemisphereLight(0xf2f6fa, 0x6a9a62, 1.05);
+  const hemi = new THREE.HemisphereLight(0xf2f6fa, 0x6a9a62, 0.85);
   scene.add(hemi);
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.92);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.55);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xfff8f0, 0.48);
+  const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
   sun.position.set(PITCH.w * 0.45, 420, PITCH.h * 0.15);
-  sun.castShadow = false;
+  sun.castShadow = true;
+  const shadowSize = lowEnd ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.camera.near = 50;
+  sun.shadow.camera.far = 1400;
+  sun.shadow.camera.left = -620;
+  sun.shadow.camera.right = 620;
+  sun.shadow.camera.top = 520;
+  sun.shadow.camera.bottom = -520;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.6;
   scene.add(sun);
   scene.add(sun.target);
   sun.target.position.set(PITCH.w / 2, 0, PITCH.h / 2);
@@ -1520,6 +1540,7 @@ export function createMatchRenderer(canvas) {
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.set(PITCH.w / 2, 0, PITCH.h / 2);
+  pitch.receiveShadow = true;
   scene.add(pitch);
 
   // Subtle bright sheen plane (classic wet, stays daylight-readable)
@@ -1550,12 +1571,42 @@ export function createMatchRenderer(canvas) {
   createGoal(scene, PITCH.w, 1);
 
   const ballMesh = createBallMesh();
+  ballMesh.castShadow = true;
   scene.add(ballMesh);
+
+  // Rastro da bola em chutes/passes fortes
+  const TRAIL_N = 14;
+  const trailPos = new Float32Array(TRAIL_N * 3);
+  const trailCol = new Float32Array(TRAIL_N * 3);
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+  const trail = new THREE.Line(
+    trailGeo,
+    new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false }),
+  );
+  trail.frustumCulled = false;
+  scene.add(trail);
+  const trailHist = [];
 
   /** @type {Map<string, THREE.Group>} */
   const playerMeshes = new Map();
   let camX = PITCH.w / 2;
+  let camGoal = 0;
   let boundIds = null;
+
+  let lastFrameT = performance.now();
+
+  /** Durante o gol, mostra o replay em câmera lenta dos últimos segundos. */
+  function replayView(match) {
+    const rp = match.replay;
+    if (!rp || rp.length < 2 || match.phase !== 'goal') return null;
+    const t = match.replayT || 0;
+    if (t > REPLAY_SEC) return null;
+    const prog = Math.min(1, t / REPLAY_SEC);
+    const idx = Math.min(rp.length - 1, Math.floor(prog * (rp.length - 1)));
+    return { frame: rp[idx], prog };
+  }
 
   function ensurePlayers(match) {
     const ids = match.players.map((p) => p.id).join(',');
@@ -1570,9 +1621,12 @@ export function createMatchRenderer(canvas) {
     boundIds = ids;
   }
 
-  function syncPlayer(mesh, p, controlled, match) {
+  function syncPlayer(mesh, p, controlled, match, snap) {
+    if (snap) p = { ...p, ...snap };
     mesh.position.set(p.x, 0, p.y);
     const facing = p.facing ?? (p.teamSide === 'home' ? 0 : Math.PI);
+    // Comemoração: braços para cima e pequenos pulos
+    const celebrate = match.celebrating && p.teamSide === match.celebrating && !p.isGK;
     mesh.rotation.y = -facing - Math.PI / 2;
 
     const ud = mesh.userData;
@@ -1610,6 +1664,20 @@ export function createMatchRenderer(canvas) {
       ud.rightArm.group.rotation.x = sliding ? 0.5 : -0.2;
       if (ud.leftArm.forearm) ud.leftArm.forearm.rotation.x = sliding ? -0.2 : -0.5;
       if (ud.rightArm.forearm) ud.rightArm.forearm.rotation.x = sliding ? -0.8 : -0.5;
+    } else if (celebrate) {
+      const ct = performance.now() / 1000;
+      const hop = Math.abs(Math.sin(ct * 6 + (ud.phaseOff || 0) * 6));
+      mesh.rotation.x = 0;
+      mesh.position.y = hop * 5;
+      ud.leftArm.group.rotation.x = 0;
+      ud.rightArm.group.rotation.x = 0;
+      ud.leftArm.group.rotation.z = 2.6;
+      ud.rightArm.group.rotation.z = -2.6;
+      if (ud.leftArm.forearm) ud.leftArm.forearm.rotation.x = -0.2;
+      if (ud.rightArm.forearm) ud.rightArm.forearm.rotation.x = -0.2;
+      ud.leftLeg.group.rotation.x = 0;
+      ud.rightLeg.group.rotation.x = 0;
+      if (ud.body) ud.body.rotation.x = -0.1;
     } else {
       mesh.rotation.x = 0;
       mesh.position.y = 0;
@@ -1711,8 +1779,34 @@ export function createMatchRenderer(canvas) {
       if (!match) return;
       ensurePlayers(match);
 
-      const bz = match.ball.z ?? 3.0;
-      ballMesh.position.set(match.ball.x, bz, match.ball.y);
+      const nowT = performance.now();
+      const fdt = Math.min(0.1, (nowT - lastFrameT) / 1000);
+      lastFrameT = nowT;
+      const rv = replayView(match);
+      const ballSrc = rv ? rv.frame.ball : match.ball;
+      const bz = ballSrc.z ?? 3.0;
+      ballMesh.position.set(ballSrc.x, bz, ballSrc.y);
+
+      // rastro
+      const bspeed = Math.hypot(match.ball.vx || 0, match.ball.vy || 0, match.ball.vz || 0);
+      if (rv || match.phase === 'goal') trailHist.length = 0;
+      else if (bspeed > 260 && !match.ball.owner) trailHist.push([ballSrc.x, bz, ballSrc.y]);
+      else if (trailHist.length) trailHist.shift();
+      while (trailHist.length > TRAIL_N) trailHist.shift();
+      for (let i = 0; i < TRAIL_N; i++) {
+        const h = trailHist[Math.min(i, Math.max(0, trailHist.length - 1))];
+        const k = trailHist.length ? (i + 1) / TRAIL_N : 0;
+        trailPos[i * 3] = h ? h[0] : ballSrc.x;
+        trailPos[i * 3 + 1] = h ? h[1] : bz;
+        trailPos[i * 3 + 2] = h ? h[2] : ballSrc.y;
+        const c = trailHist.length > 1 ? k * 0.9 : 0;
+        trailCol[i * 3] = c;
+        trailCol[i * 3 + 1] = c;
+        trailCol[i * 3 + 2] = c * 0.9;
+      }
+      trailGeo.attributes.position.needsUpdate = true;
+      trailGeo.attributes.color.needsUpdate = true;
+      trail.visible = trailHist.length > 1;
       if (ballMesh.userData.blob) {
         ballMesh.userData.blob.position.y = -bz + 0.08;
         ballMesh.userData.blob.scale.setScalar(clamp(1.15 - bz * 0.02, 0.45, 1.2));
@@ -1726,16 +1820,29 @@ export function createMatchRenderer(canvas) {
       for (const p of match.players) {
         const mesh = playerMeshes.get(p.id);
         if (!mesh) continue;
-        syncPlayer(mesh, p, p.id === match.controlledId, match);
+        const snap = rv ? rv.frame.players.find((q) => q.id === p.id) : null;
+        syncPlayer(mesh, p, !rv && p.id === match.controlledId, match, snap);
       }
 
       // Tele midfield framing — formation visible, players not ants
       const halfView = 300;
-      const targetX = clamp(match.ball.x, halfView * 0.85, PITCH.w - halfView * 0.85);
-      camX += (targetX - camX) * 0.08;
+      const targetX = clamp(ballSrc.x, halfView * 0.85, PITCH.w - halfView * 0.85);
+      camX += (targetX - camX) * Math.min(1, fdt * 5);
       const lookZ = PITCH.h * 0.48;
-      camera.position.set(camX, 152, PITCH.h + 228);
-      camera.lookAt(camX, 8, lookZ);
+      // Aproximação suave depois de um gol
+      const goalTarget = match.phase === 'goal' && !rv ? 1 : 0;
+      camGoal += (goalTarget - camGoal) * Math.min(1, fdt * 2.2);
+      const camY = 132 - camGoal * 30 + (rv ? -18 : 0);
+      const camZ = PITCH.h + 190 - camGoal * 70 - (rv ? 40 : 0);
+      if (rv) {
+        // replay: câmera atrás do gol atacado
+        const gx = match.goalSide === 'home' ? PITCH.w + 150 : -150;
+        camera.position.set(gx, 70, PITCH.h / 2 + 60);
+        camera.lookAt(ballSrc.x, ballSrc.z ?? 3, ballSrc.y);
+      } else {
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(camX, 8, lookZ);
+      }
       sun.target.position.set(camX, 0, lookZ);
       sun.target.updateMatrixWorld();
 

@@ -113,7 +113,21 @@ html, body {
   gap: 10px;
   pointer-events: auto;
 }
-.tc-btn, .tc-menu {
+.tc-btn, .tc-sound {
+  position: absolute;
+  top: 12%;
+  left: 2%;
+  font-size: 18px;
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 9px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+.tc-buttons { grid-template-columns: repeat(3, 62px); }
+.b-switch { background: rgba(40, 90, 170, 0.6); }
+.tc-menu {
   font: 700 11px "Segoe UI", system-ui, sans-serif;
   color: #fff;
   border-radius: 50%;

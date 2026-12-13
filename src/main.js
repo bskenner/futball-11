@@ -1,7 +1,9 @@
 import './style.css';
 import { TEAMS } from './game/teams.js';
 import { initInput, isDown } from './game/input.js';
-import { createMatch, updateMatch } from './game/match.js';
+import { createMatch, updateMatch, manualSwitch, DIFFICULTIES } from './game/match.js';
+import { consumeSwitch } from './game/input.js';
+import { sfx, setCrowd, toggleMute, isMuted, installAudioUnlock } from './game/audio.js';
 import { clear } from './game/render.js';
 import { drawMatchHud, clearHud } from './game/hud.js';
 import { createTouchControls, isTouchDevice } from './game/touch.js';
@@ -43,6 +45,47 @@ let modeIndex = 0;
 let tap = null;
 
 const touch = createTouchControls(stage);
+installAudioUnlock();
+touch.onSound(() => toggleMute());
+touch.setMutedIcon(isMuted());
+
+/** Dificuldade escolhida (salva no navegador). */
+const DIFF_KEYS = Object.keys(DIFFICULTIES);
+let difficulty = (() => {
+  try {
+    const d = localStorage.getItem('futba11.difficulty');
+    return DIFF_KEYS.includes(d) ? d : 'normal';
+  } catch {
+    return 'normal';
+  }
+})();
+
+function playSfxQueue(m) {
+  if (!m.sfx || !m.sfx.length) return;
+  for (const e of m.sfx) {
+    if (e.type === 'kick') sfx.kick(e.power);
+    else if (e.type === 'pass') sfx.pass();
+    else if (e.type === 'bounce') sfx.bounce();
+    else if (e.type === 'post') sfx.post();
+    else if (e.type === 'whistle') sfx.whistle('short');
+    else if (e.type === 'whistle-long') sfx.whistle('long');
+    else if (e.type === 'whistle-end') sfx.whistle('end');
+    else if (e.type === 'cheer') sfx.cheer(true);
+    else if (e.type === 'groan') sfx.groan();
+  }
+  m.sfx.length = 0;
+}
+
+let mLatch = false;
+function consumeMuteKey() {
+  const down = isDown('KeyM');
+  if (down && !mLatch) {
+    mLatch = true;
+    return true;
+  }
+  if (!down) mLatch = false;
+  return false;
+}
 const useTouch = isTouchDevice();
 touch.onMenu(() => backToTitle());
 
@@ -70,6 +113,7 @@ function backToTitle() {
   match = null;
   clearHud(ctx, canvas);
   touch.show(false);
+  setCrowd(0);
   setMode('menu');
 }
 
@@ -303,14 +347,14 @@ function drawSelect() {
 
   ctx.fillStyle = '#9ab89a';
   ctx.font = '14px Segoe UI, system-ui, sans-serif';
-  ctx.fillText('← → navegar · Enter (ou toque) confirmar · Esc voltar · adversário aleatório', canvas.width / 2, 90);
+  ctx.fillText('← → ↑ ↓ navegar · Enter (ou toque) confirmar · Esc voltar · adversário aleatório', canvas.width / 2, 90);
 
   const cols = 4;
   const cardW = 200;
-  const cardH = 140;
-  const gap = 24;
+  const cardH = 128;
+  const gap = 20;
   const startX = (canvas.width - (cols * cardW + (cols - 1) * gap)) / 2;
-  const startY = 140;
+  const startY = 124;
 
   if (consumeLeft()) selectedIndex = (selectedIndex + TEAMS.length - 1) % TEAMS.length;
   if (consumeRight()) selectedIndex = (selectedIndex + 1) % TEAMS.length;
@@ -368,15 +412,67 @@ function drawSelect() {
     ctx.fillText(team.short, x + cardW / 2, y + 120);
   });
 
+  // Dificuldade
+  const dW = 170;
+  const dH = 46;
+  const dGap = 18;
+  const dX0 = (canvas.width - (DIFF_KEYS.length * dW + (DIFF_KEYS.length - 1) * dGap)) / 2;
+  const dY = 470;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffe066';
+  ctx.font = 'bold 16px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('DIFICULDADE  (tecla D ou toque)', canvas.width / 2, dY - 16);
+  if (consumeDifficulty()) {
+    difficulty = DIFF_KEYS[(DIFF_KEYS.indexOf(difficulty) + 1) % DIFF_KEYS.length];
+    try { localStorage.setItem('futba11.difficulty', difficulty); } catch { /* ignore */ }
+    sfx.ui();
+  }
+  DIFF_KEYS.forEach((k, i) => {
+    const x = dX0 + i * (dW + dGap);
+    if (inRect(t, x, dY, dW, dH)) {
+      difficulty = k;
+      try { localStorage.setItem('futba11.difficulty', difficulty); } catch { /* ignore */ }
+    }
+    const on = k === difficulty;
+    ctx.fillStyle = on ? 'rgba(255,224,102,0.25)' : 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x, dY, dW, dH);
+    ctx.strokeStyle = on ? '#ffe066' : 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = on ? 3 : 1;
+    ctx.strokeRect(x, dY, dW, dH);
+    ctx.fillStyle = on ? '#ffe066' : '#e8eef7';
+    ctx.font = 'bold 18px Segoe UI, system-ui, sans-serif';
+    ctx.fillText(DIFFICULTIES[k].label, x + dW / 2, dY + dH / 2 + 1);
+  });
+  ctx.fillStyle = '#7f9f7f';
+  ctx.font = '13px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('Na partida: J troca de jogador · M liga/desliga o som · ↑/↓ no chute escolhe o canto', canvas.width / 2, 560);
+
   if (consumeEnter() || tapped) {
     const home = TEAMS[selectedIndex];
     const away = pickAwayTeam(home);
-    match = createMatch(home, away);
+    match = createMatch(home, away, difficulty);
+    sfx.whistle('short');
     screen = 'match';
     setMode('match');
     ensureMatch3d();
     touch.show(useTouch);
   }
+}
+
+let dLatch = false;
+function consumeDifficulty() {
+  const down = isDown('KeyD');
+  if (down && !dLatch) {
+    dLatch = true;
+    return true;
+  }
+  if (!down) dLatch = false;
+  return false;
+}
+
+// Gancho só para testes automatizados (?debug=1)
+if (new URLSearchParams(location.search).has('debug')) {
+  window.__futba11 = { getMatch: () => match, getScreen: () => screen };
 }
 
 let last = performance.now();
@@ -393,7 +489,11 @@ function frame(now) {
     drawSelect();
   } else if (screen === 'match' && match) {
     setMode('match');
+    if (consumeSwitch()) manualSwitch(match);
+    if (consumeMuteKey()) touch.setMutedIcon(toggleMute());
     updateMatch(match, dt);
+    playSfxQueue(match);
+    setCrowd(match.phase === 'fulltime' ? 0 : 0.5);
     if (!match3d) {
       ensureMatch3d();
       clear(ctx, canvas);
@@ -414,6 +514,7 @@ function frame(now) {
     } else if (match.phase === 'fulltime' && (consumeEnter() || t)) {
       backToTitle();
     }
+    if (screen !== 'match') setCrowd(0);
   }
 
   requestAnimationFrame(frame);

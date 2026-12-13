@@ -38,8 +38,25 @@ const PLAYER_NAMES = [
 ];
 
 const HALF_REAL_SEC = 75;
+
+/** Níveis de dificuldade (IA adversária). */
+export const DIFFICULTIES = {
+  facil: { label: 'Fácil', aiSpeed: 0.9, aiTackle: 0.65, aiDecide: 0.7, gkReact: 0.2, gkReach: 0.86, aiError: 0.07 },
+  normal: { label: 'Normal', aiSpeed: 1, aiTackle: 1, aiDecide: 1, gkReact: 0.13, gkReach: 1, aiError: 0.035 },
+  dificil: { label: 'Difícil', aiSpeed: 1.07, aiTackle: 1.35, aiDecide: 1.3, gkReact: 0.08, gkReach: 1.12, aiError: 0.015 },
+};
+
+function diffOf(match) {
+  return DIFFICULTIES[match.difficulty] || DIFFICULTIES.normal;
+}
+
+function sfxEvent(match, type, power) {
+  (match.sfx = match.sfx || []).push({ type, power });
+}
 const HALF_GAME_MIN = 45;
 const BALL_REST_Z = 2.9;
+const BALL_CONTACT_R = 3.2; // raio visual aproximado da bola
+const POST_R = 0.9;
 const BALL_GRAVITY = 480;
 const HEAD_Z_MIN = 10;
 const HEAD_Z_MAX = 27;
@@ -82,7 +99,6 @@ function ownGoalX(side) {
 }
 
 function inPenaltyBox(x, y, side) {
-  const gx = ownGoalX(side);
   const inX = side === 'home' ? x < PITCH.boxW : x > PITCH.w - PITCH.boxW;
   const inY = Math.abs(y - PITCH.h / 2) < PITCH.boxH / 2;
   return inX && inY;
@@ -131,7 +147,7 @@ function createPlayers(team, side, isHuman) {
   return players;
 }
 
-export function createMatch(homeTeam, awayTeam) {
+export function createMatch(homeTeam, awayTeam, difficulty = 'normal') {
   const home = createPlayers(homeTeam, 'home', true);
   const away = createPlayers(awayTeam, 'away', false);
   const match = {
@@ -176,6 +192,14 @@ export function createMatch(homeTeam, awayTeam) {
     _switchLock: 0,
     _lastControlledId: null,
     _tactics: { home: {}, away: {} },
+    difficulty: DIFFICULTIES[difficulty] ? difficulty : 'normal',
+    sfx: [],
+    replay: [],
+    _replayBuf: [],
+    celebrating: null,
+    _shot: null,
+    _lastPhase: null,
+    stats: { home: { shots: 0, onTarget: 0, fouls: 0, poss: 0 }, away: { shots: 0, onTarget: 0, fouls: 0, poss: 0 } },
   };
   resetLatches();
   placeKickoff(match, 'home');
@@ -244,8 +268,8 @@ function placeKickoff(match, side) {
 }
 
 function placeSetPiece(match, type, forSide, x, y) {
-  match.phase = type; // 'throwin' | 'goalkick' | 'corner'
-  match.phaseTimer = 1.4;
+  match.phase = type; // 'throwin' | 'goalkick' | 'corner' | 'freekick'
+  match.phaseTimer = type === 'freekick' ? 2.0 : 1.4;
   match.setPiece = { type, side: forSide, x, y };
   match.chargePower = 0;
   match.chargeAction = null;
@@ -255,6 +279,7 @@ function placeSetPiece(match, type, forSide, x, y) {
     throwin: 'LATERAL',
     goalkick: 'TIRO DE META',
     corner: 'ESCANTEIO',
+    freekick: 'FALTA',
   };
   match.message = labels[type] || '';
 
@@ -283,6 +308,8 @@ function placeSetPiece(match, type, forSide, x, y) {
         bx = lerp(bx, x < PITCH.w / 2 ? PITCH.boxW * 0.7 : PITCH.w - PITCH.boxW * 0.7, 0.4);
         by = lerp(by, y, 0.25);
       }
+    } else if (type === 'freekick') {
+      // mantém o posicionamento; a barreira é montada depois
     } else if (type === 'goalkick') {
       if (p.teamSide === forSide) {
         bx = lerp(bx, x + attackDirOf(forSide) * 120, 0.35);
@@ -315,6 +342,50 @@ function placeSetPiece(match, type, forSide, x, y) {
     if (taker) {
       taker.x = x + (forSide === 'home' ? -12 : 12);
       taker.y = clamp(y + (y < PITCH.h / 2 ? 14 : -14), 20, PITCH.h - 20);
+    }
+  } else if (type === 'freekick') {
+    let bestD = Infinity;
+    for (const p of match.players) {
+      if (p.teamSide !== forSide || p.isGK) continue;
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < bestD) {
+        bestD = d;
+        taker = p;
+      }
+    }
+    const ad = attackDirOf(forSide);
+    if (taker) {
+      taker.x = clamp(x - ad * 16, 10, PITCH.w - 10);
+      taker.y = y;
+    }
+    const gx = oppGoalX(forSide);
+    const gy = PITCH.h / 2;
+    const toGoal = normalize(gx - x, gy - y);
+    const goalDist = Math.hypot(gx - x, gy - y);
+    if (goalDist < 380) {
+      const n = goalDist < 230 ? 4 : 3;
+      const wx = x + toGoal.x * 92;
+      const wy = y + toGoal.y * 92;
+      const px = -toGoal.y;
+      const py = toGoal.x;
+      const defs = match.players
+        .filter((p) => p.teamSide !== forSide && !p.isGK)
+        .sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))
+        .slice(0, n);
+      defs.forEach((p, i) => {
+        const off = (i - (n - 1) / 2) * 13;
+        p.x = clamp(wx + px * off, 8, PITCH.w - 8);
+        p.y = clamp(wy + py * off, 12, PITCH.h - 12);
+      });
+    }
+    for (const p of match.players) {
+      if (p.teamSide === forSide || p.isGK) continue;
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < 70) {
+        const n = d > 1 ? normalize(p.x - x, p.y - y) : { x: ad, y: 0 };
+        p.x = clamp(x + n.x * 72, 8, PITCH.w - 8);
+        p.y = clamp(y + n.y * 72, 12, PITCH.h - 12);
+      }
     }
   } else {
     // throw-in: nearest outfield
@@ -485,6 +556,12 @@ function releaseBall(match, player, speed, aimX, aimY, opts = {}) {
   player.kickTimer = 0.34;
   match.headerReady = false;
   clampBallSpeed(ball);
+  const kind = opts.kind || 'pass';
+  sfxEvent(match, kind === 'shot' ? 'kick' : 'pass', clamp(speed / 700, 0.25, 1));
+  if (kind === 'shot' && match.stats) {
+    match.stats[player.teamSide].shots++;
+    match._shot = { side: player.teamSide, counted: false, t: match.playAccum || 0 };
+  }
 }
 
 function tryPass(match, player, through = false, powerMul = 0.55) {
@@ -510,6 +587,7 @@ function tryPass(match, player, through = false, powerMul = 0.55) {
     startZ: BALL_REST_Z + (loft > 0 ? 3 : 0),
     receiverId: target.id,
     looseTime: 0.16,
+    kind: 'pass',
   });
   match.lastPassTime = match.playAccum;
   // Teammate makes a supporting run if through
@@ -534,17 +612,37 @@ function tryShoot(match, player, powerMul = 0.65) {
   const toGoal = normalize(goalX - player.x, goalCy - player.y);
   const approach = Math.abs(toGoal.x);
   const widePenalty = clamp(1.15 - approach, 0, 0.7);
-  const scatter = (Math.random() - 0.5) * (28 + powerMul * 42 + widePenalty * 50);
-  const aimY = goalCy + Math.sin(aimBias) * 36 + scatter;
+  let scatter = (Math.random() - 0.5) * (28 + powerMul * 42 + widePenalty * 50);
+  let aimY;
+  if (player.isHumanSide) {
+    // Assistência de mira: a direção do analógico escolhe o canto; sem direção,
+    // mira no canto mais afastado do goleiro. Dispersão menor que a da IA.
+    const mv = moveVector();
+    const half = PITCH.goalW / 2 - 9;
+    const gk = match.players.find((q) => q.isGK && q.teamSide !== player.teamSide);
+    if (Math.abs(mv.y) > 0.3) {
+      aimY = goalCy + Math.sign(mv.y) * half;
+    } else if (gk && Math.abs(gk.y - goalCy) > 6) {
+      aimY = goalCy - Math.sign(gk.y - goalCy) * half * 0.85;
+    } else {
+      aimY = goalCy + (Math.random() < 0.5 ? -1 : 1) * half * 0.8;
+    }
+    scatter = (Math.random() - 0.5) * (10 + powerMul * 26 + widePenalty * 30);
+    aimY += scatter;
+  } else {
+    scatter += (Math.random() - 0.5) * 2 * diffOf(match).aiError * 300;
+    aimY = goalCy + Math.sin(aimBias) * 36 + scatter;
+  }
   const d = Math.abs(goalX - player.x);
   const mul = clamp(0.48 + powerMul * 0.95, 0.48, 1.38);
   const power = clamp(440 + (1 - d / PITCH.w) * 160 - widePenalty * 80, 360, 700) * mul;
   const loft = 22 + powerMul * 48 + widePenalty * 20;
-  releaseBall(match, player, power, goalX, clamp(aimY, goalCy - PITCH.goalW * 0.55, goalCy + PITCH.goalW * 0.55), {
+  releaseBall(match, player, power, goalX, clamp(aimY, goalCy - PITCH.goalW * 0.7, goalCy + PITCH.goalW * 0.7), {
     loft,
     startZ: BALL_REST_Z + 4,
     cool: 0.28,
     looseTime: 0.2,
+    kind: 'shot',
   });
 }
 
@@ -688,6 +786,20 @@ function humanNearBall(match, player) {
   return false;
 }
 
+/** Falta: marca tiro livre para o time do jogador derrubado. */
+function commitFoul(match, fouler, victim) {
+  if (match.phase !== 'play' || !victim) return;
+  const forSide = victim.teamSide;
+  const x = clamp(victim.x, 30, PITCH.w - 30);
+  const y = clamp(victim.y, 20, PITCH.h - 20);
+  if (match.stats) match.stats[fouler.teamSide].fouls++;
+  sfxEvent(match, 'whistle');
+  placeSetPiece(match, 'freekick', forSide, x, y);
+  match.message = `FALTA — ${forSide === 'home' ? 'TIRO LIVRE' : 'TIRO LIVRE DO ADVERSÁRIO'}`;
+  fouler.down = Math.max(fouler.down || 0, 0.4);
+  victim.down = 0;
+}
+
 /** Standing tackle — timing + approach angle matter. */
 function tryStandingTackle(match, player) {
   if (player.cool > 0 || player.sliding > 0 || player.down > 0) return;
@@ -722,8 +834,9 @@ function tryStandingTackle(match, player) {
       owner.down = 0.22;
       if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
     } else if (Math.random() < 0.45) {
-      // Fail — stumble
+      // Fail — stumble; às vezes pega o adversário (falta)
       player.down = 0.28;
+      if (Math.random() < 0.22) commitFoul(match, player, owner);
     } else {
       // Weak contact — deflect ball slightly
       if (ball.owner === owner) {
@@ -792,9 +905,10 @@ function updateSlide(match, player, dt) {
           owner.cool = 0.55;
           if (player.isHumanSide && !player.isGK) match.controlledId = player.id;
         } else {
-          // Miss — foul-ish, opponent keeps / stumbles lightly
+          // Errou a bola — carrinho no adversário costuma ser falta
           owner.cool = 0.18;
           player.down = Math.max(player.down, 0.35);
+          if (Math.random() < 0.6) commitFoul(match, player, owner);
         }
       }
     } else if (!owner && dist(player, ball) < player.radius + ball.r + 24) {
@@ -983,7 +1097,7 @@ function updateHuman(match, dt) {
   match.headerReady = false;
 
   // Set pieces: allow pass/cross/shoot from taker
-  const setPhases = ['kickoff', 'throwin', 'goalkick', 'corner'];
+  const setPhases = ['kickoff', 'throwin', 'goalkick', 'corner', 'freekick'];
   const onSetPiece = setPhases.includes(match.phase);
 
   if (match.ball.owner === player) {
@@ -1391,7 +1505,6 @@ function updateGK(match, p, dt) {
   const ball = match.ball;
   const ownX = ownGoalX(p.teamSide);
   const oppX = oppGoalX(p.teamSide);
-  const tact = match._tactics[p.teamSide];
 
   // Angle: position on line between ball and goal center
   const goalCy = PITCH.h / 2;
@@ -1462,6 +1575,13 @@ function updateGK(match, p, dt) {
 
 function updateAIPlayer(match, p, dt) {
   if (p.down > 0 || p.sliding > 0) return;
+  // Bolas paradas: o cobrador da IA espera o tempo da cobrança (updateAISetPiece)
+  // em vez de tocar a bola na hora — senão a falta/lateral acabava no mesmo quadro.
+  if (match.ball.owner === p && ['kickoff', 'throwin', 'goalkick', 'corner', 'freekick'].includes(match.phase)) {
+    p.vx = 0;
+    p.vy = 0;
+    return;
+  }
   const ball = match.ball;
   const tact = match._tactics[p.teamSide];
   if (!tact) return;
@@ -1489,6 +1609,7 @@ function updateAIPlayer(match, p, dt) {
     p.stamina = clamp(p.stamina + dt * 0.032, 0.35, 1);
   }
   p.speed = p.baseSpeed * (0.62 + 0.38 * p.stamina);
+  if (!p.isHumanSide) p.speed *= diffOf(match).aiSpeed;
 
   p.aiThink = (p.aiThink ?? 0.2) - dt;
 
@@ -1564,7 +1685,7 @@ function updateAIPlayer(match, p, dt) {
         ball.owner &&
         ball.owner.teamSide !== p.teamSide &&
         dist(p, ball.owner) < 30 &&
-        Math.random() < dt * (isAway ? 1.6 : 1.15)
+        Math.random() < dt * (isAway ? 1.6 : 1.15) * (p.isHumanSide ? 1 : diffOf(match).aiTackle)
       ) {
         tryStandingTackle(match, p);
       } else if (
@@ -1698,7 +1819,7 @@ function integratePlayers(match, dt) {
 }
 
 /** Dribble carry — ball ahead of facing, not glued to center. */
-function updateDribbleCarry(match, dt) {
+function updateDribbleCarry(match) {
   const ball = match.ball;
   const o = ball.owner;
   if (!o) return;
@@ -1747,6 +1868,49 @@ function deflectOffPlayer(match, p) {
   clampBallSpeed(ball);
 }
 
+/** Traves e travessão: a bola rebate quando passa rente ao poste. */
+function checkPostHit(match) {
+  const ball = match.ball;
+  if (ball.owner) return false;
+  const gy1 = PITCH.h / 2 - PITCH.goalW / 2;
+  const gy2 = PITCH.h / 2 + PITCH.goalW / 2;
+  // O raio físico da bola (7) é maior que o visual (~3); usar um raio de contato
+  // compatível com o que se vê evita "NA TRAVE!" em bolas que entram no canto.
+  const r = BALL_CONTACT_R + POST_R;
+  let hit = false;
+  for (const gx of [0, PITCH.w]) {
+    if (Math.abs(ball.x - gx) > r + 3) continue;
+    for (const py of [gy1, gy2]) {
+      const d = Math.hypot(ball.x - gx, ball.y - py);
+      if (d < r && ball.z < 31) {
+        const n = d > 0.01 ? { x: (ball.x - gx) / d, y: (ball.y - py) / d } : { x: gx === 0 ? -1 : 1, y: 0 };
+        const vn = ball.vx * n.x + ball.vy * n.y;
+        if (vn < 0) {
+          ball.vx -= 1.6 * vn * n.x;
+          ball.vy -= 1.6 * vn * n.y;
+        }
+        ball.x = gx + n.x * (r + 0.5);
+        ball.y = py + n.y * (r + 0.5);
+        hit = true;
+      }
+    }
+    // travessão
+    const inMouth = ball.y > gy1 - 2 && ball.y < gy2 + 2;
+    if (inMouth && Math.abs(ball.x - gx) < r && Math.abs(ball.z - 30) < r) {
+      ball.vz = -ball.vz * 0.6;
+      ball.vx = -ball.vx * 0.6;
+      ball.z = ball.z > 30 ? 30 + r : 30 - r;
+      hit = true;
+    }
+  }
+  if (hit) {
+    sfxEvent(match, 'post');
+    match.message = 'NA TRAVE!';
+    match._headerMsgT = 1.2;
+  }
+  return hit;
+}
+
 function checkOutOfPlay(match) {
   const ball = match.ball;
   if (ball.owner) return false;
@@ -1763,7 +1927,8 @@ function checkOutOfPlay(match) {
       return true;
     }
     // End line — corner or goal kick for home
-    if (lastSide === 'away') placeSetPiece(match, 'corner', 'home', 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
+    // Gol defendido pela casa: se a defesa tocou por último → escanteio; se o ataque → tiro de meta.
+    if (lastSide === 'home') placeSetPiece(match, 'corner', 'away', 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
     else placeSetPiece(match, 'goalkick', 'home', 40, PITCH.h / 2);
     return true;
   }
@@ -1772,7 +1937,8 @@ function checkOutOfPlay(match) {
       scoreGoal(match, 'home');
       return true;
     }
-    if (lastSide === 'home') placeSetPiece(match, 'corner', 'away', PITCH.w - 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
+    // Gol defendido pelo visitante: se a defesa tocou por último → escanteio; se o ataque → tiro de meta.
+    if (lastSide === 'away') placeSetPiece(match, 'corner', 'home', PITCH.w - 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
     else placeSetPiece(match, 'goalkick', 'away', PITCH.w - 40, PITCH.h / 2);
     return true;
   }
@@ -1801,14 +1967,14 @@ function updateBall(match, dt) {
     match._headerMsgT -= dt;
     if (match._headerMsgT <= 0) {
       match._headerMsgT = 0;
-      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!') {
+      if (match.message === 'CABECEIO!' || match.message === 'CORTE DE CABEÇA!' || match.message === 'NA TRAVE!') {
         match.message = '';
       }
     }
   }
 
   if (ball.owner) {
-    updateDribbleCarry(match, dt);
+    updateDribbleCarry(match);
     // Carry out of play
     const o = ball.owner;
     if (ball.y < 0 || ball.y > PITCH.h || ball.x < 0 || ball.x > PITCH.w) {
@@ -1825,10 +1991,10 @@ function updateBall(match, dt) {
           ball.y < 0 ? 10 : PITCH.h - 10,
         );
       } else if (ball.x < 0) {
-        if (lastSide === 'away') placeSetPiece(match, 'corner', 'home', 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
+        if (lastSide === 'home') placeSetPiece(match, 'corner', 'away', 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
         else placeSetPiece(match, 'goalkick', 'home', 40, PITCH.h / 2);
       } else if (ball.x > PITCH.w) {
-        if (lastSide === 'home') placeSetPiece(match, 'corner', 'away', PITCH.w - 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
+        if (lastSide === 'away') placeSetPiece(match, 'corner', 'home', PITCH.w - 12, ball.y < PITCH.h / 2 ? 12 : PITCH.h - 12);
         else placeSetPiece(match, 'goalkick', 'away', PITCH.w - 40, PITCH.h / 2);
       }
     }
@@ -1863,6 +2029,7 @@ function updateBall(match, dt) {
   if (ball.z <= BALL_REST_Z) {
     ball.z = BALL_REST_Z;
     if (ball.vz < -55) {
+      if (ball.vz < -140) sfxEvent(match, 'bounce');
       ball.vz *= -BOUNCE_RESTITUTION;
       ball.vx *= 0.88;
       ball.vy *= 0.88;
@@ -1885,6 +2052,10 @@ function updateBall(match, dt) {
   // Soft pitch edge bounce before out-of-play (helps feel)
   if (ball.y < ball.r && ball.y > -ball.r) {
     // still on pitch fringe
+  }
+
+  if (checkPostHit(match)) {
+    /* bola segue em jogo após a trave */
   }
 
   if (checkOutOfPlay(match)) return;
@@ -1933,10 +2104,21 @@ function tryPossession(match) {
 
   let closest = null;
   let closestD = Infinity;
+  const gkSide = match.players.find((q) => q.isGK && q.teamSide === 'away');
+  void gkSide;
+  const ballSpd = Math.hypot(ball.vx, ball.vy);
   for (const p of match.players) {
     if (p.cool > 0 && !p.isGK) continue;
     const d = dist(p, ball);
-    const reach = p.radius + ball.r + (p.isGK ? 11 : 3);
+    let reach = p.radius + ball.r + (p.isGK ? 11 : 3);
+    if (p.isGK) {
+      reach *= p.teamSide === 'away' ? diffOf(match).gkReach : 1;
+      // Chute forte: goleiro reage com atraso (dificuldade muda o tempo de reação)
+      const react = p.teamSide === 'away' ? diffOf(match).gkReact : 0.13;
+      if (ballSpd > 380 && match._shot && match._shot.side !== p.teamSide) {
+        if ((match.playAccum || 0) - match._shot.t < react) reach *= 0.55;
+      }
+    }
     if (d < reach && d < closestD) {
       closestD = d;
       closest = p;
@@ -1947,10 +2129,18 @@ function tryPossession(match) {
 }
 
 function scoreGoal(match, side) {
-  if (!['play', 'kickoff', 'throwin', 'corner', 'goalkick'].includes(match.phase)) return;
+  if (!['play', 'kickoff', 'throwin', 'corner', 'goalkick', 'freekick'].includes(match.phase)) return;
   match.score[side] += 1;
   match.phase = 'goal';
   match.phaseTimer = 2.6;
+  match.goalSide = side;
+  match.scorer = match.ball.lastTouch || null;
+  match.replay = (match._replayBuf || []).slice();
+  match.replayT = 0;
+  match.celebrating = side;
+  sfxEvent(match, 'whistle');
+  sfxEvent(match, side === 'home' ? 'cheer' : 'groan');
+  if (match._shot && match._shot.side === side && match.stats) match.stats[side].onTarget++;
   match.message = side === 'home' ? 'GOOOOL!' : 'GOL DO ADVERSÁRIO';
   match.ball.owner = null;
   match.ball.vx = 0;
@@ -1980,6 +2170,11 @@ function updateAISetPiece(match) {
     tryPass(match, owner, false, 0.75);
   } else if (sp.type === 'corner') {
     tryCross(match, owner, 0.8);
+  } else if (sp.type === 'freekick') {
+    const gd = Math.hypot(oppGoalX('away') - owner.x, PITCH.h / 2 - owner.y);
+    if (gd < 250) tryShoot(match, owner, 0.85);
+    else if (gd < 380) tryCross(match, owner, 0.8);
+    else tryPass(match, owner, false, 0.55);
   } else {
     tryPass(match, owner, false, 0.5);
   }
@@ -2031,7 +2226,6 @@ function autoSwitchControl(match, dt) {
     let score = dist(p, ball);
     if (opponentHas && ball.owner) {
       // Prefer players between ball and own goal
-      const goalX = 0;
       const between = p.x < ball.owner.x + 30;
       if (between) score *= 0.75;
       score += Math.abs(p.y - ball.owner.y) * 0.15;
@@ -2072,7 +2266,7 @@ function updateControlHints(match, dt) {
 }
 
 function beginPlayFromSetPiece(match) {
-  if (['throwin', 'goalkick', 'corner', 'kickoff'].includes(match.phase)) {
+  if (['throwin', 'goalkick', 'corner', 'kickoff', 'freekick'].includes(match.phase)) {
     if (!match.ball.owner) {
       match.phase = 'play';
       match.message = '';
@@ -2081,12 +2275,64 @@ function beginPlayFromSetPiece(match) {
   }
 }
 
+/** Grava posições para o replay do gol (≈3 s, 30 quadros/s). */
+function recordReplay(match, dt) {
+  match._replayAcc = (match._replayAcc || 0) + dt;
+  if (match._replayAcc < 1 / 30) return;
+  match._replayAcc = 0;
+  const buf = (match._replayBuf = match._replayBuf || []);
+  buf.push({
+    ball: { x: match.ball.x, y: match.ball.y, z: match.ball.z ?? BALL_REST_Z },
+    players: match.players.map((p) => ({
+      id: p.id,
+      x: p.x,
+      y: p.y,
+      facing: p.facing,
+      vx: p.vx,
+      vy: p.vy,
+      kickTimer: p.kickTimer,
+      sliding: p.sliding,
+      down: p.down,
+    })),
+  });
+  if (buf.length > 95) buf.shift();
+}
+
+/** Troca manual: próximo jogador mais perto da bola (tecla J / botão TROCA). */
+export function manualSwitch(match) {
+  if (!['play', 'kickoff', 'throwin', 'goalkick', 'corner', 'freekick'].includes(match.phase)) return;
+  const ball = match.ball;
+  if (ball.owner && ball.owner.isHumanSide && !ball.owner.isGK) return;
+  const list = match.players
+    .filter((p) => p.isHumanSide && !p.isGK)
+    .sort((a, b) => dist(a, ball) - dist(b, ball));
+  if (list.length < 2) return;
+  const idx = list.findIndex((p) => p.id === match.controlledId);
+  const next = list[(idx + 1) % Math.min(3, list.length)];
+  if (next) {
+    match.controlledId = next.id;
+    match._switchLock = 0.7;
+  }
+}
+
+function trackPhaseSounds(match) {
+  if (match._lastPhase === match.phase) return;
+  const prev = match._lastPhase;
+  match._lastPhase = match.phase;
+  if (prev === null) return;
+  if (match.phase === 'halftime') sfxEvent(match, 'whistle-long');
+  else if (match.phase === 'fulltime') sfxEvent(match, 'whistle-end');
+  else if (['throwin', 'corner', 'goalkick'].includes(match.phase)) sfxEvent(match, 'whistle');
+}
+
 export function updateMatch(match, dt) {
+  trackPhaseSounds(match);
   if (match.phase === 'fulltime') return;
 
-  const setPhases = ['kickoff', 'throwin', 'goalkick', 'corner'];
+  const setPhases = ['kickoff', 'throwin', 'goalkick', 'corner', 'freekick'];
 
   if (setPhases.includes(match.phase)) {
+    recordReplay(match, dt);
     updateControlHints(match, dt);
     match.phaseTimer -= dt;
     updateHuman(match, dt);
@@ -2129,10 +2375,15 @@ export function updateMatch(match, dt) {
 
   if (match.phase === 'goal' || match.phase === 'halftime') {
     match.phaseTimer -= dt;
+    if (match.phase === 'goal') match.replayT = (match.replayT || 0) + dt;
     if (match.phaseTimer <= 0) {
+      match.celebrating = null;
+      match.replay = [];
+      match._replayBuf = [];
       if (match.phase === 'halftime') {
         match.half = 2;
         match.realElapsed = 0;
+        sfxEvent(match, 'whistle');
         placeKickoff(match, 'away');
       } else {
         placeKickoff(match, match.kickoffSide);
@@ -2142,6 +2393,8 @@ export function updateMatch(match, dt) {
   }
 
   // play
+  recordReplay(match, dt);
+  if (match.stats && match.ball.owner) match.stats[match.ball.owner.teamSide].poss += dt;
   updateControlHints(match, dt);
   match.realElapsed += dt;
   if (match.realElapsed >= HALF_REAL_SEC) {

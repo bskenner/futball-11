@@ -14,7 +14,7 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-const HALF_REAL_SEC = 60;
+const HALF_REAL_SEC = 75; // igual ao match.js (duração real de cada tempo)
 const HALF_GAME_MIN = 45;
 
 function formatClock(match) {
@@ -30,14 +30,14 @@ function formatClock(match) {
 function periodLabel(match) {
   if (match.phase === 'halftime') return 'HT';
   if (match.phase === 'fulltime') return 'FT';
-  return match.half === 1 ? '1st' : '2nd';
+  return match.half === 1 ? '1ºT' : '2ºT';
 }
 
 function roleTag(role) {
-  if (role === 'GK') return 'GK';
-  if (role === 'ST') return 'FW';
-  if (role === 'CM' || role === 'LM' || role === 'RM') return 'MF';
-  return 'DF';
+  if (role === 'GK') return 'GOL';
+  if (role === 'ST') return 'ATA';
+  if (role === 'CM' || role === 'LM' || role === 'RM') return 'MEI';
+  return 'DEF';
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -337,10 +337,59 @@ export function clearHud(ctx, canvas) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
+function drawGoalBanner(ctx, canvas, match) {
+  const side = match.goalSide || 'home';
+  const team = side === 'home' ? match.homeTeam : match.awayTeam;
+  const mine = side === 'home';
+  const t = match.replayT || 0;
+  const replay = match.replay && match.replay.length >= 2 && t <= 1.7;
+  const pop = Math.min(1, t * 4);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const cx = canvas.width / 2;
+  const cy = replay ? canvas.height * 0.2 : canvas.height / 2;
+  ctx.translate(cx, cy);
+  ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+  const title = mine ? 'GOOOOL!' : 'GOL DO ADVERSÁRIO';
+  ctx.font = `bold ${mine ? 64 : 40}px "Segoe UI", system-ui, sans-serif`;
+  const w = Math.max(ctx.measureText(title).width + 80, 380);
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  roundRect(ctx, -w / 2, -58, w, 116, 14);
+  ctx.fill();
+  ctx.strokeStyle = mine ? '#ffe066' : '#ff8a7a';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = mine ? '#ffe066' : '#ffb0a4';
+  ctx.fillText(title, 0, -18);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+  const scorer = match.scorer && match.scorer.teamSide === side ? match.scorer.name : null;
+  const line = `${team.name}  ·  ${match.score.home} x ${match.score.away}${scorer ? `  ·  ⚽ ${scorer}` : ''}`;
+  ctx.fillText(line, 0, 28);
+  ctx.restore();
+  if (replay) {
+    ctx.fillStyle = 'rgba(200,0,0,0.75)';
+    roundRect(ctx, canvas.width - 150, 52, 132, 28, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('● REPLAY', canvas.width - 84, 66);
+  }
+}
+
 export function drawMatchHud(ctx, canvas, match, camX) {
   clearHud(ctx, canvas);
   drawScoreboard(ctx, canvas, match);
   drawClock(ctx, canvas, match);
+  if (match.difficulty) {
+    const labels = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
+    ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillText(labels[match.difficulty] || '', canvas.width - 16, 50);
+  }
   drawControlStrip(ctx, canvas, match);
   drawRadar(ctx, canvas, match, camX ?? match.ball.x);
 
@@ -360,7 +409,9 @@ export function drawMatchHud(ctx, canvas, match, camX) {
   drawShootPowerBanner(ctx, canvas, match);
   drawHeaderCue(ctx, canvas, match);
 
-  if (match.message && match.phase !== 'fulltime') {
+  if (match.phase === 'goal') {
+    drawGoalBanner(ctx, canvas, match);
+  } else if (match.message && match.phase !== 'fulltime') {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif';
