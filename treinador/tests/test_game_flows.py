@@ -626,6 +626,59 @@ class GameFlowTestCase(unittest.TestCase):
         self.assertEqual(from_team.money, from_team_money)
         self.assertEqual(state.current_team.money, current_team_money)
 
+    def test_route_rejects_forged_player_after_session_reload_without_changes(self):
+        state = self.start_game()
+        state.current_team.money = 10**9
+        from_team = next(
+            team
+            for teams in state.division_teams.values()
+            for team in teams
+            if team.name != state.current_team.name
+        )
+        forged_player = state.current_team.players[0]
+        from_team_pids = [player.pid for player in from_team.players]
+        current_team_pids = [
+            player.pid for player in state.current_team.players
+        ]
+        from_team_money = from_team.money
+        current_team_money = state.current_team.money
+        self.store_state(state)
+
+        response = self.client.post(
+            "/make_transfer",
+            data={
+                "player_pid": forged_player.pid,
+                "from_team": from_team.name,
+            },
+            follow_redirects=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        with self.client.session_transaction() as flask_session:
+            flashes = flask_session.get("_flashes", [])
+        self.assertIn(
+            ("error", "Jogador ou time não encontrado."),
+            [tuple(flash) for flash in flashes],
+        )
+
+        reloaded = self.session_state()
+        reloaded_from_team = next(
+            team
+            for teams in reloaded.division_teams.values()
+            for team in teams
+            if team.name == from_team.name
+        )
+        self.assertEqual(
+            [player.pid for player in reloaded_from_team.players],
+            from_team_pids,
+        )
+        self.assertEqual(
+            [player.pid for player in reloaded.current_team.players],
+            current_team_pids,
+        )
+        self.assertEqual(reloaded_from_team.money, from_team_money)
+        self.assertEqual(reloaded.current_team.money, current_team_money)
+
     def test_self_transfer_request_keeps_club_state_unchanged(self):
         state = self.start_game()
         state.current_team.money = 10**9
