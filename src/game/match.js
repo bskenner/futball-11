@@ -146,6 +146,21 @@ function createPlayers(team, side, isHuman) {
       aiThink: 0.15 + Math.random() * 0.3,
       touchSkill: 0.58 + (i % 5) * 0.07,
     });
+    {
+      const pl = players[players.length - 1];
+      const hsh = (k) => (((nameOffset + i) * 37 + k * 101) % 17) / 16; // 0..1 determinístico
+      const role = slot.role;
+      const att = role === 'ST' || role === 'RM' || role === 'LM';
+      pl.attr = {
+        speed: clamp(0.62 + hsh(1) * 0.3 + (att ? 0.06 : 0), 0.55, 1),
+        passing: clamp(0.6 + hsh(2) * 0.32 + (role === 'CM' ? 0.08 : 0), 0.55, 1),
+        shooting: clamp(0.55 + hsh(3) * 0.35 + (role === 'ST' ? 0.1 : 0), 0.5, 1),
+        stamina: clamp(0.65 + hsh(4) * 0.3 + (role === 'CM' || role === 'RB' || role === 'LB' ? 0.05 : 0), 0.6, 1),
+        control: clamp(0.58 + hsh(5) * 0.35, 0.55, 1),
+      };
+      pl.baseSpeed = pl.baseSpeed * (0.9 + pl.attr.speed * 0.16);
+      pl.touchSkill = clamp(pl.touchSkill * 0.6 + pl.attr.control * 0.4, 0.4, 0.98);
+    }
     players[players.length - 1].speed = players[players.length - 1].baseSpeed;
   }
   return players;
@@ -594,6 +609,16 @@ function tryPass(match, player, through = false, powerMul = 0.55) {
     kind: 'pass',
   });
   match.lastPassTime = match.playAccum;
+  const ball = match.ball;
+  if (player.attr) {
+    const err = (1 - player.attr.passing) * 0.09;
+    const ang = (Math.random() - 0.5) * 2 * err;
+    const c = Math.cos(ang);
+    const sn = Math.sin(ang);
+    const nvx = ball.vx * c - ball.vy * sn;
+    ball.vy = ball.vx * sn + ball.vy * c;
+    ball.vx = nvx;
+  }
   // Teammate makes a supporting run if through
   if (throughBias > 0.5) {
     target.runTarget = {
@@ -631,9 +656,11 @@ function tryShoot(match, player, powerMul = 0.65) {
     } else {
       aimY = goalCy + (Math.random() < 0.5 ? -1 : 1) * half * 0.8;
     }
-    scatter = (Math.random() - 0.5) * (10 + powerMul * 26 + widePenalty * 30);
+    const shootQ = player.attr ? player.attr.shooting : 0.75;
+    scatter = (Math.random() - 0.5) * (10 + powerMul * 26 + widePenalty * 30) * (1.35 - shootQ * 0.6);
     aimY += scatter;
   } else {
+    if (player.attr) scatter *= 1.3 - player.attr.shooting * 0.5;
     scatter += (Math.random() - 0.5) * 2 * diffOf(match).aiError * 300;
     aimY = goalCy + Math.sin(aimBias) * 36 + scatter;
   }
@@ -1239,7 +1266,7 @@ function updateHuman(match, dt) {
   }
 
   if (sprint && (Math.abs(mv.x) > 0.1 || Math.abs(mv.y) > 0.1)) {
-    player.stamina = clamp(player.stamina - dt * 0.085, 0.28, 1);
+    player.stamina = clamp(player.stamina - dt * 0.085 * (1.3 - (player.attr ? player.attr.stamina : 0.75) * 0.5), 0.28, 1);
   } else {
     player.stamina = clamp(player.stamina + dt * 0.045, 0.28, 1);
   }
@@ -1938,6 +1965,45 @@ function updateOffHumanAI(match, p, dt) {
 }
 
 
+/**
+ * Inércia: a velocidade desejada (definida pela IA/jogador neste quadro) é
+ * alcançada com aceleração limitada, e mudanças bruscas de direção custam
+ * velocidade. Dá peso ao movimento, como no Winning Eleven.
+ */
+function applyInertia(p, dt) {
+  if (p._pvx == null) return;
+  const desX = p.vx;
+  const desY = p.vy;
+  const prevSpd = Math.hypot(p._pvx, p._pvy);
+  const desSpd = Math.hypot(desX, desY);
+  const accel = (p.isGK ? 900 : 720) * (0.85 + (p.attr ? p.attr.speed : 0.7) * 0.25);
+  const decel = 1100;
+  let dx = desX - p._pvx;
+  let dy = desY - p._pvy;
+  const dl = Math.hypot(dx, dy);
+  const limit = (desSpd < prevSpd ? decel : accel) * dt * 1.0;
+  // compensar o amortecimento aplicado no fim do quadro anterior
+  const damp = p.sliding > 0 ? 0.93 : 0.82;
+  let nx = p._pvx;
+  let ny = p._pvy;
+  if (dl > 1e-6) {
+    const k = Math.min(1, (limit + prevSpd * (1 - damp) * 1.2) / dl);
+    nx += dx * k;
+    ny += dy * k;
+  }
+  // Curva fechada em alta velocidade: perde velocidade
+  if (prevSpd > 60 && desSpd > 60) {
+    const c = (p._pvx * desX + p._pvy * desY) / (prevSpd * desSpd);
+    if (c < 0.5) {
+      const loss = (0.5 - c) * 0.35;
+      nx *= 1 - loss;
+      ny *= 1 - loss;
+    }
+  }
+  p.vx = nx;
+  p.vy = ny;
+}
+
 function integratePlayers(match, dt) {
   for (const p of match.players) {
     if (p.cool > 0) p.cool -= dt;
@@ -1950,13 +2016,22 @@ function integratePlayers(match, dt) {
     if (p.sliding > 0) updateSlide(match, p, dt);
 
     if (!(p.down > 0)) {
+      applyInertia(p, dt);
       p.x += p.vx * dt;
       p.y += p.vy * dt;
     }
 
     const spd = Math.hypot(p.vx, p.vy);
     if (spd > 16) {
-      p.facing = Math.atan2(p.vy, p.vx);
+      // Giro com raio: quanto mais rápido, mais devagar vira; com a bola, mais ainda
+      const want = Math.atan2(p.vy, p.vx);
+      let diff = want - (p.facing ?? want);
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const hasBall = match.ball.owner === p;
+      const maxTurn = (p.closeCtrl ? 14 : 11) - clamp(spd / 260, 0, 1) * (hasBall ? 6.5 : 4.5);
+      const step = clamp(diff, -maxTurn * dt, maxTurn * dt);
+      p.facing = (p.facing ?? want) + step;
       p.animPhase = (p.animPhase || 0) + spd * dt * 0.085;
     }
 
@@ -2001,23 +2076,60 @@ function integratePlayers(match, dt) {
 }
 
 /** Dribble carry — ball ahead of facing, not glued to center. */
-function updateDribbleCarry(match) {
+function updateDribbleCarry(match, dt = 1 / 60) {
   const ball = match.ball;
   const o = ball.owner;
   if (!o) return;
   const face = facingVector(o);
   const spd = Math.hypot(o.vx, o.vy);
   const sprinting = spd > o.baseSpeed * 0.95;
-  const ahead = o.radius + (sprinting ? 9 : 5) + ball.r * 0.15;
-  const side = Math.sin((o.animPhase || 0) * 0.5) * (sprinting ? 2.5 : 1.2);
-  // Perpendicular nudge for slight touch left/right
+  const close = !!o.closeCtrl && o.isHumanSide;
+  // Toques: a cada passada o jogador empurra a bola um pouco à frente; entre
+  // toques ela rola livre e perde velocidade (bola com peso, não grudada).
+  const control = o.attr ? o.attr.control : 0.7;
+  let ahead = o.radius + (close ? 3 : sprinting ? 12 + (1 - control) * 8 : 5) + ball.r * 0.15;
   const px = -face.y;
   const py = face.x;
-  ball.x = o.x + face.x * ahead + px * side;
-  ball.y = o.y + face.y * ahead + py * side;
+
+  if (spd < 18) {
+    // Parado: bola junto ao pé
+    const tx = o.x + face.x * (o.radius + 4);
+    const ty = o.y + face.y * (o.radius + 4);
+    ball.x += (tx - ball.x) * Math.min(1, dt * 14);
+    ball.y += (ty - ball.y) * Math.min(1, dt * 14);
+    ball.vx = o.vx;
+    ball.vy = o.vy;
+  } else {
+    // Integra a bola livre
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    const fr = Math.pow(0.965, dt * 60);
+    ball.vx *= fr;
+    ball.vy *= fr;
+    o._touchT = (o._touchT || 0) - dt;
+    const relX = ball.x - o.x;
+    const relY = ball.y - o.y;
+    const along = relX * face.x + relY * face.y;
+    const lateral = Math.abs(relX * px + relY * py);
+    const d = Math.hypot(relX, relY);
+    if (o._touchT <= 0 || along < o.radius * 0.4) {
+      // Novo toque na direção em que o jogador corre/olha
+      const push = spd * (close ? 0.92 : sprinting ? 1.2 : 1.06) + (close ? 10 : 22);
+      const side = Math.sin((o.animPhase || 0) * 0.5) * (sprinting ? 2.5 : 1.2);
+      ball.vx = face.x * push + px * side * 6;
+      ball.vy = face.y * push + py * side * 6;
+      o._touchT = close ? 0.16 : sprinting ? 0.34 : 0.26;
+      o.kickTimer = Math.max(o.kickTimer || 0, 0.08);
+    }
+    // Longe demais: perde o domínio (bola escapa)
+    const maxD = o.radius + ball.r + (close ? 12 : sprinting ? 34 : 24);
+    if (d > maxD || lateral > maxD * 0.9 || along < -o.radius) {
+      ball.owner = null;
+      ball.lastTouch = o;
+      ball.looseUntil = match.playAccum + 0.08;
+    }
+  }
   ball.z = BALL_REST_Z;
-  ball.vx = o.vx;
-  ball.vy = o.vy;
   ball.vz = 0;
   ball.spin *= 0.9;
   ball.aerial = false;
@@ -2156,7 +2268,7 @@ function updateBall(match, dt) {
   }
 
   if (ball.owner) {
-    updateDribbleCarry(match);
+    updateDribbleCarry(match, dt);
     // Carry out of play
     const o = ball.owner;
     if (ball.y < 0 || ball.y > PITCH.h || ball.x < 0 || ball.x > PITCH.w) {
@@ -2508,6 +2620,10 @@ function trackPhaseSounds(match) {
 }
 
 export function updateMatch(match, dt) {
+  for (const p of match.players) {
+    p._pvx = p.vx;
+    p._pvy = p.vy;
+  }
   if (match._oneTwo) {
     match._oneTwo.t -= dt;
     if (match._oneTwo.t <= 0) match._oneTwo = null;
